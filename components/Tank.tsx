@@ -10,7 +10,7 @@ const W = 1200, H = 520, FLOOR = 428;
 const SWIM = ["guppy", "platy", "sword", "cichlid", "danio", "betta", "angel"];
 const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shrimp" || p.art.t === "cray" ? "floor" : "still");
 
-const sizeOf = (p: Product, i: number, single: boolean) => { const k = kind(p); return single ? (k === "swim" ? 460 : k === "floor" ? 330 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 110 : 120); };
+const sizeOf = (p: Product, i: number, single: boolean) => { const k = kind(p); return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 110 : 120); };
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
 export default function Tank({ items, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
