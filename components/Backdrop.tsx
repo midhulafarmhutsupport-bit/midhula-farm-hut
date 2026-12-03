@@ -102,7 +102,7 @@ export default function Backdrop({ bg }: { bg?: string | null }) {
       <g clipPath="url(#c-glass)">
         <rect width={W} height={H} fill="url(#bk-water)" />
         {bg ? (
-          <image href={bg} width={W} height={H} preserveAspectRatio="xMidYMid slice" style={{ filter: "contrast(1.1) saturate(1.15) brightness(1.04)" }} />
+          <image href={bg} width={W} height={H} preserveAspectRatio="xMidYMid slice" style={{ filter: "contrast(1.03) saturate(1.05)" }} />
         ) : (
           <>
             {/* distant haze, far plants and rock wall (soft, for depth) */}
@@ -146,7 +146,7 @@ export default function Backdrop({ bg }: { bg?: string | null }) {
             <Blades x={660} n={12} hue={120} spread={70} hmax={110} />
           </>
         )}
-        {bg && <Carpet />}
+        {false && bg && <Carpet />}
         {/* rising bubbles */}
         {bubbles.map((b, i) => (
           <g key={i} className="bub" style={{ animationDuration: `${b.d}s`, animationDelay: `${b.dl}s` }}>
