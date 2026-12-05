@@ -64,7 +64,8 @@ function Carpet() {
   );
 }
 
-export default function Backdrop({ bg }: { bg?: string | null }) {
+export default function Backdrop({ bg, H: HH = 520 }: { bg?: string | null; H?: number }) {
+  const H = HH, FLOOR = HH - 92;
   const tones = ["#8c8a80", "#c2b69a", "#6f7167", "#d8cdb4", "#4a4a45", "#9a7f5c", "#efe9d8"];
   const pebbles = Array.from({ length: 190 }).map((_, i) => {
     const y = FLOOR + 6 + r(i + 40, H - FLOOR - 4), k = (y - FLOOR) / (H - FLOOR);

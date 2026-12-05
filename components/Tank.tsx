@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import FishArt from "./FishArt";
 import Backdrop from "./Backdrop";
 import { slugify, type Product } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
 
 const N = 18; // body strips used to bend photo fish
-const W = 1200, H = 520, FLOOR = 428;
+const W = 1200;
 const SWIM = ["guppy", "platy", "sword", "cichlid", "danio", "betta", "angel"];
 const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shrimp" || p.art.t === "cray" ? "floor" : "still");
 
@@ -14,9 +14,13 @@ const sizeOf = (p: Product, i: number, single: boolean) => { const k = kind(p); 
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
 export default function Tank({ items, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  const H = narrow ? 760 : 520, FLOOR = H - 92;
+  const flakeRefs = useRef<SVGCircleElement[]>([]);
   const refs = useRef<Record<string, SVGGElement>>({});
   const strips = useRef<Record<string, SVGGElement[]>>({});
-  const key = items.map((p) => p.name).join("|") + (single ? "#1" : "#0");
+  const key = items.map((p) => p.name).join("|") + (single ? "#1" : "#0") + H;
 
   useEffect(() => {
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,28 +28,60 @@ export default function Tank({ items, selectedName, single, onPick, photos, bg }
       const k = kind(p), size = sizeOf(p, i, single);
       const w = size, h = size / 2;
       const x = single ? (W - w) / 2 : 70 + ((i * 197) % (W - w - 140));
-      const y = k === "swim" ? (single ? 120 : 70 + ((i * 83) % 250)) : k === "floor" ? FLOOR - h * .75 : FLOOR - h * .85;
-      return { p, k, w, h, x, y, tx: x, ty: y, vx: 0, dir: 1, ph: i * 1.7, wait: 0 };
+      const y = k === "swim" ? (single ? 120 : 60 + ((i * 83) % (H - 330))) : k === "floor" ? FLOOR - h * .75 : FLOOR - h * .85;
+      return { p, k, w, h, x, y, tx: x, ty: y, vx: 0, dir: 1, ph: i * 1.7, wait: 0, mode: "wander", pitch: 0, bite: 0 };
     });
+    const NF = 9; const food = { t: 8, x: 600, y: 0, alive: false, age: 0, fl: Array.from({ length: NF }, () => ({ dx: 0, dy: 0, on: false })) };
+    const dropFood = () => { food.alive = true; food.age = 0; food.x = 160 + Math.random() * (W - 320); food.y = 30; food.fl.forEach((f, i) => { f.dx = (Math.random() - .5) * 90; f.dy = -Math.random() * 40; f.on = true; }); };
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!reduce) {
+        food.t -= dt;
+        if (food.t <= 0 && !food.alive) { dropFood(); food.t = 16 + Math.random() * 10; }
+        if (food.alive) {
+          food.age += dt; food.y += 34 * dt;
+          const sw = st.filter((q) => q.k === "swim");
+          let left = 0;
+          food.fl.forEach((f, i) => {
+            const c = flakeRefs.current[i]; if (!c) return;
+            const fx = food.x + f.dx + Math.sin(food.age * 1.6 + i) * 8, fy = food.y + f.dy;
+            if (f.on) {
+              if (fy > FLOOR + 6) f.on = false;
+              else if (sw.some((q) => Math.hypot(q.x + q.w * (q.dir >= 0 ? .85 : .15) - fx, q.y + q.h * .5 - fy) < 28)) f.on = false;
+            }
+            if (f.on) left++;
+            c.setAttribute("cx", fx.toFixed(1)); c.setAttribute("cy", fy.toFixed(1)); c.setAttribute("opacity", f.on ? ".95" : "0");
+          });
+          if (left === 0 || food.age > 14) { food.alive = false; flakeRefs.current.forEach((c) => c && c.setAttribute("opacity", "0")); }
+        }
+      }
       st.forEach((s) => {
         const g = refs.current[s.p.name];
         if (!g) return;
         s.ph += dt;
         if (s.k === "swim" && !reduce) {
           s.wait -= dt;
-          if (s.wait <= 0 || Math.hypot(s.tx - s.x, s.ty - s.y) < 8) {
-            const m = single ? 120 : 60;
-            s.tx = m + Math.random() * (W - s.w - m * 2);
-            s.ty = (single ? 70 : 50) + Math.random() * (single ? 170 : 270);
-            s.wait = 3 + Math.random() * 4;
+          const topM = 40, botM = FLOOR - s.h * .85;
+          const hungry = food.alive && s.mode !== "forage" && (s.hungry ??= Math.random() < .7);
+          if (!food.alive) s.hungry = undefined;
+          if (hungry) {
+            s.mode = "feed"; s.tx = Math.max(20, Math.min(W - s.w - 20, food.x - s.w * .8 + (s.ph * 7 % 60 - 30))); s.ty = Math.max(topM, Math.min(botM, food.y - s.h * .45 + 20));
+          } else if (s.wait <= 0 || (s.mode === "feed")) {
+            if (s.mode === "feed") s.mode = "wander";
+            const r = Math.random();
+            if (r < .22) { s.mode = "forage"; s.tx = 60 + Math.random() * (W - s.w - 120); s.ty = botM - Math.random() * 20; s.wait = 4 + Math.random() * 3; }
+            else { s.mode = "wander"; const m = single ? 120 : 50; s.tx = m + Math.random() * (W - s.w - m * 2); s.ty = topM + Math.random() * Math.max(60, botM - topM - 40); s.wait = 3 + Math.random() * 4; }
           }
-          const sp = single ? 38 : 28 + (s.w % 30);
+          const arrived = Math.hypot(s.tx - s.x, s.ty - s.y) < 10;
+          if (arrived && s.mode === "wander") s.wait = Math.min(s.wait, 0);
+          const sp = (hungry ? 70 : s.mode === "forage" ? 32 : single ? 42 : 30 + (s.w % 30));
           const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy) || 1;
-          s.x += (dx / d) * sp * dt; s.y += (dy / d) * sp * .5 * dt;
+          if (!arrived) { s.x += (dx / d) * sp * dt; s.y += (dy / d) * sp * .7 * dt; }
           if (Math.abs(dx) > 14) s.dir += ((dx > 0 ? 1 : -1) - s.dir) * Math.min(1, dt * 6);
+          const nib = (arrived && (s.mode === "forage" || hungry)) ? Math.sin(s.ph * 9) : 0;
+          const want = s.mode === "forage" && arrived ? 24 + nib * 8 : hungry && arrived ? -8 + nib * 10 : Math.max(-14, Math.min(14, (dy / d) * 14));
+          s.pitch += (want - s.pitch) * Math.min(1, dt * 4);
         } else if (s.k === "floor" && !reduce) {
           s.x += Math.sin(s.ph * .35 + s.w) * 14 * dt; s.x = Math.max(60, Math.min(W - s.w - 60, s.x));
           s.dir = Math.cos(s.ph * .35 + s.w) >= 0 ? 1 : -1;
@@ -62,7 +98,7 @@ export default function Tank({ items, selectedName, single, onPick, photos, bg }
         }
         const bob = s.k === "swim" ? Math.sin(s.ph * 2.2) * 3 : 0;
         const fx0 = Math.abs(s.dir) < .25 ? (s.dir < 0 ? -.25 : .25) : s.dir, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
-        g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + bob}) scale(${fx} 1) translate(${-s.w / 2} 0)`);
+        g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + s.h / 2 + bob}) scale(${fx} 1) rotate(${s.pitch.toFixed(1)}) translate(${-s.w / 2} ${-s.h / 2})`);
       });
       raf = requestAnimationFrame(loop);
     };
@@ -72,7 +108,7 @@ export default function Tank({ items, selectedName, single, onPick, photos, bg }
 
   return (
     <div className="tank-stack">
-      <Backdrop bg={bg} />
+      <Backdrop bg={bg} H={H} />
       <svg viewBox={`0 0 ${W} ${H}`} className="tank-svg tank-front" role="group" aria-label="Aquarium">
         <defs><linearGradient id="glass-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f2fbff" stopOpacity=".7" /><stop offset=".5" stopColor="#bfe9f5" stopOpacity=".25" /><stop offset="1" stopColor="#f2fbff" stopOpacity=".6" /></linearGradient><filter id="fish-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="3" floodColor="#001418" floodOpacity=".16" /></filter></defs>
         {items.map((p, i) => {
@@ -95,6 +131,7 @@ export default function Tank({ items, selectedName, single, onPick, photos, bg }
             </g>
           );
         })}
+        {Array.from({ length: 9 }).map((_, i) => <circle key={i} ref={(el) => { if (el) flakeRefs.current[i] = el; }} r={3.6} fill="#e8b25a" stroke="#fff3c4" strokeWidth="1" opacity="0" />)}
         <rect x="3" y="3" width={W - 6} height={H - 6} rx="34" fill="none" stroke="url(#glass-edge)" strokeWidth="6" />
         <rect x="12" y="12" width={W - 24} height={H - 24} rx="28" fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="2" />
         <path d={`M30 40 C28 140 28 330 34 ${H - 70}`} stroke="#fff" strokeOpacity=".2" strokeWidth="7" strokeLinecap="round" fill="none" />
