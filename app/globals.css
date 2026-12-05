@@ -161,3 +161,6 @@ footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; fo
   .tank-stack { border-radius: 26px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 0 40px rgba(138,53,224,.25); }
   .tank-tools { position: static; transform: none; margin-top: 12px; justify-content: center; flex-wrap: wrap; }
 }
+
+html, body { overflow-x: clip; max-width: 100%; }
+.tank-wrap, .stage { max-width: 100%; }

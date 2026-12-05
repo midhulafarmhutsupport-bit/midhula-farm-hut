@@ -10,13 +10,14 @@ const W = 1200;
 const SWIM = ["guppy", "platy", "sword", "cichlid", "danio", "betta", "angel"];
 const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shrimp" || p.art.t === "cray" ? "floor" : "still");
 
-const sizeOf = (p: Product, i: number, single: boolean) => { const k = kind(p); return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 110 : 120); };
+const sizeOf = (p: Product, i: number, single: boolean, z = 1) => z * (() => { const k = kind(p); return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 110 : 120); })();
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
-export default function Tank({ items, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
+export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
-  const H = narrow ? 760 : 520, FLOOR = H - 92;
+  const items = narrow && !single ? itemsAll.slice(0, 8) : itemsAll;
+  const H = narrow ? 900 : 520, FLOOR = H - 92, Z = narrow ? 1.5 : 1;
   const flakeRefs = useRef<SVGCircleElement[]>([]);
   const refs = useRef<Record<string, SVGGElement>>({});
   const strips = useRef<Record<string, SVGGElement[]>>({});
@@ -25,7 +26,7 @@ export default function Tank({ items, selectedName, single, onPick, photos, bg }
   useEffect(() => {
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const st: any[] = items.map((p, i) => {
-      const k = kind(p), size = sizeOf(p, i, single);
+      const k = kind(p), size = sizeOf(p, i, single, Z);
       const w = size, h = size / 2;
       const x = single ? (W - w) / 2 : 70 + ((i * 197) % (W - w - 140));
       const y = k === "swim" ? (single ? 120 : 60 + ((i * 83) % (H - 330))) : k === "floor" ? FLOOR - h * .75 : FLOOR - h * .85;
@@ -62,38 +63,44 @@ export default function Tank({ items, selectedName, single, onPick, photos, bg }
         s.ph += dt;
         if (s.k === "swim" && !reduce) {
           s.wait -= dt;
-          const topM = 40, botM = FLOOR - s.h * .8;
+          const topM = 36, botM = FLOOR - s.h * .7;
           const foragers = st.filter((q) => q.k === "swim" && q.mode === "forage").length;
-          if (food.alive && s.fed !== food.id) { s.fed = food.id; s.hungry = Math.random() < .35; if (s.hungry) { s.fx = (Math.random() - .5) * 220; s.fy = Math.random() * 60; s.mode = "feed"; s.wait = 99; } }
+          const pickX = () => { // far from the current spot so fish cross the whole tank, edge to edge
+            const lo = 14, hi = W - s.w - 14; let x = lo + Math.random() * (hi - lo);
+            for (let t = 0; t < 6 && Math.abs(x - s.x) < (hi - lo) * .3; t++) x = lo + Math.random() * (hi - lo);
+            return x;
+          };
+          const slopeY = (x: number, y0: number, lo: number, hi: number) => { const lim = Math.abs(x - s.x) * .45 + 20; return Math.max(Math.max(lo, y0 - lim), Math.min(Math.min(hi, y0 + lim), lo + Math.random() * (hi - lo))); };
+          if (food.alive && s.fed !== food.id) { s.fed = food.id; s.hungry = Math.random() < .3; if (s.hungry) { s.fx = (Math.random() - .5) * 260; s.fy = Math.random() * 70; s.mode = "feed"; s.wait = 99; } }
           if (!food.alive && s.mode === "feed") { s.mode = "wander"; s.hungry = false; s.wait = 0; }
           if (s.mode === "feed") {
-            s.tx = Math.max(20, Math.min(W - s.w - 20, food.x + s.fx - s.w * (s.dir >= 0 ? .85 : .15))); s.ty = Math.max(topM, Math.min(botM, food.y + s.fy - s.h * .5));
+            s.tx = Math.max(14, Math.min(W - s.w - 14, food.x + s.fx - s.w * .8)); s.ty = Math.max(topM, Math.min(botM, food.y + s.fy - s.h * .5));
           } else if (s.wait <= 0) {
-            if (foragers < 2 && s.mode !== "forage" && Math.random() < .2) { s.mode = "forage"; s.tx = 60 + Math.random() * (W - s.w - 120); s.ty = botM - Math.random() * 10; s.wait = 5 + Math.random() * 3; }
-            else {
-              s.mode = "wander"; const m = single ? 120 : 40;
-              // pick a target away from the others so fish spread over the tank
-              let best = null, bs = -1;
-              for (let t = 0; t < 6; t++) {
-                const cx = m + Math.random() * (W - s.w - m * 2), cy = topM + Math.random() * Math.max(60, botM - topM - 20);
-                let md = 1e9; st.forEach((q) => { if (q !== s && q.k === "swim") md = Math.min(md, Math.hypot((q.tx - cx) / 1.6, q.ty - cy)); });
-                if (md > bs) { bs = md; best = [cx, cy]; }
-              }
-              s.tx = best[0]; s.ty = best[1]; s.wait = 4 + Math.random() * 5;
+            if (foragers < 2 && s.mode !== "forage" && Math.random() < .25) {
+              s.mode = "forage"; s.tx = pickX(); s.ty = FLOOR + 6 - s.w * .31 - s.h * .7; s.wait = 6 + Math.random() * 4; s.dirT = s.tx > s.x ? 1 : -1;
+            } else {
+              s.mode = "wander"; const x = pickX();
+              // spread: of a few candidate heights choose the one farthest from the other fish
+              let bestY = s.y, bs = -1;
+              for (let t = 0; t < 6; t++) { const y = slopeY(x, s.y, topM, botM); let md = 1e9; st.forEach((q) => { if (q !== s && q.k === "swim") md = Math.min(md, Math.hypot((q.tx - x) / 1.8, q.ty - y)); }); if (md > bs) { bs = md; bestY = y; } }
+              s.tx = x; s.ty = bestY; s.wait = 5 + Math.random() * 5; s.dirT = x > s.x ? 1 : -1;
             }
           }
+          if (s.mode === "feed") s.dirT = s.tx > s.x ? 1 : s.tx < s.x ? -1 : s.dirT;
           const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy) || 1;
-          const arrived = d < 14;
-          const sp = s.mode === "feed" ? 62 : s.mode === "forage" ? 30 : single ? 42 : 26 + (s.w % 24);
-          let wx = arrived ? 0 : (dx / d) * sp, wy = arrived ? 0 : (dy / d) * sp * .6;
-          if (!single) st.forEach((q) => { if (q !== s && q.k === "swim") { const ox = (s.x + s.w / 2) - (q.x + q.w / 2), oy = (s.y + s.h / 2) - (q.y + q.h / 2); if (Math.abs(ox) < (s.w + q.w) * .42 && Math.abs(oy) < (s.h + q.h) * .5) { wy += (oy >= 0 ? 1 : -1) * 22; wx += (ox >= 0 ? 1 : -1) * 10; } } });
-          s.vx += (wx - s.vx) * Math.min(1, dt * 1.6); s.vy += (wy - s.vy) * Math.min(1, dt * 1.6);
+          const arrived = d < 12;
+          const sp = (s.mode === "feed" ? 58 : s.mode === "forage" ? 26 : single ? 40 : 24 + (s.w % 22)) * (Z > 1 ? 1.3 : 1);
+          let wx = arrived ? 0 : (dx / d) * sp, wy = arrived ? 0 : Math.max(-.5, Math.min(.5, dy / (Math.abs(dx) + 40))) * sp;
+          if (!single) st.forEach((q) => { if (q !== s && q.k === "swim") { const ox = (s.x + s.w / 2) - (q.x + q.w / 2), oy = (s.y + s.h / 2) - (q.y + q.h / 2); if (Math.abs(ox) < (s.w + q.w) * .45 && Math.abs(oy) < (s.h + q.h) * .55) { wy += (oy >= 0 ? 1 : -1) * 16; wx += (ox >= 0 ? 1 : -1) * 8; } } });
+          s.vx += (wx - s.vx) * Math.min(1, dt * 1.1); s.vy += (wy - s.vy) * Math.min(1, dt * 1.1);
           s.x += s.vx * dt; s.y += s.vy * dt;
-          s.x = Math.max(10, Math.min(W - s.w - 10, s.x)); s.y = Math.max(topM - 20, Math.min(FLOOR - s.h * .55, s.y));
-          if (Math.abs(dx) > 40) s.dir += ((dx > 0 ? 1 : -1) - s.dir) * Math.min(1, dt * 3);
-          let want = Math.max(-12, Math.min(12, s.vy * .35));
-          if (arrived && s.mode === "forage") want = 28 + Math.sin(s.ph * 4) * 5;
-          s.pitch += (want - s.pitch) * Math.min(1, dt * 2.5);
+          s.x = Math.max(8, Math.min(W - s.w - 8, s.x)); s.y = Math.max(topM - 14, Math.min(FLOOR + 10 - s.h * .5, s.y));
+          // turn smoothly: face the heading, never snap
+          s.dir += (((s.dirT ?? s.dir) >= 0 ? 1 : -1) - s.dir) * Math.min(1, dt * 2.2);
+          const face = s.dir >= 0 ? 1 : -1, hv = Math.abs(s.vx) + 6;
+          let want = Math.max(-26, Math.min(26, Math.atan2(s.vy, hv) * 57.3 * .8));
+          if (arrived && s.mode === "forage") want = 36 + Math.sin(s.ph * 2.2) * 6;
+          s.pitch += (want - s.pitch) * Math.min(1, dt * 1.6);
         } else if (s.k === "floor" && !reduce) {
           s.x += Math.sin(s.ph * .35 + s.w) * 14 * dt; s.x = Math.max(60, Math.min(W - s.w - 60, s.x));
           s.dir = Math.cos(s.ph * .35 + s.w) >= 0 ? 1 : -1;
@@ -124,7 +131,7 @@ export default function Tank({ items, selectedName, single, onPick, photos, bg }
       <svg viewBox={`0 0 ${W} ${H}`} className="tank-svg tank-front" role="group" aria-label="Aquarium">
         <defs><linearGradient id="glass-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f2fbff" stopOpacity=".7" /><stop offset=".5" stopColor="#bfe9f5" stopOpacity=".25" /><stop offset="1" stopColor="#f2fbff" stopOpacity=".6" /></linearGradient><filter id="fish-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="3" floodColor="#001418" floodOpacity=".16" /></filter></defs>
         {items.map((p, i) => {
-          const sel = p.name === selectedName, ph = photos[slugify(p.name)], w = sizeOf(p, i, single);
+          const sel = p.name === selectedName, ph = photos[slugify(p.name)], w = sizeOf(p, i, single, Z);
           return (
             <g key={p.name} ref={(el) => { if (el) refs.current[p.name] = el; }} className={"tank-item" + (sel ? " sel" : "")} onClick={() => onPick(p)} tabIndex={0} role="button" aria-label={p.name}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(p); } }}>
