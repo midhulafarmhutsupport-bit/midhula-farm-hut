@@ -47,7 +47,7 @@ p { margin: 0; } a { color: inherit; } button { font-family: inherit; }
 @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } }
 .tank-wrap { position: relative; border-radius: 34px; overflow: hidden; background: #05060f; border: 1px solid var(--line); box-shadow: 0 0 60px rgba(138,53,224,.25); }
 .tank-svg { display: block; width: 100%; height: auto; }
-.tank-item { cursor: pointer; } .tank-item:hover { filter: brightness(1.15); } .tank-item.sel { filter: none; }
+.tank-item { cursor: pointer; outline: none; } .tank-item:focus, .tank-item:focus-visible { outline: none; } .tank-item:hover { filter: brightness(1.15); } .tank-item.sel { filter: none; }
 .tank-tools { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 .tool { background: rgba(7,7,11,.72); backdrop-filter: blur(6px); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; font: 700 13px var(--font-b); cursor: pointer; }
 .tool.on { background: var(--grad); border-color: transparent; color: #fff; }
