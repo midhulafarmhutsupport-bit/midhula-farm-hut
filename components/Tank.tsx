@@ -10,13 +10,13 @@ const W = 1200;
 const SWIM = ["guppy", "platy", "sword", "cichlid", "danio", "betta", "angel"];
 const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shrimp" || p.art.t === "cray" ? "floor" : "still");
 
-const sizeOf = (p: Product, i: number, single: boolean, z = 1) => z * (() => { const k = kind(p); return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
+const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : z) * (() => { const k = kind(p); return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
 export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
-  const items = narrow && !single ? itemsAll.slice(0, 5) : itemsAll;
+  const items = narrow && !single ? (() => { const anySwim = itemsAll.some((q) => kind(q) === "swim"); let ns = 0, nf = 0; return itemsAll.filter((q) => { if (kind(q) === "swim") return ns++ < 5; return nf++ < (anySwim ? 1 : 3); }); })() : itemsAll;
   const H = narrow ? 900 : 520, FLOOR = H - 92, Z = narrow ? (single ? 1.45 : 2.1) : 1;
   const flakeRefs = useRef<SVGCircleElement[]>([]);
   const feedRef = useRef<((x: number, y: number) => void) | null>(null);
