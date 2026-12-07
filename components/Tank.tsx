@@ -116,7 +116,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           if (arrived && s.mode === "forage") want = 22 + Math.sin(s.ph * 2.2) * 4;
           if (arrived && s.mode === "feed") want = 8 + Math.sin(s.ph * 7) * 4;
           s.pitch += (want - s.pitch) * Math.min(1, dt * 1.6);
-          s.tp = s.turn > 0 ? s.bs * 6 * Math.sin(Math.PI * Math.min(1, s.turn)) : 0;
+          s.tp = s.turn > 0 ? s.bs * 6 * Math.pow(Math.sin(Math.PI * Math.min(1, s.turn)), 2) : 0;
           s.mv = (s.mv ?? 1) + ((.3 + .7 * s.pace) - (s.mv ?? 1)) * Math.min(1, dt * 3);
         } else if (s.k === "floor" && !reduce) {
           s.st -= dt;
@@ -139,13 +139,13 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
         if (sg && !reduce) {
           const left = !!photos[slugify(s.p.name)]?.left, moving = s.mv ?? (s.k === "swim" ? 1 : .5);
           const swp = s.w / N, cs: number[] = [], pre: number[] = [0];
-          for (let k = 0; k < N; k++) { const uu = (k + .5) / N, tk = left ? uu : 1 - uu, th = Math.PI * Math.max(0, Math.min(1, (s.turn - .3 * tk) / .7)); let c = Math.cos(th); if (Math.abs(c) < .12) c = c < 0 ? -.12 : .12; cs.push(s.turn > 0 ? c : 1); pre.push(pre[k] + cs[k] * swp); }
+          for (let k = 0; k < N; k++) { const uu = (k + .5) / N, tk = left ? uu : 1 - uu, th = Math.PI * Math.max(0, Math.min(1, (s.turn - .3 * tk) / .66)); let c = Math.cos(th); if (Math.abs(c) < .12) c = c < 0 ? -.12 : .12; cs.push(s.turn > 0 ? c : 1); pre.push(pre[k] + cs[k] * swp); }
           const X0 = s.w / 2 - pre[N] / 2;
           for (let k = 0; k < N; k++) {
             if (!sg[k]) continue;
             const u = (k + .5) / N, t = left ? u : 1 - u; // t: 0 at the head, 1 at the tail tip
             const a = s.h * moving * (.006 + .07 * t * t), wv = s.ph * 6.2 - t * 5.4;
-            const bend = s.turn > 0 ? Math.sin(Math.PI * Math.min(1, s.turn)) : 0, tt = Math.pow(t, 1.5);
+            const bend = s.turn > 0 ? Math.pow(Math.sin(Math.PI * Math.min(1, s.turn)), 2) : 0, tt = Math.pow(t, 1.5);
             const bx = 0, by = bend * s.h * .09 * tt * s.bs;
             const cxk = (k + .5) * swp, nx = X0 + pre[k] + cs[k] * swp / 2;
             sg[k].setAttribute("transform", `translate(${(a * .35 * Math.sin(wv + 1.3) + bx + nx - cxk).toFixed(2)} ${(a * Math.sin(wv) + by).toFixed(2)}) translate(${cxk.toFixed(1)} 0) scale(${cs[k].toFixed(3)} 1) translate(${(-cxk).toFixed(1)} 0)`);
