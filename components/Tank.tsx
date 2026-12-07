@@ -108,7 +108,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           s.x = Math.max(8, Math.min(W - s.w - 8, s.x)); s.y = s.mode === "forage" ? Math.max(topM - 14, Math.min(FLOOR + 10 - s.h * .5, s.y)) : Math.max(topM - 20, Math.min(botM + 20, s.y));
           // a real turn: the body curls into a C, flips at the middle of the curl, then straightens
           if (s.turn === 0 && (s.dirT >= 0 ? 1 : -1) !== s.face && Math.abs(dx) > 60) { s.turn = .001; s.flipped = false; s.of = s.face; s.bs = s.y < (cmin + cmax) / 2 - s.h / 2 ? 1 : -1; s.tsp = Math.max(Math.abs(s.vx), 34); }
-          if (s.turn > 0) { s.turn += dt / .65; const u = Math.min(1, s.turn), a = Math.PI * u; s.vx = s.of * s.tsp * Math.cos(a); s.vy = s.bs * s.tsp * .3 * Math.sin(a); s.x += s.vx * dt; s.y += s.vy * dt; s.pace = 1; if (s.turn >= 1) { s.face = -s.of; s.turn = 0; s.flipped = false; s.vx = -s.of * s.tsp; s.vy = 0; } }
+          if (s.turn > 0) { s.turn += dt / .65; const u = Math.min(1, s.turn), a = Math.PI * u; s.vx = s.of * s.tsp * Math.cos(a); s.vy = s.bs * s.tsp * .3 * Math.sin(a); s.x += s.vx * dt; s.y += s.vy * dt; s.pace = 1; if (s.turn >= .5 && !s.flipped) { s.face = -s.of; s.flipped = true; } if (s.turn >= 1) { s.turn = 0; s.flipped = false; s.vx = -s.of * s.tsp; s.vy = 0; } }
           const hv = Math.abs(s.vx) + 6;
           let want = Math.max(-7, Math.min(7, Math.atan2(s.vy, hv) * 57.3 * .5));
           want += Math.sin(s.ph * .8 + s.w) * 5 * (1 - s.pace);
@@ -144,14 +144,13 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
             const a = s.h * moving * (.006 + .07 * t * t), wv = s.ph * 6.2 - t * 5.4;
             const bend = s.turn > 0 ? Math.sin(Math.PI * Math.min(1, s.turn)) : 0, tt = Math.pow(t, 1.5);
             const bx = bend * s.w * .06 * tt * (left ? -1 : 1), by = bend * s.h * .3 * tt * s.bs;
-            const cr = Math.cos(Math.PI * Math.max(0, Math.min(1, (s.turn - .05 * t) / .95))), cw = Math.abs(cr) < .5 ? (cr < 0 ? -.5 : .5) : cr, th = Math.PI * Math.max(0, Math.min(1, (s.turn - .05 * t) / .95)), cxk = (k + .5) * (s.w / N), sh = (cxk - s.w / 2) * (cw - 1), sy = 1 + .14 * Math.sin(th) * (s.turn > 0 && s.turn < 1 ? 1 : 0);
-            sg[k].setAttribute("transform", `translate(${(a * .35 * Math.sin(wv + 1.3) + bx + sh).toFixed(2)} ${(a * Math.sin(wv) + by - (sy - 1) * s.h * .5).toFixed(2)}) translate(${cxk.toFixed(1)} 0) scale(${cw.toFixed(3)} ${sy.toFixed(3)}) translate(${(-cxk).toFixed(1)} 0)`);
+            sg[k].setAttribute("transform", `translate(${(a * .35 * Math.sin(wv + 1.3) + bx).toFixed(2)} ${(a * Math.sin(wv) + by).toFixed(2)})`);
           }
         }
         const lg = legs.current[s.p.name];
         if (lg && !reduce) { const amp = s.sm === "pause" ? .25 : 1; for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); lg[k].setAttribute("transform", `translate(${(Math.sin(ph2) * s.w * .014 * amp).toFixed(2)} ${(Math.max(0, Math.sin(ph2 + 1.6)) * s.h * .035 * amp).toFixed(2)})`); } }
         const bob = 0;
-        const sq = 1, fx0 = (s.k === "swim" ? (s.turn > 0 ? s.of : s.face) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
+        const sq = s.k === "swim" && s.turn > 0 ? Math.max(.55, Math.abs(Math.cos(Math.PI * Math.min(1, s.turn)))) : 1, fx0 = (s.k === "swim" ? s.face : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
         g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + s.h / 2 + bob}) scale(${fx} 1) rotate(${(s.pitch + (s.k === "swim" ? (s.tp ?? 0) * (s.face >= 0 ? 1 : 1) : 0)).toFixed(1)}) translate(${-s.w / 2} ${-s.h / 2})`);
       });
       raf = requestAnimationFrame(loop);
