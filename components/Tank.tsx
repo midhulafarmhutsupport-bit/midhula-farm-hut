@@ -143,7 +143,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
             const u = (k + .5) / N, t = left ? u : 1 - u; // t: 0 at the head, 1 at the tail tip
             const a = s.h * moving * (.006 + .07 * t * t), wv = s.ph * 6.2 - t * 5.4;
             const bend = s.turn > 0 ? Math.sin(Math.PI * Math.min(1, s.turn)) : 0, tt = Math.pow(t, 1.5);
-            const bx = bend * s.w * .06 * tt * (left ? -1 : 1), by = bend * s.h * .3 * tt * s.bs;
+            const bx = 0, by = bend * s.h * .09 * tt * s.bs;
             sg[k].setAttribute("transform", `translate(${(a * .35 * Math.sin(wv + 1.3) + bx).toFixed(2)} ${(a * Math.sin(wv) + by).toFixed(2)})`);
           }
         }
