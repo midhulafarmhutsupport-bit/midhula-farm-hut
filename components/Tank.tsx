@@ -16,8 +16,8 @@ const sizeOf = (p: Product, i: number, single: boolean, z = 1) => z * (() => { c
 export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
-  const items = narrow && !single ? itemsAll.slice(0, 6) : itemsAll;
-  const H = narrow ? 900 : 520, FLOOR = H - 92, Z = narrow ? (single ? 1.2 : 1.7) : 1;
+  const items = narrow && !single ? itemsAll.slice(0, 5) : itemsAll;
+  const H = narrow ? 900 : 520, FLOOR = H - 92, Z = narrow ? (single ? 1.45 : 2.1) : 1;
   const flakeRefs = useRef<SVGCircleElement[]>([]);
   const feedRef = useRef<((x: number, y: number) => void) | null>(null);
   const [hint, setHint] = useState(true);
