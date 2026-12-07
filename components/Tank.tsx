@@ -103,12 +103,12 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           const sp = (s.mode === "feed" ? 58 : s.mode === "forage" ? 26 : single ? 40 : 24 + (s.w % 22)) * (Z > 1 ? 1.3 : 1);
           let wx = arrived ? 0 : (dx / d) * sp, wy = arrived ? 0 : Math.max(-.2, Math.min(.2, dy / (Math.abs(dx) + 80))) * sp;
           if (!single) st.forEach((q) => { if (q !== s && q.k === "swim") { const ox = (s.x + s.w / 2) - (q.x + q.w / 2), oy = (s.y + s.h / 2) - (q.y + q.h / 2); if (Math.abs(ox) < (s.w + q.w) * .45 && Math.abs(oy) < (s.h + q.h) * .55) { wy += (oy >= 0 ? 1 : -1) * 16; wx += (ox >= 0 ? 1 : -1) * 8; } } });
-          const slow = (s.turn > 0 ? .95 : 1) * (.07 + .93 * s.pace); wx = wx * slow + Math.sin(s.ph * .7 + s.w) * 3 * (1 - s.pace); wy = wy * slow + Math.cos(s.ph * .9 + s.w) * 4 * (1 - s.pace);
+          s.post = Math.max(0, (s.post || 0) - dt); const slow = (s.post > 0 ? 1 : .07 + .93 * s.pace); wx = wx * slow + Math.sin(s.ph * .7 + s.w) * 3 * (1 - s.pace); wy = wy * slow + Math.cos(s.ph * .9 + s.w) * 4 * (1 - s.pace);
           if (!(s.turn > 0)) { s.vx += (wx - s.vx) * Math.min(1, dt * 1.1); s.vy += (wy - s.vy) * Math.min(1, dt * 1.1); s.x += s.vx * dt; s.y += s.vy * dt; }
           s.x = Math.max(8, Math.min(W - s.w - 8, s.x)); s.y = s.mode === "forage" ? Math.max(topM - 14, Math.min(FLOOR + 10 - s.h * .5, s.y)) : Math.max(topM - 20, Math.min(botM + 20, s.y));
           // a real turn: the body curls into a C, flips at the middle of the curl, then straightens
           if (s.turn === 0 && (s.dirT >= 0 ? 1 : -1) !== s.face && Math.abs(dx) > 60) { s.turn = .001; s.flipped = false; s.of = s.face; s.bs = s.y < (cmin + cmax) / 2 - s.h / 2 ? 1 : -1; s.tsp = Math.max(Math.abs(s.vx), 14); s.vx0 = s.vx; s.vy0 = s.vy; }
-          if (s.turn > 0) { s.turn += dt / .95; const u = Math.min(1, s.turn), a = Math.PI * u; const bl = Math.min(1, u * 5); s.vx = s.vx0 * (1 - bl) + s.of * s.tsp * Math.cos(a) * bl; s.vy = (s.vy0 * (1 - bl) + s.bs * s.tsp * .3 * Math.sin(a) * bl); s.x += s.vx * dt; s.y += s.vy * dt; if (s.turn >= 1) { s.face = -s.of; s.turn = 0; s.flipped = false; s.vx = -s.of * s.tsp; s.vy = 0; s.pace = Math.max(s.pace, .85); } }
+          if (s.turn > 0) { s.turn += dt / .95; const u = Math.min(1, s.turn), a = Math.PI * u; const bl = Math.min(1, u * 5); s.vx = s.vx0 * (1 - bl) + s.of * s.tsp * Math.cos(a) * bl; s.vy = (s.vy0 * (1 - bl) + s.bs * s.tsp * .3 * Math.sin(a) * bl); s.x += s.vx * dt; s.y += s.vy * dt; if (s.turn >= 1) { s.face = -s.of; s.turn = 0; s.flipped = false; s.vx = -s.of * s.tsp; s.vy = 0; s.post = 1.2; } }
           const hv = Math.abs(s.vx) + 6;
           let want = Math.max(-7, Math.min(7, Math.atan2(s.vy, hv) * 57.3 * .5));
           want += Math.sin(s.ph * .8 + s.w) * 5 * (1 - s.pace);
@@ -117,7 +117,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           if (arrived && s.mode === "feed") want = 8 + Math.sin(s.ph * 7) * 4;
           s.pitch += (want - s.pitch) * Math.min(1, dt * 1.6);
           s.tp = s.turn > 0 ? s.bs * 6 * Math.sin(Math.PI * Math.min(1, s.turn)) : 0;
-          s.mv = .3 + .7 * s.pace;
+          s.mv = (s.mv ?? 1) + ((.3 + .7 * s.pace) - (s.mv ?? 1)) * Math.min(1, dt * 3);
         } else if (s.k === "floor" && !reduce) {
           s.st -= dt;
           if (s.st <= 0) {
