@@ -5,7 +5,7 @@ import Backdrop from "./Backdrop";
 import { slugify, type Product } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
 
-const N = 18; // body strips used to bend photo fish
+const N = 30; // body strips used to bend photo fish
 const W = 1200;
 const SWIM = ["guppy", "platy", "sword", "cichlid", "danio", "betta", "angel"];
 const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shrimp" || p.art.t === "cray" ? "floor" : "still");
