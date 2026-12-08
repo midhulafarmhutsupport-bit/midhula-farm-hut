@@ -107,7 +107,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           { const rev = (wx > 4 && s.vx < 0) || (wx < -4 && s.vx > 0); const kx = Math.min(1, dt * (rev ? 3.5 : 1.1)); s.vx += (wx - s.vx) * kx; s.vy += (wy - s.vy) * Math.min(1, dt * 1.1); s.x += s.vx * dt; s.y += s.vy * dt; }
           s.x = Math.max(8, Math.min(W - s.w - 8, s.x)); s.y = s.mode === "forage" ? Math.max(topM - 14, Math.min(FLOOR + 10 - s.h * .5, s.y)) : Math.max(topM - 20, Math.min(botM + 20, s.y));
           // turn: the body squeezes smoothly through a narrow side-on view and widens again facing the other way (like the first aquarium), while the fish keeps swimming
-          if (Math.abs(dx) > 40) s.face = s.dirT >= 0 ? 1 : -1; s.fd = (s.fd ?? s.face) + (s.face - (s.fd ?? s.face)) * Math.min(1, dt * 5.5); s.turn = 0; s.tp = 0;
+          if (Math.abs(dx) > 40) s.face = s.dirT >= 0 ? 1 : -1; { const f0 = s.fd ?? s.face, df = s.face - f0, stp = Math.min(Math.abs(df), Math.max(2.2, 7 * Math.abs(df)) * dt); s.fd = f0 + Math.sign(df) * stp; } s.turn = 0; s.tp = 0;
 
           const hv = Math.abs(s.vx) + 6;
           let want = Math.max(-7, Math.min(7, Math.atan2(s.vy, hv) * 57.3 * .5));
@@ -154,7 +154,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
         const lg = legs.current[s.p.name];
         if (lg && !reduce) { const amp = s.sm === "pause" ? .25 : 1; for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); lg[k].setAttribute("transform", `translate(${(Math.sin(ph2) * s.w * .014 * amp).toFixed(2)} ${(Math.max(0, Math.sin(ph2 + 1.6)) * s.h * .035 * amp).toFixed(2)})`); } }
         const bob = 0;
-        const sq = 1, fx0 = (s.k === "swim" ? (Math.abs(s.fd ?? s.face) < .25 ? ((s.fd ?? s.face) < 0 ? -.25 : .25) : (s.fd ?? s.face)) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
+        const sq = 1, fx0 = (s.k === "swim" ? (Math.abs(s.fd ?? s.face) < .14 ? ((s.fd ?? s.face) < 0 ? -.14 : .14) : (s.fd ?? s.face)) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
         g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + s.h / 2 + bob}) scale(${fx} 1) rotate(${(s.pitch + (s.k === "swim" ? (s.tp ?? 0) * (s.face >= 0 ? 1 : 1) : 0)).toFixed(1)}) translate(${-s.w / 2} ${-s.h / 2})`);
       });
       raf = requestAnimationFrame(loop);
