@@ -1,7 +1,19 @@
-// Site-wide switches. When the admin panel is added these come from the `website_settings` table.
-export const SETTINGS = {
-  showPrices: true, // false hides every price and replaces it with an enquiry button
+// Site-wide switches. The admin panel (Supabase) overrides these; these values are the safe defaults when it is not connected.
+export type Settings = {
+  showPrices: boolean; // false hides every price and replaces it with an enquiry button
+  enquiryOnly: boolean;
+  floatingWhatsApp: boolean;
+  whatsapp: string; // digits only, with country code
+  template: string; // {product} and {price} are replaced
+  buttonText: string;
+  announcement: string | null;
+};
+export const SETTINGS: Settings = {
+  showPrices: true,
   enquiryOnly: false,
   floatingWhatsApp: true,
+  whatsapp: "918129120437",
+  template: "Hi Midhula Farm Hut, I'm interested in: {product}{price}. Is it available?",
+  buttonText: "Order on WhatsApp",
+  announcement: null,
 };
-export type Settings = typeof SETTINGS;

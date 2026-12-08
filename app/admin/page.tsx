@@ -1,0 +1,40 @@
+import { requireAdmin } from "@/lib/admin/auth";
+import { userClient } from "@/lib/supabase/server";
+import AdminShell from "@/components/AdminShell";
+
+export default async function Dashboard({ searchParams }: { searchParams: { e?: string } }) {
+  const me = await requireAdmin();
+  const sb = userClient();
+  const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
+  const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+  const [today, week, month, fresh, out, few, recent] = await Promise.all([
+    cnt(sb.from("leads").select("id", { count: "exact", head: true }).gte("created_at", day(1))),
+    cnt(sb.from("leads").select("id", { count: "exact", head: true }).gte("created_at", day(7))),
+    cnt(sb.from("leads").select("id", { count: "exact", head: true }).gte("created_at", day(30))),
+    cnt(sb.from("leads").select("id", { count: "exact", head: true }).eq("status", "new")),
+    cnt(sb.from("products").select("slug", { count: "exact", head: true }).eq("availability", "out_of_stock")),
+    cnt(sb.from("products").select("slug", { count: "exact", head: true }).eq("availability", "few_left")),
+    sb.from("leads").select("product_name,source").gte("created_at", day(30)).not("product_name", "is", null).limit(1000),
+  ]);
+  const tally = new Map<string, number>();
+  for (const r of recent.data ?? []) tally.set(r.product_name!, (tally.get(r.product_name!) ?? 0) + 1);
+  const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  return (
+    <AdminShell me={me} msg={{ err: searchParams.e === "owner" ? "Only the owner can open Settings." : undefined }}>
+      <h1>Dashboard</h1>
+      <div className="adm-grid">
+        <div className="adm-stat"><b>{today}</b><span>WhatsApp taps, 24 h</span></div>
+        <div className="adm-stat"><b>{week}</b><span>last 7 days</span></div>
+        <div className="adm-stat"><b>{month}</b><span>last 30 days</span></div>
+        <div className="adm-stat"><b>{fresh}</b><span>new, not followed up</span></div>
+        <div className="adm-stat"><b>{out}</b><span>sold out products</span></div>
+        <div className="adm-stat"><b>{few}</b><span>few left</span></div>
+      </div>
+      <div className="adm-card">
+        <h2 style={{ marginTop: 0 }}>Most asked-about fish (30 days)</h2>
+        {top.length ? <ol>{top.map(([n, c]) => <li key={n}>{n} <span className="adm-pill">{c}</span></li>)}</ol> : <p>No taps yet. They appear here when visitors press Order on WhatsApp.</p>}
+        <p style={{ color: "#5b6b7f", fontSize: 13 }}>A &ldquo;tap&rdquo; means a visitor pressed the button. It does not mean they sent the message or bought. Orders and payments are handled in WhatsApp.</p>
+      </div>
+    </AdminShell>
+  );
+}

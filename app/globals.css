@@ -170,3 +170,11 @@ html, body { overflow-x: clip; max-width: 100%; }
 
 .tank-change{position:absolute;top:12px;right:12px;z-index:5;background:#07070bb8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:700 12.5px var(--font-b);cursor:pointer}.tank-change:hover{border-color:var(--amber)}
 @media (max-width: 760px){.tank-hint{left:12px;transform:none;max-width:calc(100% - 150px);white-space:normal;font-size:12px;line-height:1.25;border-radius:14px}}
+
+/* admin-controlled extras */
+.announce{background:#0f766e;color:#fff;text-align:center;padding:8px 16px;font-size:14px;font-weight:600}
+.avail{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle;letter-spacing:.02em}
+.avail-few_left{background:#fff3cd;color:#7a5200}
+.avail-out_of_stock{background:#fde2e2;color:#9b1c1c}
+.avail-coming_soon{background:#e0e7ff;color:#3730a3}
+.was{opacity:.55;font-weight:400;margin-right:4px}

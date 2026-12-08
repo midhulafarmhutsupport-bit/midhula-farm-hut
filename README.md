@@ -18,5 +18,5 @@ Push this folder to GitHub, import it at vercel.com, deploy. Set NEXT_PUBLIC_SIT
 ## Price on/off
 `lib/settings.ts`: `showPrices: false` hides every price and shows "Price on enquiry".
 
-## Not built yet
-Admin panel, Supabase connection, Instagram sync, 360 media, 3D viewer. `supabase/schema.sql` has the database and row-level-security plan for them. It has not been run against a live Supabase project.
+Admin panel: built (Supabase). Setup steps are in ADMIN-SETUP.md.
+Still to build: orders and sales records, Instagram sync, 360 media, 3D viewer. The admin database is `supabase/admin.sql` (tested locally against a Postgres stand-in; not yet run on a live Supabase project).

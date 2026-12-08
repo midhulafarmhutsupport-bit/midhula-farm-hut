@@ -3,21 +3,27 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import Tank from "./Tank";
 import { TANKS } from "../lib/tanks";
 import FishArt from "./FishArt";
-import { CATEGORIES, PRODUCTS, WHATSAPP, slugify, type Product } from "@/lib/data";
+import { CATEGORIES, slugify, type Product } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
 import type { Settings } from "@/lib/settings";
 
 
-const wa = (text: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+const SETTINGS_FALLBACK = "Hi Midhula Farm Hut, I'm interested in: {product}{price}. Is it available?";
 const rupee = (n: number) => "₹" + n.toLocaleString("en-IN");
 
+const AVAIL_TXT: Record<string, string> = { in_stock: "", few_left: "Few left", out_of_stock: "Sold out", coming_soon: "Coming soon" };
 function Price({ p, show }: { p: Product; show: boolean }) {
-  if (show && p.price) return <span className="price">{rupee(p.price)}</span>;
-  return <span className="price ask">{show ? "Ask price on WhatsApp" : "Price on enquiry"}</span>;
+  const tag = p.avail && p.avail !== "in_stock" ? <span className={"avail avail-" + p.avail}>{p.avail === "few_left" && p.left ? `Only ${p.left} left` : AVAIL_TXT[p.avail]}</span> : null;
+  if (show && p.price) {
+    if (p.offer && p.offer < p.price) return <span className="price"><s className="was">{rupee(p.price)}</s> {rupee(p.offer)}{tag}</span>;
+    return <span className="price">{rupee(p.price)}{tag}</span>;
+  }
+  return <span className="price ask">{show ? "Ask price on WhatsApp" : "Price on enquiry"}{tag}</span>;
 }
 function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
   const ph = photos[slugify(p.name)];
   // eslint-disable-next-line @next/next/no-img-element
+  if (p.img) return <img src={p.img} alt={p.name} className="photo" loading="lazy" />;
   return ph ? <img src={ph.src} alt={p.name} className="photo" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
 }
 
@@ -43,12 +49,24 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ photos, settings, logo = "/logo.png", bg = null, gallery = {} }: { photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ products, photos, settings, logo = "/logo.png", bg = null, gallery = {} }: { products: Product[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
+  const PRODUCTS = products;
+  const wa = (text: string) => `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`;
   const gal = (p: Product) => gallery[slugify(p.name)];
   // WhatsApp links cannot attach a file, so the message carries a link to the product photo; WhatsApp shows it as a preview.
-  const photoUrl = (p: Product) => { const k = slugify(p.name); const src = gallery[k]?.[0] ?? photos[k]?.src; return src ? origin + src : ""; };
-  const waItem = (p: Product, priceTxt = "") => wa(`Hi Midhula Farm Hut, I'm interested in: ${p.name}${priceTxt}. Is it available?` + (photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : ""));
+  const photoUrl = (p: Product) => { const k = slugify(p.name); const src = gallery[k]?.[0] ?? photos[k]?.src ?? p.img; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
+  const priceTxt = (p: Product) => (showP && (p.offer || p.price) ? " (" + rupee(p.offer && p.price && p.offer < p.price ? p.offer : p.price!) + ")" : "");
+  const waItem = (p: Product) => {
+    const photo = photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : "";
+    if (p.avail === "out_of_stock") return wa(`Hi Midhula Farm Hut, when will ${p.name} be back in stock?` + photo);
+    if (p.avail === "coming_soon") return wa(`Hi Midhula Farm Hut, please tell me when ${p.name} is available.` + photo);
+    const t = settings.template.includes("{product}") ? settings.template : SETTINGS_FALLBACK;
+    return wa(t.replace("{product}", p.name).replace("{price}", priceTxt(p)) + photo);
+  };
+  const orderLabel = (p: Product, short = false) => p.avail === "out_of_stock" ? "Ask when back" : p.avail === "coming_soon" ? "Ask about it" : short ? "Order" : settings.buttonText;
+  // Record the tap so the owner sees it in the admin panel. sendBeacon never delays opening WhatsApp.
+  const track = (p: Product | null, source: string) => { try { navigator.sendBeacon("/api/lead", new Blob([JSON.stringify({ slug: p?.slug ?? null, source })], { type: "application/json" })); } catch {} };
   const openGal = (p: Product, i = 0) => { const g = gal(p); if (g && g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const [cat, setCat] = useState("Guppy");
@@ -58,7 +76,7 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
   useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && TANKS.some((t) => t.id === v)) setTankId(v); } catch {} }, []);
   const tankBg = (TANKS.find((t) => t.id === tankId) ?? TANKS[0]).src;
   const nextTank = () => { const i = TANKS.findIndex((t) => t.id === tankId); const n = TANKS[(i + 1) % TANKS.length]; setTankId(n.id); try { localStorage.setItem("mfh-tank", n.id); } catch {} };
-  const [sel, setSel] = useState<Product>(PRODUCTS.find((p) => p.name === "Red tuxedo")!);
+  const [sel, setSel] = useState<Product>(PRODUCTS.find((p) => p.name === "Red tuxedo") ?? PRODUCTS[0]);
   const [single, setSingle] = useState(true);
   const [query, setQuery] = useState("");
   const [shopCat, setShopCat] = useState("All");
@@ -73,15 +91,17 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
 
   const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const step = (d: number) => { const i = inCat.findIndex((p) => p.name === sel.name); pick(inCat[(i + d + inCat.length) % inCat.length]); };
+  const d = settings.whatsapp; const phoneTxt = d.startsWith("91") && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d;
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;
 
   return (
     <>
+      {settings.announcement && <div className="announce" role="status">{settings.announcement}</div>}
       <header className="nav">
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
           <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav>
-          <a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer">WhatsApp</a>
+          <a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "nav")}>WhatsApp</a>
         </div>
       </header>
 
@@ -113,8 +133,8 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
                     <span className="gal-c">{gal(sel).length} photos</span>
                   </div>
                 )}
-                <p className="note">Available at Midhula Farm Hut. Ask for current stock, size and delivery on WhatsApp.</p>
-                <a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel, showP && sel.price ? " (" + rupee(sel.price) + ")" : "")}>Order on WhatsApp</a>
+                <p className="note">{sel.desc || "Available at Midhula Farm Hut. Ask for current stock, size and delivery on WhatsApp."}</p>
+                <a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a>
                 <div className="pn"><button type="button" className="btn btn-ghost" onClick={() => step(-1)}>&larr; Previous</button><button type="button" className="btn btn-ghost" onClick={() => step(1)}>Next &rarr;</button></div>
               </aside>
             </div>
@@ -137,6 +157,7 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
           <div className="cat-grid">
             {CATEGORIES.map((c) => {
               const rep = PRODUCTS.find((p) => p.cat === c.key);
+              if (!rep) return null;
               return (
                 <button key={c.key} type="button" className="cat-card" onClick={() => { setShopCat(c.key); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>
                   <div className="cat-art"><Pic p={rep} photos={photos} /></div>
@@ -165,7 +186,7 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
                   <Price p={p} show={showP} />
                   <div className="card-act">
                     <button type="button" className="btn btn-ghost sm" onClick={() => pick(p, true)}>See it swim</button>
-                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)}>Order</a>
+                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}>{orderLabel(p, true)}</a>
                   </div>
                 </div>
               </article>
@@ -197,12 +218,12 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
       <footer id="contact">
         <div className="wrap foot">
           <div><div className="brand"><img src={logo} alt="" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Guppies, platies, swordtails, cichlids, shrimp, plants and food.</p></div>
-          <div><h4>Contact</h4><ul><li>WhatsApp +91 81291 20437</li><li>midhulafarmhut@gmail.com</li><li><a href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer">Message on WhatsApp</a></li></ul></div>
+          <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li>midhulafarmhut@gmail.com</li><li><a href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
           <div><h4>Follow</h4><ul><li><a href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">Instagram</a></li><li>YouTube, 75K subscribers</li></ul></div>
         </div>
         <div className="wrap legal">&copy; Midhula Farm Hut &middot; Where a photo is not shown yet, the picture is an illustration, not the exact fish.</div>
       </footer>
-      {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" /></svg></a>}
+      {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" /></svg></a>}
     </>
   );
 }
