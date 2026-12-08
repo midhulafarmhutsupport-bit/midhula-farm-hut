@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useRef } from "react";
 import Tank from "./Tank";
+import { TANKS } from "../lib/tanks";
 import FishArt from "./FishArt";
 import { CATEGORIES, PRODUCTS, WHATSAPP, slugify, type Product } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
@@ -48,6 +49,10 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
   const openGal = (p: Product, i = 0) => { const g = gal(p); if (g && g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const [cat, setCat] = useState("Guppy");
+  const [tankId, setTankId] = useState(TANKS[0].id);
+  useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && TANKS.some((t) => t.id === v)) setTankId(v); } catch {} }, []);
+  const tankBg = (TANKS.find((t) => t.id === tankId) ?? TANKS[0]).src;
+  const nextTank = () => { const i = TANKS.findIndex((t) => t.id === tankId); const n = TANKS[(i + 1) % TANKS.length]; setTankId(n.id); try { localStorage.setItem("mfh-tank", n.id); } catch {} };
   const [sel, setSel] = useState<Product>(PRODUCTS.find((p) => p.name === "Red tuxedo")!);
   const [single, setSingle] = useState(true);
   const [query, setQuery] = useState("");
@@ -84,7 +89,8 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
 
             <div className="stage">
               <div className="tank-wrap">
-                <Tank items={tankItems} selectedName={sel.name} single={single} onPick={(p) => pick(p)} photos={photos} bg={bg} />
+                <Tank items={tankItems} selectedName={sel.name} single={single} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
+                {TANKS.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background">Change tank</button>}
                 <div className="tank-tools">
                   <button type="button" className={"tool" + (single ? " on" : "")} onClick={() => setSingle(true)}><svg viewBox="0 0 32 20" width="22" height="14" aria-hidden="true"><path fill="currentColor" d="M2 10C7 2 16 1 22 8l8-6v16l-8-6C16 19 7 18 2 10z" /></svg>One Fish</button>
                   <button type="button" className={"tool" + (!single ? " on" : "")} onClick={() => setSingle(false)}><svg viewBox="0 0 40 28" width="26" height="18" aria-hidden="true"><g fill="currentColor"><path d="M2 8c4-5 10-5 14 0l5-3v10l-5-3C12 17 6 16 2 8z" /><path d="M18 20c3-4 8-4 11 0l4-2v8l-4-2c-3 3-8 3-11-4z" transform="translate(0 -2)" /><path d="M6 24c3-3 7-3 10 0l3-2v6l-3-1c-3 2-7 2-10-3z" transform="translate(0 -4)" /></g></svg>Whole Aquarium</button>

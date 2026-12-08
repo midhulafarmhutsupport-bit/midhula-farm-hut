@@ -167,3 +167,6 @@ html, body { overflow-x: clip; max-width: 100%; }
 
 .tank-hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none; padding: 6px 14px; border-radius: 999px; background: rgba(7,7,11,.6); color: #fff; font: 600 13px var(--font-b); white-space: nowrap; animation: hintfade 1s 6s forwards; }
 @keyframes hintfade { to { opacity: 0; } }
+
+.tank-change{position:absolute;top:12px;right:12px;z-index:5;background:#07070bb8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:700 12.5px var(--font-b);cursor:pointer}.tank-change:hover{border-color:var(--amber)}
+@media (max-width: 760px){.tank-hint{left:12px;transform:none;max-width:calc(100% - 150px);white-space:normal;font-size:12px;line-height:1.25;border-radius:14px}}
