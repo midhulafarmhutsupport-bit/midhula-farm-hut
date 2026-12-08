@@ -46,9 +46,14 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 export default function Home({ photos, settings, logo = "/logo.png", bg = null, gallery = {} }: { photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const gal = (p: Product) => gallery[slugify(p.name)];
+  // WhatsApp links cannot attach a file, so the message carries a link to the product photo; WhatsApp shows it as a preview.
+  const photoUrl = (p: Product) => { const k = slugify(p.name); const src = gallery[k]?.[0] ?? photos[k]?.src; return src ? origin + src : ""; };
+  const waItem = (p: Product, priceTxt = "") => wa(`Hi Midhula Farm Hut, I'm interested in: ${p.name}${priceTxt}. Is it available?` + (photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : ""));
   const openGal = (p: Product, i = 0) => { const g = gal(p); if (g && g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const [cat, setCat] = useState("Guppy");
+  const [origin, setOrigin] = useState(process.env.NEXT_PUBLIC_SITE_URL || "https://midhula-farm-hut-cyan.vercel.app");
+  useEffect(() => { setOrigin(window.location.origin); }, []);
   const [tankId, setTankId] = useState(TANKS[0].id);
   useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && TANKS.some((t) => t.id === v)) setTankId(v); } catch {} }, []);
   const tankBg = (TANKS.find((t) => t.id === tankId) ?? TANKS[0]).src;
@@ -109,7 +114,7 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
                   </div>
                 )}
                 <p className="note">Available at Midhula Farm Hut. Ask for current stock, size and delivery on WhatsApp.</p>
-                <a className="btn btn-main" target="_blank" rel="noreferrer" href={wa(`Hi Midhula Farm Hut, I'm interested in: ${sel.name}${showP && sel.price ? " (" + rupee(sel.price) + ")" : ""}. Is it available?`)}>Order on WhatsApp</a>
+                <a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel, showP && sel.price ? " (" + rupee(sel.price) + ")" : "")}>Order on WhatsApp</a>
                 <div className="pn"><button type="button" className="btn btn-ghost" onClick={() => step(-1)}>&larr; Previous</button><button type="button" className="btn btn-ghost" onClick={() => step(1)}>Next &rarr;</button></div>
               </aside>
             </div>
@@ -160,7 +165,7 @@ export default function Home({ photos, settings, logo = "/logo.png", bg = null, 
                   <Price p={p} show={showP} />
                   <div className="card-act">
                     <button type="button" className="btn btn-ghost sm" onClick={() => pick(p, true)}>See it swim</button>
-                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={wa(`Hi Midhula Farm Hut, I'm interested in: ${p.name}. Is it available?`)}>Order</a>
+                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)}>Order</a>
                   </div>
                 </div>
               </article>
