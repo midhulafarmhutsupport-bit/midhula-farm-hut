@@ -15,9 +15,11 @@ export async function middleware(req: NextRequest) {
     },
   });
   const { data } = await sb.auth.getUser(); // verified with the auth server, not just read from the cookie
-  const isLogin = req.nextUrl.pathname === "/admin/login";
-  if (!data.user && !isLogin) return NextResponse.redirect(new URL("/admin/login", req.url));
-  if (data.user && isLogin) return NextResponse.redirect(new URL("/admin", req.url));
+  const path = req.nextUrl.pathname;
+  const open = path === "/admin/login" || path === "/admin/forgot" || path === "/admin/auth/callback"; // reachable without a session
+  if (!data.user && !open) return NextResponse.redirect(new URL("/admin/login", req.url));
+  // ?mfa (code step) and ?e (no access / bad link) must stay reachable while signed in, or the redirects would loop
+  if (data.user && path === "/admin/login" && !req.nextUrl.searchParams.has("mfa") && !req.nextUrl.searchParams.has("e")) return NextResponse.redirect(new URL("/admin", req.url));
   return res;
 }
 export const config = { matcher: ["/admin/:path*"] };

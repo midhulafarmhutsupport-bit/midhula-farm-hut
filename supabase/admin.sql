@@ -168,3 +168,67 @@ create policy "product images admin delete" on storage.objects for delete to aut
 --
 -- AFTER you create your login user (Authentication -> Users -> Add user), make yourself the owner:
 --   insert into admin_users (user_id, role) select id, 'owner' from auth.users where email = 'YOUR-EMAIL-HERE';
+
+-- Custom product types (categories). The built-in types live in the website code; these are extra ones added from the admin panel.
+create table if not exists categories (
+  key text primary key check (key ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(key) <= 30),
+  label text not null check (length(label) between 1 and 40),
+  blurb text check (blurb is null or length(blurb) <= 80),
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table categories enable row level security;
+drop policy if exists "categories read" on categories; create policy "categories read" on categories for select to authenticated using (is_admin());
+drop policy if exists "categories insert" on categories; create policy "categories insert" on categories for insert to authenticated with check (is_admin());
+drop policy if exists "categories update" on categories; create policy "categories update" on categories for update to authenticated using (is_admin()) with check (is_admin());
+drop policy if exists "categories delete" on categories; create policy "categories delete" on categories for delete to authenticated using (is_owner());
+revoke all on categories from anon, authenticated;
+grant select, insert, delete on categories to authenticated;
+grant update (label, blurb, sort_order) on categories to authenticated;
+drop trigger if exists categories_audit on categories; create trigger categories_audit after insert or update or delete on categories for each row execute function log_change();
+
+-- Product photos: up to 6 uploaded photos per product (shown on the website card, gallery and order message).
+create table if not exists product_photos (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug) <= 80),
+  path text not null unique check (path ~ '^[a-z0-9-]+-[0-9a-f]{12}\.(jpg|png|webp)$'),
+  sort_order int not null default 0,
+  created_at timestamptz not null default now(),
+  created_by uuid references auth.users(id) on delete set null
+);
+create index if not exists product_photos_slug_idx on product_photos (slug, sort_order, created_at);
+alter table product_photos enable row level security;
+drop policy if exists "photos read" on product_photos; create policy "photos read" on product_photos for select to authenticated using (is_admin());
+drop policy if exists "photos insert" on product_photos; create policy "photos insert" on product_photos for insert to authenticated with check (is_admin());
+drop policy if exists "photos delete" on product_photos; create policy "photos delete" on product_photos for delete to authenticated using (is_admin());
+revoke all on product_photos from anon, authenticated;
+grant select, insert, delete on product_photos to authenticated;
+drop trigger if exists product_photos_audit on product_photos; create trigger product_photos_audit after insert or delete on product_photos for each row execute function log_change();
+
+-- Guards enforced by the database itself (safe against two people clicking at once).
+create or replace function guard_last_owner() returns trigger language plpgsql set search_path = public, pg_temp as
+$$ begin
+  if old.role = 'owner' and (tg_op = 'DELETE' or new.role <> 'owner') then
+    perform pg_advisory_xact_lock(7001);
+    if not exists (select 1 from public.admin_users where role = 'owner' and user_id <> old.user_id) then
+      raise exception 'There must always be at least one owner';
+    end if;
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end $$;
+revoke all on function guard_last_owner() from public, anon, authenticated;
+drop trigger if exists admin_users_guard on admin_users;
+create trigger admin_users_guard before update or delete on admin_users for each row execute function guard_last_owner();
+
+create or replace function guard_photo_cap() returns trigger language plpgsql set search_path = public, pg_temp as
+$$ begin
+  perform pg_advisory_xact_lock(hashtext('photos:' || new.slug));
+  if (select count(*) from public.product_photos where slug = new.slug) >= 6 then
+    raise exception 'A product can have up to 6 uploaded photos';
+  end if;
+  return new;
+end $$;
+revoke all on function guard_photo_cap() from public, anon, authenticated;
+drop trigger if exists product_photos_cap on product_photos;
+create trigger product_photos_cap before insert on product_photos for each row execute function guard_photo_cap();

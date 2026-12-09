@@ -1,0 +1,627 @@
+{
+ "photos": {
+  "afr": {
+   "src": "/photos/afr.webp",
+   "left": false
+  },
+  "albino-convict-cichlid": {
+   "src": "/photos/albino-convict-cichlid.webp",
+   "left": false
+  },
+  "albino-glow-danio": {
+   "src": "/photos/albino-glow-danio.webp",
+   "left": false
+  },
+  "albino-silverado-guppy": {
+   "src": "/photos/albino-silverado-guppy.webp",
+   "left": false
+  },
+  "amano-shrimp": {
+   "src": "/photos/amano-shrimp.webp",
+   "left": false
+  },
+  "angel": {
+   "src": "/photos/angel.webp",
+   "left": false
+  },
+  "balloon-platy": {
+   "src": "/photos/balloon-platy.webp",
+   "left": false
+  },
+  "beeta": {
+   "src": "/photos/beeta.webp",
+   "left": false
+  },
+  "berlin-koi-swordtail": {
+   "src": "/photos/berlin-koi-swordtail.webp",
+   "left": false
+  },
+  "black-bee-shrimp": {
+   "src": "/photos/black-bee-shrimp.webp",
+   "left": false
+  },
+  "black-swordtail": {
+   "src": "/photos/black-swordtail.webp",
+   "left": false
+  },
+  "blue-acara-cichlid": {
+   "src": "/photos/blue-acara-cichlid.webp",
+   "left": false
+  },
+  "blue-convict-cichlid": {
+   "src": "/photos/blue-convict-cichlid.webp",
+   "left": false
+  },
+  "blue-dream-shrimp": {
+   "src": "/photos/blue-dream-shrimp.webp",
+   "left": false
+  },
+  "blue-galaxy-shrimp": {
+   "src": "/photos/blue-galaxy-shrimp.webp",
+   "left": false
+  },
+  "blue-glow-danio": {
+   "src": "/photos/blue-glow-danio.webp",
+   "left": false
+  },
+  "blue-glow-tetra": {
+   "src": "/photos/blue-glow-tetra.webp",
+   "left": false
+  },
+  "blue-grass": {
+   "src": "/photos/blue-grass.webp",
+   "left": false
+  },
+  "blue-halfmoon-beeta": {
+   "src": "/photos/blue-halfmoon-beeta.webp",
+   "left": false
+  },
+  "blue-jewel-cichlid": {
+   "src": "/photos/blue-jewel-cichlid.webp",
+   "left": false
+  },
+  "blue-marble-platy": {
+   "src": "/photos/blue-marble-platy.webp",
+   "left": false
+  },
+  "blue-swordtail": {
+   "src": "/photos/blue-swordtail.webp",
+   "left": false
+  },
+  "blue-tiger-shrimp": {
+   "src": "/photos/blue-tiger-shrimp.webp",
+   "left": false
+  },
+  "blue-velvet-shrimp": {
+   "src": "/photos/blue-velvet-shrimp.webp",
+   "left": false
+  },
+  "calico-platy": {
+   "src": "/photos/calico-platy.webp",
+   "left": false
+  },
+  "chilli-mosic-dumbo": {
+   "src": "/photos/chilli-mosic-dumbo.webp",
+   "left": false
+  },
+  "common-goldfish": {
+   "src": "/photos/common-goldfish.webp",
+   "left": false
+  },
+  "crystal-red-shrimp": {
+   "src": "/photos/crystal-red-shrimp.webp",
+   "left": false
+  },
+  "dalmatian-platy": {
+   "src": "/photos/dalmatian-platy.webp",
+   "left": false
+  },
+  "dark-knight-red-dragon": {
+   "src": "/photos/dark-knight-red-dragon.webp",
+   "left": false
+  },
+  "dwarf-gourami": {
+   "src": "/photos/dwarf-gourami.webp",
+   "left": false
+  },
+  "emerald-rainbow-cichlid": {
+   "src": "/photos/emerald-rainbow-cichlid.webp",
+   "left": false
+  },
+  "full-gold-gullwing-ribbon": {
+   "src": "/photos/full-gold-gullwing-ribbon.webp",
+   "left": false
+  },
+  "galaxy-blue-tail-guppy": {
+   "src": "/photos/galaxy-blue-tail-guppy.webp",
+   "left": false
+  },
+  "galaxy-multicolour-platy": {
+   "src": "/photos/galaxy-multicolour-platy.webp",
+   "left": false
+  },
+  "glass-barb": {
+   "src": "/photos/glass-barb.webp",
+   "left": false
+  },
+  "glass-danio": {
+   "src": "/photos/glass-danio.webp",
+   "left": false
+  },
+  "golden-flamingo": {
+   "src": "/photos/golden-flamingo.webp",
+   "left": false
+  },
+  "golden-ram-cichlid": {
+   "src": "/photos/golden-ram-cichlid.webp",
+   "left": false
+  },
+  "golden-yellow-tuxedo": {
+   "src": "/photos/golden-yellow-tuxedo.webp",
+   "left": false
+  },
+  "green-glow-danio": {
+   "src": "/photos/green-glow-danio.webp",
+   "left": false
+  },
+  "green-glow-tetra": {
+   "src": "/photos/green-glow-tetra.webp",
+   "left": false
+  },
+  "green-gold-halfmoon-beeta": {
+   "src": "/photos/green-gold-halfmoon-beeta.webp",
+   "left": false
+  },
+  "green-jade-shrimp": {
+   "src": "/photos/green-jade-shrimp.webp",
+   "left": false
+  },
+  "green-rainbow-cichlid": {
+   "src": "/photos/green-rainbow-cichlid.webp",
+   "left": false
+  },
+  "green-swordtail": {
+   "src": "/photos/green-swordtail.webp",
+   "left": false
+  },
+  "green-terror": {
+   "src": "/photos/green-terror.webp",
+   "left": false
+  },
+  "green-tuxedo-swordtail": {
+   "src": "/photos/green-tuxedo-swordtail.webp",
+   "left": false
+  },
+  "halfmoon-beeta": {
+   "src": "/photos/halfmoon-beeta.webp",
+   "left": false
+  },
+  "hatchet-fish": {
+   "src": "/photos/hatchet-fish.webp",
+   "left": false
+  },
+  "hb-white": {
+   "src": "/photos/hb-white.webp",
+   "left": false
+  },
+  "honey-gourami": {
+   "src": "/photos/honey-gourami.webp",
+   "left": false
+  },
+  "japanese-blue-tail": {
+   "src": "/photos/japanese-blue-tail.webp",
+   "left": false
+  },
+  "jet-black": {
+   "src": "/photos/jet-black.webp",
+   "left": false
+  },
+  "killifish": {
+   "src": "/photos/killifish.webp",
+   "left": false
+  },
+  "kohaku-koi-swordtail": {
+   "src": "/photos/kohaku-koi-swordtail.webp",
+   "left": false
+  },
+  "koi-platy": {
+   "src": "/photos/koi-platy.webp",
+   "left": false
+  },
+  "koi-tuxedo": {
+   "src": "/photos/koi-tuxedo.webp",
+   "left": false
+  },
+  "layertail-swordtail": {
+   "src": "/photos/layertail-swordtail.webp",
+   "left": false
+  },
+  "lemon-swordtail": {
+   "src": "/photos/lemon-swordtail.webp",
+   "left": false
+  },
+  "lyretail-swordtail": {
+   "src": "/photos/lyretail-swordtail.webp",
+   "left": false
+  },
+  "metal-black": {
+   "src": "/photos/metal-black.webp",
+   "left": false
+  },
+  "metal-red": {
+   "src": "/photos/metal-red.webp",
+   "left": false
+  },
+  "midnight-platy": {
+   "src": "/photos/midnight-platy.webp",
+   "left": false
+  },
+  "neon-platy": {
+   "src": "/photos/neon-platy.webp",
+   "left": false
+  },
+  "neon-tetra": {
+   "src": "/photos/neon-tetra.webp",
+   "left": false
+  },
+  "oranda-goldfish": {
+   "src": "/photos/oranda-goldfish.webp",
+   "left": false
+  },
+  "orange-cichlid": {
+   "src": "/photos/orange-cichlid.webp",
+   "left": false
+  },
+  "orange-glow-danio": {
+   "src": "/photos/orange-glow-danio.webp",
+   "left": false
+  },
+  "orange-glow-tetra": {
+   "src": "/photos/orange-glow-tetra.webp",
+   "left": false
+  },
+  "orange-rainbow-cichlid": {
+   "src": "/photos/orange-rainbow-cichlid.webp",
+   "left": false
+  },
+  "orange-sakura": {
+   "src": "/photos/orange-sakura.webp",
+   "left": false
+  },
+  "orange-swordtail": {
+   "src": "/photos/orange-swordtail.webp",
+   "left": false
+  },
+  "orange-tiger-platy": {
+   "src": "/photos/orange-tiger-platy.webp",
+   "left": false
+  },
+  "padora-blue-mosic": {
+   "src": "/photos/padora-blue-mosic.webp",
+   "left": false
+  },
+  "peacock-cichlid": {
+   "src": "/photos/peacock-cichlid.webp",
+   "left": false
+  },
+  "pearl-gourami": {
+   "src": "/photos/pearl-gourami.webp",
+   "left": false
+  },
+  "pecoak-blue": {
+   "src": "/photos/pecoak-blue.webp",
+   "left": false
+  },
+  "pineapple-short-body": {
+   "src": "/photos/pineapple-short-body.webp",
+   "left": false
+  },
+  "pink-glow-danio": {
+   "src": "/photos/pink-glow-danio.webp",
+   "left": false
+  },
+  "pink-glow-tetra": {
+   "src": "/photos/pink-glow-tetra.webp",
+   "left": false
+  },
+  "pintail-platy": {
+   "src": "/photos/pintail-platy.webp",
+   "left": false
+  },
+  "polar-blue": {
+   "src": "/photos/polar-blue.webp",
+   "left": false
+  },
+  "purple-berry-dragon": {
+   "src": "/photos/purple-berry-dragon.webp",
+   "left": false
+  },
+  "purple-glow-danio": {
+   "src": "/photos/purple-glow-danio.webp",
+   "left": false
+  },
+  "rainbow-cichlid": {
+   "src": "/photos/rainbow-cichlid.webp",
+   "left": false
+  },
+  "rainbow-halfmoon-beeta": {
+   "src": "/photos/rainbow-halfmoon-beeta.webp",
+   "left": false
+  },
+  "red-and-white-swordtail": {
+   "src": "/photos/red-and-white-swordtail.webp",
+   "left": false
+  },
+  "red-barb": {
+   "src": "/photos/red-barb.webp",
+   "left": false
+  },
+  "red-bee-shrimp": {
+   "src": "/photos/red-bee-shrimp.webp",
+   "left": false
+  },
+  "red-galaxy-platy": {
+   "src": "/photos/red-galaxy-platy.webp",
+   "left": false
+  },
+  "red-grass": {
+   "src": "/photos/red-grass.webp",
+   "left": false
+  },
+  "red-hifin-swordtail": {
+   "src": "/photos/red-hifin-swordtail.webp",
+   "left": false
+  },
+  "red-jewel": {
+   "src": "/photos/red-jewel.webp",
+   "left": false
+  },
+  "red-lace-guppy": {
+   "src": "/photos/red-lace-guppy.webp",
+   "left": false
+  },
+  "red-line-barb": {
+   "src": "/photos/red-line-barb.webp",
+   "left": false
+  },
+  "red-ohm": {
+   "src": "/photos/red-ohm.webp",
+   "left": false
+  },
+  "red-platy": {
+   "src": "/photos/red-platy.webp",
+   "left": false
+  },
+  "red-rainbow-cichlid": {
+   "src": "/photos/red-rainbow-cichlid.webp",
+   "left": false
+  },
+  "red-ribbon-guppy": {
+   "src": "/photos/red-ribbon-guppy.webp",
+   "left": false
+  },
+  "red-rilli-shrimp": {
+   "src": "/photos/red-rilli-shrimp.webp",
+   "left": false
+  },
+  "red-sakura": {
+   "src": "/photos/red-sakura.webp",
+   "left": false
+  },
+  "red-swordtail": {
+   "src": "/photos/red-swordtail.webp",
+   "left": false
+  },
+  "red-tiger-shrimp": {
+   "src": "/photos/red-tiger-shrimp.webp",
+   "left": false
+  },
+  "red-tuxedo-swordtail": {
+   "src": "/photos/red-tuxedo-swordtail.webp",
+   "left": false
+  },
+  "red-tuxedo": {
+   "src": "/photos/red-tuxedo.webp",
+   "left": false
+  },
+  "red-wag-platy": {
+   "src": "/photos/red-wag-platy.webp",
+   "left": false
+  },
+  "rose-halfmoon-beeta": {
+   "src": "/photos/rose-halfmoon-beeta.webp",
+   "left": false
+  },
+  "royal-halfmoon-beeta": {
+   "src": "/photos/royal-halfmoon-beeta.webp",
+   "left": false
+  },
+  "sankekoi-swordtail": {
+   "src": "/photos/sankekoi-swordtail.webp",
+   "left": false
+  },
+  "see-through-koi": {
+   "src": "/photos/see-through-koi.webp",
+   "left": false
+  },
+  "shubunkin-goldfish": {
+   "src": "/photos/shubunkin-goldfish.webp",
+   "left": false
+  },
+  "sky-halfmoon-beeta": {
+   "src": "/photos/sky-halfmoon-beeta.webp",
+   "left": false
+  },
+  "sky-rainbow-cichlid": {
+   "src": "/photos/sky-rainbow-cichlid.webp",
+   "left": false
+  },
+  "snow-white": {
+   "src": "/photos/snow-white.webp",
+   "left": false
+  },
+  "snowball-shrimp": {
+   "src": "/photos/snowball-shrimp.webp",
+   "left": false
+  },
+  "srilankan-snow-white": {
+   "src": "/photos/srilankan-snow-white.webp",
+   "left": false
+  },
+  "sunrise-rainbow-cichlid": {
+   "src": "/photos/sunrise-rainbow-cichlid.webp",
+   "left": false
+  },
+  "sunset-platy": {
+   "src": "/photos/sunset-platy.webp",
+   "left": false
+  },
+  "tiger-barb": {
+   "src": "/photos/tiger-barb.webp",
+   "left": false
+  },
+  "tiger-swordtail": {
+   "src": "/photos/tiger-swordtail.webp",
+   "left": false
+  },
+  "yellow-convict-cichlid": {
+   "src": "/photos/yellow-convict-cichlid.webp",
+   "left": false
+  },
+  "yellow-glow-danio": {
+   "src": "/photos/yellow-glow-danio.webp",
+   "left": false
+  },
+  "yellow-glow-tetra": {
+   "src": "/photos/yellow-glow-tetra.webp",
+   "left": false
+  },
+  "yellow-rainbow-cichlid": {
+   "src": "/photos/yellow-rainbow-cichlid.webp",
+   "left": false
+  },
+  "yellow-ribbon-guppy": {
+   "src": "/photos/yellow-ribbon-guppy.webp",
+   "left": false
+  },
+  "yellow-shrimp": {
+   "src": "/photos/yellow-shrimp.webp",
+   "left": false
+  },
+  "yellow-swordtail": {
+   "src": "/photos/yellow-swordtail.webp",
+   "left": false
+  },
+  "yellow-tiger-cichlid": {
+   "src": "/photos/yellow-tiger-cichlid.webp",
+   "left": false
+  },
+  "yellow-tiger-platy": {
+   "src": "/photos/yellow-tiger-platy.webp",
+   "left": false
+  },
+  "yellow-veiltail-zebra": {
+   "src": "/photos/yellow-veiltail-zebra.webp",
+   "left": false
+  },
+  "zebra-convict": {
+   "src": "/photos/zebra-convict.webp",
+   "left": false
+  },
+  "zebra-danio": {
+   "src": "/photos/zebra-danio.webp",
+   "left": false
+  }
+ },
+ "gallery": {
+  "afr": [
+   "/gallery/afr-1.jpg",
+   "/gallery/afr-2.jpg"
+  ],
+  "beeta": [
+   "/gallery/beeta-1.jpg",
+   "/gallery/beeta-2.jpg"
+  ],
+  "blue-grass": [
+   "/gallery/blue-grass-1.jpg",
+   "/gallery/blue-grass-2.jpg"
+  ],
+  "calico-platy": [
+   "/gallery/calico-platy-1.jpg",
+   "/gallery/calico-platy-2.jpg"
+  ],
+  "chilli-mosic-dumbo": [
+   "/gallery/chilli-mosic-dumbo-1.jpg",
+   "/gallery/chilli-mosic-dumbo-2.jpg"
+  ],
+  "dark-knight-red-dragon": [
+   "/gallery/dark-knight-red-dragon-1.jpg",
+   "/gallery/dark-knight-red-dragon-2.jpg"
+  ],
+  "full-gold-gullwing-ribbon": [
+   "/gallery/full-gold-gullwing-ribbon-1.jpg",
+   "/gallery/full-gold-gullwing-ribbon-2.jpg"
+  ],
+  "galaxy-blue-tail-guppy": [
+   "/gallery/galaxy-blue-tail-guppy-1.jpg",
+   "/gallery/galaxy-blue-tail-guppy-2.jpg"
+  ],
+  "golden-yellow-tuxedo": [
+   "/gallery/golden-yellow-tuxedo-1.jpg",
+   "/gallery/golden-yellow-tuxedo-2.jpg"
+  ],
+  "hb-white": [
+   "/gallery/hb-white-1.jpg",
+   "/gallery/hb-white-2.jpg"
+  ],
+  "japanese-blue-tail": [
+   "/gallery/japanese-blue-tail-1.jpg",
+   "/gallery/japanese-blue-tail-2.jpg"
+  ],
+  "metal-black": [
+   "/gallery/metal-black-1.jpg",
+   "/gallery/metal-black-2.jpg"
+  ],
+  "metal-red": [
+   "/gallery/metal-red-1.jpg",
+   "/gallery/metal-red-2.jpg"
+  ],
+  "padora-blue-mosic": [
+   "/gallery/padora-blue-mosic-1.jpg",
+   "/gallery/padora-blue-mosic-2.jpg"
+  ],
+  "pecoak-blue": [
+   "/gallery/pecoak-blue-1.jpg",
+   "/gallery/pecoak-blue-2.jpg"
+  ],
+  "polar-blue": [
+   "/gallery/polar-blue-1.jpg",
+   "/gallery/polar-blue-2.jpg"
+  ],
+  "purple-berry-dragon": [
+   "/gallery/purple-berry-dragon-1.jpg",
+   "/gallery/purple-berry-dragon-2.jpg"
+  ],
+  "red-grass": [
+   "/gallery/red-grass-1.jpg",
+   "/gallery/red-grass-2.jpg"
+  ],
+  "red-lace-guppy": [
+   "/gallery/red-lace-guppy-1.jpg",
+   "/gallery/red-lace-guppy-2.jpg"
+  ],
+  "red-platy": [
+   "/gallery/red-platy-1.jpg",
+   "/gallery/red-platy-2.jpg"
+  ],
+  "red-tuxedo": [
+   "/gallery/red-tuxedo-1.jpg",
+   "/gallery/red-tuxedo-2.jpg"
+  ],
+  "srilankan-snow-white": [
+   "/gallery/srilankan-snow-white-1.jpg",
+   "/gallery/srilankan-snow-white-2.jpg"
+  ]
+ },
+ "backdrop": "/tank-bg.jpg"
+}

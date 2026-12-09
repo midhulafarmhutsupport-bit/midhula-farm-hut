@@ -18,5 +18,5 @@ const headers = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 /** @type {import('next').NextConfig} */
-const nextConfig = { reactStrictMode: true, poweredByHeader: false, experimental: { serverActions: { bodySizeLimit: "5mb" } }, async headers() { return [{ source: "/:path*", headers }]; } };
+const nextConfig = { reactStrictMode: true, poweredByHeader: false, experimental: { serverActions: { bodySizeLimit: "4mb" } }, async headers() { return [{ source: "/:path*", headers }]; } };
 export default nextConfig;

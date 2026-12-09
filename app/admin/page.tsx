@@ -1,8 +1,9 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
+import { serviceClient } from "@/lib/supabase/service";
 
-export default async function Dashboard({ searchParams }: { searchParams: { e?: string } }) {
+export default async function Dashboard({ searchParams }: { searchParams: { e?: string; ok?: string } }) {
   const me = await requireAdmin();
   const sb = userClient();
   const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
@@ -16,12 +17,24 @@ export default async function Dashboard({ searchParams }: { searchParams: { e?: 
     cnt(sb.from("products").select("slug", { count: "exact", head: true }).eq("availability", "few_left")),
     sb.from("leads").select("product_name,source").gte("created_at", day(30)).not("product_name", "is", null).limit(1000),
   ]);
+  // Can the public website read your edits? It needs the server key (SUPABASE_SERVICE_ROLE_KEY) on Vercel.
+  const svc = serviceClient();
+  let siteOk = false;
+  if (svc) { const r = await svc.from("settings").select("id").eq("id", 1).maybeSingle(); siteOk = !r.error && !!r.data; }
   const tally = new Map<string, number>();
   for (const r of recent.data ?? []) tally.set(r.product_name!, (tally.get(r.product_name!) ?? 0) + 1);
   const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   return (
-    <AdminShell me={me} msg={{ err: searchParams.e === "owner" ? "Only the owner can open Settings." : undefined }}>
+    <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.e === "owner" ? "Only the owner can open this page." : undefined }}>
       <h1>Dashboard</h1>
+      {siteOk ? (
+        <div className="adm-msg ok" role="status">Website connection: working. Your edits and WhatsApp taps are being used and saved.</div>
+      ) : (
+        <div className="adm-msg err" role="alert">
+          Website connection: <b>not working</b>. The public site is still showing the built-in prices and not your edits, and button taps are not recorded.
+          Fix: in Vercel → Settings → Environment Variables add <code>SUPABASE_SERVICE_ROLE_KEY</code> (Supabase → Project Settings → API Keys → service_role / secret), then Redeploy.
+        </div>
+      )}
       <div className="adm-grid">
         <div className="adm-stat"><b>{today}</b><span>WhatsApp taps, 24 h</span></div>
         <div className="adm-stat"><b>{week}</b><span>last 7 days</span></div>

@@ -3,9 +3,13 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
+import { cookies, headers } from "next/headers";
+import { createClient } from "@supabase/supabase-js";
 import { userClient } from "@/lib/supabase/server";
-import { hasAuthEnv } from "@/lib/supabase/env";
+import { serviceClient } from "@/lib/supabase/service";
+import { hasAuthEnv, SUPABASE_ANON, SUPABASE_URL } from "@/lib/supabase/env";
 import { CATEGORIES, PRODUCTS, slugify } from "@/lib/data";
+import { allCategories } from "@/lib/admin/categories";
 
 const AVAIL = ["in_stock", "few_left", "out_of_stock", "coming_soon"];
 const STATIC = new Set(PRODUCTS.map((p) => slugify(p.name)));
@@ -84,41 +88,51 @@ export async function addProduct(f: FormData) {
   const slug = slugify(name).slice(0, 80);
   const R = "/admin/products";
   if (!name || !slug) return back(R, "Enter a name", true);
-  if (!CATEGORIES.some((c) => c.key === cat)) return back(R, "Pick a category", true);
+  if (!(await allCategories()).some((c) => c.key === cat)) return back(R, "Pick a category", true);
   if (STATIC.has(slug)) return back(R, "That product already exists. Edit it in the list.", true);
   const price = money(f, "price"), stock = whole(f, "stock");
   if ([price, stock].some((v) => typeof v === "number" && Number.isNaN(v))) return back(R, "Enter valid numbers", true);
-  let image_path: string | null = null;
-  const file = f.get("photo");
-  if (file instanceof File && file.size > 0) {
-    const up = await uploadImage(slug, file);
-    if (typeof up !== "string") return back(R, up.error, true);
-    image_path = up;
-  }
   const { error } = await userClient().from("products").insert({
-    slug, is_custom: true, name, cat, price, stock, image_path, description: str(f, "description", 1000) || null,
+    slug, is_custom: true, name, cat, price, stock, description: str(f, "description", 1000) || null,
     availability: "in_stock", published: true, updated_by: me.id,
   });
   if (error) return back(R, error.code === "23505" ? "That product already exists" : "Could not add", true);
   revalidatePath("/");
-  return back(R, "Added " + name);
+  return back(R, "Added " + name + ". Now add its photos from the list below.");
 }
 
-export async function setProductPhoto(f: FormData) {
+const MAX_PHOTOS = 6;
+// One photo per call (the browser shrinks it first), so each request stays well under Vercel's upload limit.
+export async function uploadProductPhoto(f: FormData): Promise<{ ok?: boolean; error?: string }> {
   const me = await requireAdmin();
-  const slug = str(f, "slug", 80), R = "/admin/products";
+  const slug = str(f, "slug", 80);
   const sb = userClient();
-  const { data: ex } = await sb.from("products").select("slug,is_custom,image_path").eq("slug", slug).maybeSingle();
-  if (!STATIC.has(slug) && !ex?.is_custom) return back(R, "Unknown product", true);
+  const { data: ex } = await sb.from("products").select("slug,is_custom").eq("slug", slug).maybeSingle();
+  if (!STATIC.has(slug) && !ex?.is_custom) return { error: "Unknown product" };
   const file = f.get("photo");
-  if (!(file instanceof File) || file.size === 0) return back(R, "Choose a photo", true);
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose a photo" };
+  const { count } = await sb.from("product_photos").select("id", { count: "exact", head: true }).eq("slug", slug);
+  if ((count ?? 0) >= MAX_PHOTOS) return { error: `A product can have up to ${MAX_PHOTOS} uploaded photos. Delete one first.` };
   const up = await uploadImage(slug, file);
-  if (typeof up !== "string") return back(R, up.error, true);
-  const { error } = await sb.from("products").upsert({ slug, image_path: up, updated_by: me.id }, { onConflict: "slug" });
-  if (error) return back(R, "Could not save", true);
-  if (ex?.image_path) await sb.storage.from("product-images").remove([ex.image_path]);
+  if (typeof up !== "string") return { error: up.error };
+  const { error } = await sb.from("product_photos").insert({ slug, path: up, created_by: me.id });
+  if (error) { await sb.storage.from("product-images").remove([up]); return { error: "Could not save the photo" }; }
   revalidatePath("/");
-  return back(R, "Photo updated");
+  return { ok: true };
+}
+
+export async function deleteProductPhoto(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), R = "/admin/products" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return back(R, "Bad request", true);
+  const sb = userClient();
+  const { data: row } = await sb.from("product_photos").select("path").eq("id", id).maybeSingle();
+  if (!row) return back(R, "Photo not found", true);
+  const { error } = await sb.from("product_photos").delete().eq("id", id);
+  if (error) return back(R, "Could not delete", true);
+  await sb.storage.from("product-images").remove([row.path]);
+  revalidatePath("/");
+  return back(R, "Photo deleted");
 }
 
 export async function deleteCustomProduct(f: FormData) {
@@ -129,6 +143,8 @@ export async function deleteCustomProduct(f: FormData) {
   if (!ex?.is_custom) return back("/admin/products", "Only products you added can be deleted. Hide the others instead.", true);
   await sb.from("products").delete().eq("slug", slug).eq("is_custom", true);
   if (ex.image_path) await sb.storage.from("product-images").remove([ex.image_path]);
+  const { data: ph } = await sb.from("product_photos").select("path").eq("slug", slug);
+  if (ph?.length) { await sb.storage.from("product-images").remove(ph.map((x) => x.path)); await sb.from("product_photos").delete().eq("slug", slug); }
   revalidatePath("/");
   return back("/admin/products", "Deleted");
 }
@@ -164,4 +180,172 @@ export async function saveSettings(f: FormData) {
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
   return back(R, "Settings saved. The public site updates within a minute.");
+}
+
+export async function addCategory(f: FormData) {
+  const me = await requireAdmin();
+  const R = "/admin/products";
+  const label = str(f, "label", 40), blurb = str(f, "blurb", 80);
+  const key = slugify(label).slice(0, 30).replace(/-+$/, "");
+  if (!label || !key) return back(R, "Enter a type name", true);
+  if (CATEGORIES.some((c) => c.key.toLowerCase() === key || slugify(c.label) === key)) return back(R, "That type already exists", true);
+  const { error } = await userClient().from("categories").insert({ key, label, blurb: blurb || null });
+  if (error) return back(R, error.code === "23505" ? "That type already exists" : "Could not add the type", true);
+  revalidatePath("/");
+  return back(R, "Added type " + label + ". Add products to it so it shows on the website.");
+}
+
+export async function renameCategory(f: FormData) {
+  await requireAdmin();
+  const key = str(f, "key", 30), label = str(f, "label", 40), blurb = str(f, "blurb", 80);
+  if (!label) return back("/admin/products", "Enter a name", true);
+  const { data, error } = await userClient().from("categories").update({ label, blurb: blurb || null }).eq("key", key).select("key");
+  if (error || !data?.length) return back("/admin/products", "Could not save (built-in types cannot be renamed)", true);
+  revalidatePath("/");
+  return back("/admin/products", "Type updated");
+}
+
+export async function deleteCategory(f: FormData) {
+  await requireAdmin({ owner: true });
+  const key = str(f, "key", 30), R = "/admin/products";
+  const sb = userClient();
+  const { count } = await sb.from("products").select("slug", { count: "exact", head: true }).eq("cat", key);
+  if (count) return back(R, "Move or delete the products in this type first", true);
+  const { error } = await sb.from("categories").delete().eq("key", key);
+  if (error) return back(R, "Could not delete", true);
+  revalidatePath("/");
+  return back(R, "Type deleted");
+}
+
+// ---------- passwords ----------
+const pw = (f: FormData, k: string) => String(f.get(k) ?? "").slice(0, 72);
+function weak(p: string, email = ""): string | null {
+  if (p.length < 12) return "Use at least 12 characters.";
+  if (new Set(p).size < 5 || /^\d+$/.test(p)) return "That password is too simple. Mix different letters, numbers and symbols.";
+  if (/(password|passw0rd|qwerty|asdfgh|12345|abcdef|letmein|welcome|admin|midhula|fishfarm)/i.test(p)) return "That password is too easy to guess. Use a few unrelated words and numbers.";
+  const local = email.split("@")[0].toLowerCase();
+  if (local.length >= 4 && p.toLowerCase().includes(local)) return "The password must not contain the email name.";
+  return null;
+}
+// Where the reset email sends people back to. Never taken from request headers when the host can name it itself.
+const siteOrigin = () => {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const h = headers(); return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+};
+
+// Forgot password: always the same answer, so nobody can use this to find out which emails have accounts.
+export async function forgotPassword(_: { ok?: string; error?: string }, f: FormData): Promise<{ ok?: string; error?: string }> {
+  if (!hasAuthEnv()) return { error: "The admin panel is not connected to Supabase yet." };
+  const email = str(f, "email", 200), t0 = Date.now();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) await userClient().auth.resetPasswordForEmail(email, { redirectTo: siteOrigin() + "/admin/auth/callback" });
+  await new Promise((r) => setTimeout(r, Math.max(0, 2500 - (Date.now() - t0)))); // same answer time whether or not the email exists
+  return { ok: "If that email has an admin account, a reset link is on its way. Open it in this same browser. Check Spam too." };
+}
+
+export async function setNewPassword(_: { error?: string }, f: FormData): Promise<{ error?: string }> {
+  // Only reachable through the emailed link: the callback sets this short-lived cookie after the one-time code is accepted.
+  if (cookies().get("mfh_recovery")?.value !== "1") redirect("/admin/login?e=link");
+  const sb = userClient();
+  const { data } = await sb.auth.getUser();
+  if (!data.user) redirect("/admin/login");
+  const a = pw(f, "password"), b = pw(f, "confirm");
+  if (a !== b) return { error: "The two passwords are not the same." };
+  const w = weak(a, data.user.email ?? ""); if (w) return { error: w };
+  const { error } = await sb.auth.updateUser({ password: a });
+  if (error) return { error: error.message.includes("different") ? "Choose a password you have not used before." : "Could not change the password. Try the reset link again." };
+  cookies().delete("mfh_recovery");
+  await sb.auth.signOut({ scope: "others" }); // anyone else signed in with the old password is logged out
+  redirect("/admin?ok=" + encodeURIComponent("Password changed"));
+}
+
+export async function changePassword(_: { ok?: string; error?: string }, f: FormData): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const sb = userClient();
+  const { data } = await sb.auth.getUser();
+  const email = data.user?.email ?? "";
+  const cur = pw(f, "current"), a = pw(f, "password"), b = pw(f, "confirm");
+  if (a !== b) return { error: "The two new passwords are not the same." };
+  const w = weak(a, email); if (w) return { error: w };
+  await new Promise((r) => setTimeout(r, 600)); // slows down guessing of the current password
+  // Prove the person knows the current password, so a borrowed open browser cannot change it.
+  // A separate stateless client is used so this check does not replace the signed-in session (keeps two-step sign-in intact).
+  const probe = createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error: e1 } = await probe.auth.signInWithPassword({ email, password: cur });
+  if (e1) return { error: "The current password is not right." };
+  const { error } = await sb.auth.updateUser({ password: a });
+  if (error) return { error: error.message.includes("different") ? "Choose a password you have not used before." : "Could not change the password." };
+  await sb.auth.signOut({ scope: "others" });
+  return { ok: "Password changed. Other devices were signed out." };
+}
+
+// ---------- team (owner only; uses the service key, so every action re-checks the owner first) ----------
+const TEAM = "/admin/team";
+async function logTeam(svc: NonNullable<ReturnType<typeof serviceClient>>, by: string, action: string, detail: Record<string, unknown>) {
+  await svc.from("audit_log").insert({ user_id: by, action, detail });
+}
+async function ownerCount(svc: NonNullable<ReturnType<typeof serviceClient>>) {
+  const { count } = await svc.from("admin_users").select("user_id", { count: "exact", head: true }).eq("role", "owner");
+  return count ?? 0;
+}
+
+export async function addTeamUser(f: FormData) {
+  const me = await requireAdmin({ owner: true });
+  const svc = serviceClient(); if (!svc) return back(TEAM, "Server key missing", true);
+  const email = str(f, "email", 120).toLowerCase(), role = str(f, "role", 10), password = pw(f, "password");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return back(TEAM, "Enter a valid email", true);
+  if (!["owner", "staff"].includes(role)) return back(TEAM, "Pick a role", true);
+  const w = weak(password, email); if (w) return back(TEAM, w, true);
+  const { data, error } = await svc.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error || !data.user) return back(TEAM, error?.message.toLowerCase().includes("already") ? "That email already has an account" : "Could not create the user", true);
+  const { error: e2 } = await svc.from("admin_users").insert({ user_id: data.user.id, role });
+  if (e2) { await svc.auth.admin.deleteUser(data.user.id); return back(TEAM, "Could not give access", true); }
+  await logTeam(svc, me.id, "team.add", { email, role });
+  return back(TEAM, `Added ${email} as ${role}. Give them the password in person or on a call, and ask them to change it from Account.`);
+}
+
+export async function setTeamRole(f: FormData) {
+  const me = await requireAdmin({ owner: true });
+  const svc = serviceClient(); if (!svc) return back(TEAM, "Server key missing", true);
+  const id = str(f, "id", 40), role = str(f, "role", 10);
+  if (!/^[0-9a-f-]{36}$/.test(id) || !["owner", "staff"].includes(role)) return back(TEAM, "Bad request", true);
+  if (role === "staff" && (await ownerCount(svc)) <= 1) {
+    const { data: t } = await svc.from("admin_users").select("role").eq("user_id", id).maybeSingle();
+    if (t?.role === "owner") return back(TEAM, "There must always be at least one owner", true);
+  }
+  const { error } = await svc.from("admin_users").update({ role }).eq("user_id", id);
+  if (error) return back(TEAM, "Could not change the role", true);
+  await logTeam(svc, me.id, "team.role", { id, role });
+  return back(TEAM, "Role updated");
+}
+
+export async function resetTeamPassword(f: FormData) {
+  const me = await requireAdmin({ owner: true });
+  const svc = serviceClient(); if (!svc) return back(TEAM, "Server key missing", true);
+  const id = str(f, "id", 40), password = pw(f, "password");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return back(TEAM, "Bad request", true);
+  const { data: u } = await svc.auth.admin.getUserById(id);
+  if (!u.user) return back(TEAM, "User not found", true);
+  const { data: t } = await svc.from("admin_users").select("user_id").eq("user_id", id).maybeSingle();
+  if (!t) return back(TEAM, "That user is not on the team", true);
+  const w = weak(password, u.user.email ?? ""); if (w) return back(TEAM, w, true);
+  const { error } = await svc.auth.admin.updateUserById(id, { password });
+  if (error) return back(TEAM, "Could not change the password", true);
+  await logTeam(svc, me.id, "team.password", { id });
+  return back(TEAM, "New password set. Tell them in person or on a call.");
+}
+
+export async function removeTeamUser(f: FormData) {
+  const me = await requireAdmin({ owner: true });
+  const svc = serviceClient(); if (!svc) return back(TEAM, "Server key missing", true);
+  const id = str(f, "id", 40);
+  if (!/^[0-9a-f-]{36}$/.test(id)) return back(TEAM, "Bad request", true);
+  if (id === me.id) return back(TEAM, "You cannot remove yourself", true);
+  const { data: t } = await svc.from("admin_users").select("role").eq("user_id", id).maybeSingle();
+  if (!t) return back(TEAM, "That user is not on the team", true);
+  if (t.role === "owner" && (await ownerCount(svc)) <= 1) return back(TEAM, "There must always be at least one owner", true);
+  const { error } = await svc.auth.admin.deleteUser(id);
+  if (error) return back(TEAM, "Could not remove the user", true);
+  await logTeam(svc, me.id, "team.remove", { id });
+  return back(TEAM, "User removed");
 }

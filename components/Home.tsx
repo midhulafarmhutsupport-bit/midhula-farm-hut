@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import Tank from "./Tank";
 import { TANKS } from "../lib/tanks";
 import FishArt from "./FishArt";
-import { CATEGORIES, slugify, type Product } from "@/lib/data";
+import { slugify, type Category, type Product } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
 import type { Settings } from "@/lib/settings";
 
@@ -49,13 +49,15 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ products, photos, settings, logo = "/logo.png", bg = null, gallery = {} }: { products: Product[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {} }: { products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
+  const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
   const wa = (text: string) => `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`;
-  const gal = (p: Product) => gallery[slugify(p.name)];
+  // Photos uploaded in the admin panel come first, then the ones shipped with the site. A gallery needs 2 or more.
+  const gal = (p: Product) => { const l = [...(p.imgs ?? []), ...(gallery[slugify(p.name)] ?? [])]; return l.length >= 2 ? l : undefined; };
   // WhatsApp links cannot attach a file, so the message carries a link to the product photo; WhatsApp shows it as a preview.
-  const photoUrl = (p: Product) => { const k = slugify(p.name); const src = gallery[k]?.[0] ?? photos[k]?.src ?? p.img; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
+  const photoUrl = (p: Product) => { const k = slugify(p.name); const src = p.img ?? gallery[k]?.[0] ?? photos[k]?.src; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
   const priceTxt = (p: Product) => (showP && (p.offer || p.price) ? " (" + rupee(p.offer && p.price && p.offer < p.price ? p.offer : p.price!) + ")" : "");
   const waItem = (p: Product) => {
     const photo = photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : "";
@@ -87,7 +89,7 @@ export default function Home({ products, photos, settings, logo = "/logo.png", b
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
   const tankItems = single ? [sel] : photoFish.length >= 3 ? photoFish.slice(0, 12) : inCat.slice(0, 12);
   const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && (!query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()))), [shopCat, query]);
-  const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.key, PRODUCTS.filter((p) => p.cat === c.key).length])), []);
+  const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.key, PRODUCTS.filter((p) => p.cat === c.key).length])), [PRODUCTS, CATEGORIES]);
 
   const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const step = (d: number) => { const i = inCat.findIndex((p) => p.name === sel.name); pick(inCat[(i + d + inCat.length) % inCat.length]); };

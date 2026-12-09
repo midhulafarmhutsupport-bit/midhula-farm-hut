@@ -1,21 +1,41 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { userClient } from "@/lib/supabase/server";
+import { imageUrl } from "@/lib/supabase/env";
 import AdminShell from "@/components/AdminShell";
-import { CATEGORIES, PRODUCTS, slugify } from "@/lib/data";
-import { addProduct, deleteCustomProduct, saveProduct, setProductPhoto } from "../actions";
+import PhotoUploader from "@/components/PhotoUploader";
+import { PRODUCTS, slugify } from "@/lib/data";
+import { loadGalleryAll, loadPhotos } from "@/lib/photos";
+import { allCategories } from "@/lib/admin/categories";
+import { addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
 type Row = { slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; stock: number | null; availability: string; published: boolean; image_path: string | null };
+const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products({ searchParams }: { searchParams: { q?: string; cat?: string; ok?: string; err?: string } }) {
   const me = await requireAdmin();
-  const { data } = await userClient().from("products").select("*");
+  const sb = userClient();
+  const [{ data }, { data: ph }, CATEGORIES] = await Promise.all([sb.from("products").select("*"), sb.from("product_photos").select("id,slug,path").order("sort_order").order("created_at"), allCategories()]);
   const rows = new Map((data as Row[] | null ?? []).map((r) => [r.slug, r]));
+  const up = new Map<string, { id: string; url: string }[]>();
+  for (const r of (ph ?? []) as { id: string; slug: string; path: string }[]) { const u = imageUrl(r.path); if (u) up.set(r.slug, [...(up.get(r.slug) ?? []), { id: r.id, url: u }]); }
+  const cutouts = loadPhotos(), gal = loadGalleryAll();
   const q = (searchParams.q ?? "").toLowerCase().slice(0, 60), cat = searchParams.cat ?? "";
   const list = [
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: p.name, cat: p.cat, base: p.price, custom: false })),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true })),
   ].filter((p) => (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
   const ret = new URLSearchParams({ ...(searchParams.q ? { q: searchParams.q } : {}), ...(cat ? { cat } : {}) }).toString();
+
+  // What the public website will show for this product, so a price typed here can be checked at a glance.
+  const onSite = (r: Row | undefined, base?: number) => {
+    if (r && !r.published) return <span className="adm-pill adm-off">Hidden</span>;
+    if (r?.show_price === false) return <span className="adm-muted">Price hidden (ask on WhatsApp)</span>;
+    const price = r?.price != null ? Number(r.price) : base;
+    const offer = r?.offer_price != null ? Number(r.offer_price) : undefined;
+    if (!price) return <span className="adm-muted">Ask price on WhatsApp</span>;
+    return offer && offer < price ? <b>{rupee(offer)} <s className="adm-muted">{rupee(price)}</s></b> : <b>{rupee(price)}</b>;
+  };
+
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Products</h1>
@@ -26,27 +46,71 @@ export default async function Products({ searchParams }: { searchParams: { q?: s
         <a className="btn sec" href="/admin/export/products">Export CSV</a>
       </form>
       <details className="adm-card">
+        <summary><b>Product types</b> <span className="adm-muted">add your own, e.g. Bettas, Arowana</span></summary>
+        <form action={addCategory} className="adm-row">
+          <input name="label" placeholder="New type name" maxLength={40} required />
+          <input name="blurb" placeholder="Short line (optional)" maxLength={80} />
+          <button type="submit">Add type</button>
+        </form>
+        {CATEGORIES.filter((c) => c.custom).map((c) => (
+          <div key={c.key} className="adm-row" style={{ marginTop: 10 }}>
+            <form action={renameCategory} className="adm-row" style={{ flex: 1 }}>
+              <input type="hidden" name="key" value={c.key} />
+              <input name="label" defaultValue={c.label} maxLength={40} required aria-label="Type name" />
+              <input name="blurb" defaultValue={c.blurb} maxLength={80} aria-label="Short line" />
+              <button className="sec" type="submit">Save</button>
+            </form>
+            <form action={deleteCategory}><input type="hidden" name="key" value={c.key} /><button className="danger" type="submit" title="Owner only. The type must have no products.">Delete</button></form>
+          </div>
+        ))}
+        <p className="adm-muted" style={{ marginTop: 10 }}>A type appears on the website once it has at least one product. Deleting a type is for the owner only.</p>
+      </details>
+      <details className="adm-card">
         <summary><b>+ Add a new product</b></summary>
-        <form action={addProduct} encType="multipart/form-data">
+        <form action={addProduct}>
           <label>Name</label><input name="name" required maxLength={80} />
           <label>Type</label><select name="cat" required>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
           <label>Price (₹)</label><input className="num" name="price" inputMode="decimal" />
           <label>Stock (number)</label><input className="num" name="stock" inputMode="numeric" />
           <label>Description (optional)</label><textarea name="description" maxLength={1000} />
-          <label>Photo (JPG, PNG or WebP, up to 4 MB)</label><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" />
+          <p className="adm-muted">After adding, upload its photos from the list below (the Photos column).</p>
           <p><button type="submit">Add product</button></p>
         </form>
       </details>
-      <p style={{ color: "#5b6b7f" }}>{list.length} products. Leave price empty to keep the catalogue price. Untick Visible to hide a product from the website.</p>
+      <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Leave Price empty to use the catalogue price. Untick Visible to hide a product.</p>
       <div className="adm-scroll">
         <table className="adm-tbl">
-          <thead><tr><th>Product</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th></th></tr></thead>
+          <thead><tr><th>Product</th><th>Photos</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th>On website</th><th></th></tr></thead>
           <tbody>
             {list.map((p) => {
               const r = rows.get(p.slug); const fid = "f-" + p.slug;
+              const mine = up.get(p.slug) ?? [], cut = cutouts[p.slug], g = gal[p.slug] ?? [];
+              const total = mine.length + g.length + (cut ? 1 : 0);
               return (
                 <tr key={p.slug}>
                   <td><b>{p.name}</b><br /><small>{CATEGORIES.find((c) => c.key === p.cat)?.label}{p.custom && " · added by you"}</small></td>
+                  <td className="adm-photos">
+                    <div className="adm-thumbs">
+                      {/* eslint-disable @next/next/no-img-element */}
+                      {cut && <img src={cut.src} alt={`${p.name} cut-out`} loading="lazy" />}
+                      {g.slice(0, 3).map((s) => <img key={s} src={s} alt="" loading="lazy" />)}
+                      {mine.slice(0, 3).map((m) => <img key={m.id} src={m.url} alt="" loading="lazy" />)}
+                      {!total && <span className="adm-muted">none</span>}
+                    </div>
+                    <details>
+                      <summary>{total} photo{total === 1 ? "" : "s"} · manage</summary>
+                      <div className="adm-pgrid">
+                        {cut && <figure><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption></figure>}
+                        {g.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption></figure>)}
+                        {mine.map((m) => (
+                          <figure key={m.id}><img src={m.url} alt="" loading="lazy" />
+                            <form action={deleteProductPhoto}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="ret" value={ret} /><button className="danger sm" type="submit" aria-label="Delete this photo">Delete</button></form>
+                          </figure>
+                        ))}
+                      </div>
+                      <PhotoUploader slug={p.slug} room={6 - mine.length} />
+                    </details>
+                  </td>
                   <td><input form={fid} className="num" name="price" inputMode="decimal" defaultValue={r?.price ?? ""} placeholder={p.base ? String(p.base) : "ask"} aria-label={`${p.name} price`} /></td>
                   <td><input form={fid} className="num" name="offer_price" inputMode="decimal" defaultValue={r?.offer_price ?? ""} aria-label={`${p.name} offer price`} /></td>
                   <td><input form={fid} className="num" name="stock" inputMode="numeric" defaultValue={r?.stock ?? ""} aria-label={`${p.name} stock`} /></td>
@@ -59,6 +123,7 @@ export default async function Products({ searchParams }: { searchParams: { q?: s
                     <label className="inl"><input form={fid} type="checkbox" name="published" defaultChecked={r?.published ?? true} />Visible</label>
                     <label className="inl"><input form={fid} type="checkbox" name="show_price" defaultChecked={r?.show_price !== false} />Price</label>
                   </td>
+                  <td>{onSite(r, p.base)}</td>
                   <td>
                     <form id={fid} action={saveProduct}><input type="hidden" name="slug" value={p.slug} /><input type="hidden" name="ret" value={ret} /><button type="submit">Save</button></form>
                   </td>
@@ -68,17 +133,9 @@ export default async function Products({ searchParams }: { searchParams: { q?: s
           </tbody>
         </table>
       </div>
-      <h2>Change a product photo</h2>
-      <form action={setProductPhoto} encType="multipart/form-data" className="adm-card">
-        <label>Product</label>
-        <select name="slug">{list.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select>
-        <label>New photo (JPG, PNG or WebP, up to 4 MB)</label><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required />
-        <p style={{ color: "#5b6b7f", fontSize: 13 }}>The photo shows on the product card and the order message. The swimming animation uses a separate transparent cut-out, so it keeps its current picture.</p>
-        <p><button type="submit">Upload</button></p>
-      </form>
       {list.some((p) => p.custom) && (
-        <form action={deleteCustomProduct} className="adm-card">
-          <b>Delete a product you added</b><br />
+        <form action={deleteCustomProduct} className="adm-card" style={{ marginTop: 16 }}>
+          <b>Delete a product you added</b> <span className="adm-muted">(owner only)</span><br />
           <select name="slug">{list.filter((p) => p.custom).map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select>{" "}
           <button className="danger" type="submit">Delete</button>
         </form>

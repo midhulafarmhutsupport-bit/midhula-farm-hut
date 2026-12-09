@@ -1,5 +1,5 @@
 import "server-only";
-import { CATEGORIES, PRODUCTS, slugify, type Avail, type Product } from "./data";
+import { CATEGORIES, PRODUCTS, slugify, type Avail, type Category, type Product } from "./data";
 import { SETTINGS, type Settings } from "./settings";
 import { serviceClient } from "./supabase/service";
 import { imageUrl } from "./supabase/env";
@@ -11,19 +11,21 @@ type Row = {
 };
 type SRow = { whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null };
 
-export type Content = { products: Product[]; settings: Settings; live: boolean };
+export type Content = { products: Product[]; settings: Settings; categories: Category[]; live: boolean };
+const DEFAULT_ART = { t: "guppy", a: "#9fd3ff", b: "#2f7bff", c: "#bfe3ff", p: "solid" };
 
 const num = (v: unknown) => (v === null || v === undefined ? undefined : Number(v));
 
 // Public site content: the catalogue in the code, adjusted by the admin panel's database when it is connected.
 // Any failure falls back to the code catalogue, so the website never goes blank.
 export async function getContent(): Promise<Content> {
-  const fallback: Content = { products: PRODUCTS, settings: SETTINGS, live: false };
+  const fallback: Content = { products: PRODUCTS, settings: SETTINGS, categories: CATEGORIES, live: false };
   const db = serviceClient();
   if (!db) return fallback;
   try {
-    const [pr, st] = await Promise.all([db.from("products").select("*"), db.from("settings").select("*").eq("id", 1).maybeSingle()]);
+    const [pr, st, ct, ph] = await Promise.all([db.from("products").select("*"), db.from("settings").select("*").eq("id", 1).maybeSingle(), db.from("categories").select("*").order("sort_order").order("created_at"), db.from("product_photos").select("slug,path").order("sort_order").order("created_at")]);
     if (pr.error || st.error) return fallback;
+    const categories: Category[] = [...CATEGORIES, ...((ct.data ?? []) as { key: string; label: string; blurb: string | null }[]).map((c) => ({ key: c.key, label: c.label, blurb: c.blurb ?? "" }))];
     const rows = new Map((pr.data as Row[]).map((r) => [r.slug, r]));
     const used = new Set<string>();
     const out: Product[] = [];
@@ -35,17 +37,20 @@ export async function getContent(): Promise<Content> {
       if (!r.published) continue;
       out.push(apply({ ...base, slug }, r));
     }
-    const custom = (pr.data as Row[]).filter((r) => r.is_custom && r.published && !used.has(r.slug) && r.name && r.cat && CATEGORIES.some((c) => c.key === r.cat));
+    const custom = (pr.data as Row[]).filter((r) => r.is_custom && r.published && !used.has(r.slug) && r.name && r.cat && categories.some((c) => c.key === r.cat));
     for (const r of custom) {
-      const like = PRODUCTS.find((p) => p.cat === r.cat)!;
-      out.push(apply({ name: r.name!, cat: r.cat!, art: like.art, slug: r.slug }, r));
+      const like = PRODUCTS.find((p) => p.cat === r.cat);
+      out.push(apply({ name: r.name!, cat: r.cat!, art: like ? like.art : DEFAULT_ART, slug: r.slug }, r));
     }
+    const photoMap = new Map<string, string[]>();
+    for (const r of (ph.data ?? []) as { slug: string; path: string }[]) { const u = imageUrl(r.path); if (u) photoMap.set(r.slug, [...(photoMap.get(r.slug) ?? []), u]); }
+    for (let i = 0; i < out.length; i++) { const imgs = photoMap.get(out[i].slug!); if (imgs?.length) out[i] = { ...out[i], imgs, img: imgs[0] }; }
     const s = st.data as SRow | null;
     const settings: Settings = s ? {
       showPrices: s.show_prices, enquiryOnly: s.enquiry_only, floatingWhatsApp: s.floating_whatsapp, whatsapp: s.whatsapp,
       template: s.message_template, buttonText: s.order_button_text, announcement: s.announcement,
     } : SETTINGS;
-    return { products: out, settings, live: true };
+    return { products: out, settings, categories, live: true };
   } catch {
     return fallback;
   }

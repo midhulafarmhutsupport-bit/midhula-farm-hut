@@ -5,10 +5,11 @@ export const WHATSAPP = "918129120437";
 export type Art = { t: string; a: string; b: string; c: string; p: string };
 export type Avail = "in_stock" | "few_left" | "out_of_stock" | "coming_soon";
 // Optional fields below only come from the admin panel database.
-export type Product = { name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; img?: string };
+export type Product = { name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; img?: string; imgs?: string[] };
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export const CATEGORIES = [
+export type Category = { key: string; label: string; blurb: string };
+export const CATEGORIES: Category[] = [
   { key: "Guppy", label: "Guppies", blurb: "Fancy tails and strains" },
   { key: "Platy", label: "Platies", blurb: "Hardy and colourful" },
   { key: "Swordtail", label: "Swordtails", blurb: "Active, long tails" },
