@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
-import { serviceClient } from "@/lib/supabase/service";
+import { diagnose } from "@/lib/admin/diagnose";
 
 export default async function Dashboard({ searchParams }: { searchParams: { e?: string; ok?: string } }) {
   const me = await requireAdmin();
@@ -18,9 +18,8 @@ export default async function Dashboard({ searchParams }: { searchParams: { e?: 
     sb.from("leads").select("product_name,source").gte("created_at", day(30)).not("product_name", "is", null).limit(1000),
   ]);
   // Can the public website read your edits? It needs the server key (SUPABASE_SERVICE_ROLE_KEY) on Vercel.
-  const svc = serviceClient();
-  let siteOk = false;
-  if (svc) { const r = await svc.from("settings").select("id").eq("id", 1).maybeSingle(); siteOk = !r.error && !!r.data; }
+  const conn = await diagnose();
+  const siteOk = conn.ok;
   const tally = new Map<string, number>();
   for (const r of recent.data ?? []) tally.set(r.product_name!, (tally.get(r.product_name!) ?? 0) + 1);
   const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -32,7 +31,8 @@ export default async function Dashboard({ searchParams }: { searchParams: { e?: 
       ) : (
         <div className="adm-msg err" role="alert">
           Website connection: <b>not working</b>. The public site is still showing the built-in prices and not your edits, and button taps are not recorded.
-          Fix: in Vercel → Settings → Environment Variables add <code>SUPABASE_SERVICE_ROLE_KEY</code> (Supabase → Project Settings → API Keys → service_role / secret), then Redeploy.
+          <ul style={{ margin: "8px 0 0", paddingLeft: 20, fontWeight: 500 }}>{conn.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+          <div style={{ marginTop: 8, fontWeight: 500 }}>Fix it in Vercel → Settings → Environment Variables (<code>SUPABASE_SERVICE_ROLE_KEY</code>), then Redeploy.</div>
         </div>
       )}
       <div className="adm-grid">
