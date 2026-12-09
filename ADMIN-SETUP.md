@@ -51,4 +51,5 @@ Do step 1 before step 3. Until an account has enrolled an authenticator, anyone 
 - Rotate the service key (Supabase -> API) if you ever think it leaked.
 
 ## If the website does not show your edits
+(Past cause: "permission denied for table settings". The server key needs table access, which `supabase/admin.sql` now grants at the end.)
 Open the admin **Dashboard**. The top bar says whether the website connection works. If it says "not working", `SUPABASE_SERVICE_ROLE_KEY` is missing on Vercel. Add it and Redeploy.

@@ -232,3 +232,7 @@ end $$;
 revoke all on function guard_photo_cap() from public, anon, authenticated;
 drop trigger if exists product_photos_cap on product_photos;
 create trigger product_photos_cap before insert on product_photos for each row execute function guard_photo_cap();
+
+-- Server key access. The public website reads products/settings and records leads through the server-only secret key.
+grant select, insert, update, delete on admin_users, products, settings, leads, audit_log, categories, product_photos to service_role;
+grant usage, select on all sequences in schema public to service_role;
