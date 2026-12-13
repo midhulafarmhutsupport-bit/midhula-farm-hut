@@ -11,7 +11,7 @@ const SWIM = ["guppy", "platy", "sword", "cichlid", "danio", "betta", "angel"];
 const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shrimp" || p.art.t === "cray" ? "floor" : "still");
 
 const isPlant = (p: Product) => p.art.t === "plant" && !!p.img;
-const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : isPlant(p) ? Math.min(z, 1.5) : z) * (() => { const k = kind(p); if (isPlant(p)) return single ? 560 : 230 + (i % 3) * 30; return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
+const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : isPlant(p) ? Math.min(z, 1.25) : z) * (() => { const k = kind(p); if (isPlant(p)) return single ? 360 : 190 + (i % 3) * 25; return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
 export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
