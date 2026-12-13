@@ -88,6 +88,10 @@
    "src": "/photos/blue-green-mosaic-guppy.webp",
    "left": false
   },
+  "blue-green-platy": {
+   "src": "/photos/blue-green-platy.webp",
+   "left": false
+  },
   "blue-halfmoon-beeta": {
    "src": "/photos/blue-halfmoon-beeta.webp",
    "left": false
@@ -202,6 +206,10 @@
   },
   "green-terror": {
    "src": "/photos/green-terror.webp",
+   "left": false
+  },
+  "green-tiger-cichlid": {
+   "src": "/photos/green-tiger-cichlid.webp",
    "left": false
   },
   "green-tuxedo-swordtail": {
@@ -340,6 +348,10 @@
    "src": "/photos/pineapple-short-body.webp",
    "left": false
   },
+  "pink-cray-fish": {
+   "src": "/photos/pink-cray-fish.webp",
+   "left": false
+  },
   "pink-glow-danio": {
    "src": "/photos/pink-glow-danio.webp",
    "left": false
@@ -362,6 +374,10 @@
   },
   "purple-glow-danio": {
    "src": "/photos/purple-glow-danio.webp",
+   "left": false
+  },
+  "purple-glow-tetra": {
+   "src": "/photos/purple-glow-tetra.webp",
    "left": false
   },
   "purple-mosaic-guppy": {
@@ -468,6 +484,10 @@
    "src": "/photos/red-wag-platy.webp",
    "left": false
   },
+  "red-zebra-cichlid": {
+   "src": "/photos/red-zebra-cichlid.webp",
+   "left": false
+  },
   "rose-halfmoon-beeta": {
    "src": "/photos/rose-halfmoon-beeta.webp",
    "left": false
@@ -526,6 +546,10 @@
   },
   "tiger-swordtail": {
    "src": "/photos/tiger-swordtail.webp",
+   "left": false
+  },
+  "valentine-pink-crayfish": {
+   "src": "/photos/valentine-pink-crayfish.webp",
    "left": false
   },
   "yellow-check-guppy": {
