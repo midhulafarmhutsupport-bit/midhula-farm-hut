@@ -178,3 +178,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 .avail-out_of_stock{background:#fde2e2;color:#9b1c1c}
 .avail-coming_soon{background:#e0e7ff;color:#3730a3}
 .was{opacity:.55;font-weight:400;margin-right:4px}
+
+.plant-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: plant-sway 6s ease-in-out infinite alternate; }
+@keyframes plant-sway { from { transform: rotate(-1.6deg) skewX(-1.2deg); } to { transform: rotate(1.6deg) skewX(1.2deg); } }
+@media (prefers-reduced-motion: reduce) { .plant-sway { animation: none; } }

@@ -10,7 +10,8 @@ const W = 1200;
 const SWIM = ["guppy", "platy", "sword", "cichlid", "danio", "betta", "angel"];
 const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shrimp" || p.art.t === "cray" ? "floor" : "still");
 
-const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : z) * (() => { const k = kind(p); return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
+const isPlant = (p: Product) => p.art.t === "plant" && !!p.img;
+const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : isPlant(p) ? Math.min(z, 1.5) : z) * (() => { const k = kind(p); if (isPlant(p)) return single ? 560 : 230 + (i % 3) * 30; return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
 export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
@@ -32,7 +33,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
       const k = kind(p), size = sizeOf(p, i, single, Z);
       const w = size, h = size / 2;
       const x = single ? (W - w) / 2 : 70 + ((i * 197) % (W - w - 140));
-      const fl0 = H - 92, cm = single ? fl0 * .47 : fl0 * (.32 + ((i * 0.19) % .38)), y = k === "swim" ? cm - h / 2 : k === "floor" ? FLOOR - h * .75 : FLOOR - h * .85;
+      const fl0 = H - 92, cm = single ? fl0 * .47 : fl0 * (.32 + ((i * 0.19) % .38)), y = k === "swim" ? cm - h / 2 : k === "floor" ? FLOOR - h * .75 : isPlant(p) ? FLOOR + 12 - h : FLOOR - h * .85;
       return { p, k, w, h, x, y, tx: x, ty: y, vx: 0, vy: 0, dir: (i % 2 ? 1 : -1), fed: -1, fx: 0, fy: 0, ph: i * 1.7, wait: 0, mode: "wander", pitch: 0, bite: 0, face: (i % 2 ? 1 : -1), turn: 0, bs: 1, pace: 1, gl: true, gt: 1 + Math.random() * 2, sm: "pause", st: 1 + Math.random() * 2, cy: 0, cyT: 0, by: y, dirT: (i % 2 ? 1 : -1) };
     });
     const NF = 9; const food = { id: 0, t: 8, x: 600, y: 0, alive: false, age: 0, fl: Array.from({ length: NF }, () => ({ dx: 0, dy: 0, on: false })) };
@@ -188,7 +189,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
                       </svg>)}
                     </g>
                   );
-                }) : <FishArt art={p.art} style={{ overflow: "visible" }} width={w} height={w / 2} />}
+                }) : isPlant(p) ? <g className="plant-sway"><image href={p.img} width={w} height={w / 2} preserveAspectRatio="xMidYMax meet" /></g> : <FishArt art={p.art} style={{ overflow: "visible" }} width={w} height={w / 2} />}
               </g>
             </g>
           );
