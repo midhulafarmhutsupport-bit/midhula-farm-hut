@@ -236,3 +236,33 @@ create trigger product_photos_cap before insert on product_photos for each row e
 -- Server key access. The public website reads products/settings and records leads through the server-only secret key.
 grant select, insert, update, delete on admin_users, products, settings, leads, audit_log, categories, product_photos to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ---------------------------------------------------------------------------------------------
+-- Customer reviews. Visitors can only SUBMIT a review (through the site's own /api/review, which uses the
+-- service key); it stays 'pending' until an admin approves it. Nobody on the admin side can create or edit
+-- review text, so reviews on the site can only be words a real visitor wrote.
+-- ---------------------------------------------------------------------------------------------
+create table if not exists reviews (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 2 and 40),
+  place text check (place is null or char_length(place) <= 40),
+  rating smallint not null check (rating between 1 and 5),
+  body text not null check (char_length(body) between 10 and 600),
+  status text not null default 'pending' check (status in ('pending','approved','hidden')),
+  ip_hash text
+);
+create index if not exists reviews_status_created on reviews(status, created_at desc);
+create index if not exists reviews_ip_created on reviews(ip_hash, created_at);
+alter table reviews enable row level security;
+drop policy if exists "reviews read" on reviews;
+create policy "reviews read" on reviews for select to authenticated using (is_admin());
+drop policy if exists "reviews moderate" on reviews;
+create policy "reviews moderate" on reviews for update to authenticated using (is_admin()) with check (is_admin());
+drop policy if exists "reviews owner delete" on reviews;
+create policy "reviews owner delete" on reviews for delete to authenticated using (is_owner());
+revoke all on reviews from anon, authenticated;
+grant select, delete on reviews to authenticated;
+grant update (status) on reviews to authenticated;
+grant select, insert, update, delete on reviews to service_role;
+drop trigger if exists reviews_audit on reviews; create trigger reviews_audit after update or delete on reviews for each row execute function log_change();

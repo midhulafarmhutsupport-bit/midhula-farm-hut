@@ -182,3 +182,38 @@ html, body { overflow-x: clip; max-width: 100%; }
 .plant-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: plant-sway 6s ease-in-out infinite alternate; }
 @keyframes plant-sway { from { transform: rotate(-1.6deg) skewX(-1.2deg); } to { transform: rotate(1.6deg) skewX(1.2deg); } }
 @media (prefers-reduced-motion: reduce) { .plant-sway { animation: none; } }
+
+/* search at the very top */
+.topsearch { position: relative; padding-bottom: 10px; }
+.ts-box { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--muted); }
+.ts-box:focus-within { border-color: #f6a21d; color: var(--fg); }
+.ts-box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg); font: 500 16px var(--font-b); padding: 12px 0; outline: none; }
+.ts-x { border: 0; background: transparent; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; padding: 4px 6px; }
+.ts-res { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: calc(100% - 6px); z-index: 30; background: #0d0e17; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.6); padding: 6px; max-height: 70vh; overflow-y: auto; }
+.ts-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: transparent; color: var(--fg); padding: 8px; border-radius: 12px; cursor: pointer; font: inherit; }
+.ts-row:hover, .ts-row:focus-visible { background: rgba(255,255,255,.07); }
+.ts-row b { display: block; font-weight: 600; } .ts-row small { color: var(--muted); }
+.ts-pic { width: 54px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.04); }
+.ts-pic img, .ts-pic svg { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ts-none { padding: 14px; color: var(--muted); margin: 0; }
+.ts-all { display: block; padding: 12px; text-align: center; color: #f6a21d; font-weight: 600; text-decoration: none; }
+
+/* food has no aquarium */
+.food-show { border-radius: 34px; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 0%, rgba(138,53,224,.22), #05060f 70%); padding: 28px; display: grid; place-items: center; min-height: 280px; }
+.food-pic { width: min(100%, 460px); aspect-ratio: 4/3; display: grid; place-items: center; }
+.food-pic img, .food-pic svg { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* reviews */
+.reviews { padding-block: 40px; }
+.rev-note { color: var(--muted); font-size: 14px; max-width: 62ch; margin: 4px 0 18px; }
+.rev-avg { font-size: 1.4em; } .rev-stars { color: #f6a21d; letter-spacing: 2px; }
+.rev-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.rev { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.rev p { margin: 0; overflow-wrap: anywhere; } .rev b span { font-weight: 400; color: var(--muted); } .rev-top { display: flex; justify-content: space-between; gap: 8px; } .rev-top small { color: var(--muted); }
+.rev-form { position: relative; display: grid; gap: 14px; max-width: 560px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 20px; }
+.rev-form label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.rev-form input:not([type=search]), .rev-form textarea { font: 500 16px var(--font-b); padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #0b0c14; color: var(--fg); min-width: 0; }
+.rev-pick { border: 0; padding: 0; margin: 0; display: flex; gap: 4px; align-items: center; } .rev-pick legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; }
+.star { border: 0; background: transparent; font-size: 34px; line-height: 1; color: #3a3d4d; cursor: pointer; padding: 2px 4px; } .star.on { color: #f6a21d; }
+.rev-hint { color: var(--muted); } .rev-ok { color: #4ade80; margin: 0; } .rev-err { color: #ff8a8a; margin: 0; }
+.ts-box input::-webkit-search-cancel-button, .ts-box input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }

@@ -6,6 +6,8 @@ import FishArt from "./FishArt";
 import { slugify, type Category, type Product } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
 import type { Settings } from "@/lib/settings";
+import type { Review } from "@/lib/reviews";
+import Reviews from "./Reviews";
 
 
 const SETTINGS_FALLBACK = "Hi Midhula Farm Hut, I'm interested in: {product}{price}. Is it available?";
@@ -49,7 +51,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {} }: { products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [] }: { reviews?: Review[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -88,7 +90,12 @@ export default function Home({ products, categories, photos, settings, logo = "/
   // In the whole-tank view show only fish that have real photos once there are enough of them, so photos and drawings do not mix.
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
   const tankItems = single ? [sel] : photoFish.length >= 3 ? photoFish.slice(0, 12) : inCat.slice(0, 12);
-  const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && (!query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()))), [shopCat, query]);
+  const labelOf = (k: string) => (CATEGORIES.find((c) => c.key === k)?.label ?? k).toLowerCase();
+  const matches = (p: Product) => { const q = query.trim().toLowerCase(); return !q || p.name.toLowerCase().includes(q) || labelOf(p.cat).includes(q); };
+  const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const found = useMemo(() => (query.trim() ? PRODUCTS.filter(matches) : []), [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [sOpen, setSOpen] = useState(false);
+  const noTank = sel.cat === "Food"; // fish food is not shown inside the aquarium
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.key, PRODUCTS.filter((p) => p.cat === c.key).length])), [PRODUCTS, CATEGORIES]);
 
   const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -102,8 +109,27 @@ export default function Home({ products, categories, photos, settings, logo = "/
       <header className="nav">
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
-          <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav>
+          <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a><a href="#reviews">Reviews</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav>
           <a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "nav")}>WhatsApp</a>
+        </div>
+        <div className="wrap topsearch" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSOpen(false); }}>
+          <label className="ts-box"><span className="sr">Search fish, plants and food</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4" /></svg>
+            <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSOpen(true); }} onFocus={() => setSOpen(true)} onKeyDown={(e) => { if (e.key === "Escape") setSOpen(false); }} placeholder="Search fish, plants or food" enterKeyHint="search" autoComplete="off" />
+            {query && <button type="button" className="ts-x" aria-label="Clear search" onClick={() => { setQuery(""); setSOpen(false); }}>&times;</button>}
+          </label>
+          {sOpen && query.trim() && (
+            <div className="ts-res" role="listbox" aria-label="Search results">
+              {found.slice(0, 7).map((p) => (
+                <button key={p.name} type="button" role="option" aria-selected="false" className="ts-row" onClick={() => { pick(p, true); setSOpen(false); }}>
+                  <span className="ts-pic"><Pic p={p} photos={photos} /></span>
+                  <span><b>{p.name}</b><small>{CATEGORIES.find((c) => c.key === p.cat)?.label}</small></span>
+                </button>
+              ))}
+              {!found.length && <p className="ts-none">Nothing found. Try another word, or ask us on WhatsApp.</p>}
+              {found.length > 7 && <a className="ts-all" href="#shop" onClick={() => setSOpen(false)}>See all {found.length} results in the catalogue</a>}
+            </div>
+          )}
         </div>
       </header>
 
@@ -115,6 +141,11 @@ export default function Home({ products, categories, photos, settings, logo = "/
             <p className="lead">Choose any fish from our catalogue and watch it swim in its own tank. Like it? Order on WhatsApp in one tap.</p>
 
             <div className="stage">
+              {noTank ? (
+                <div className="food-show">
+                  <div className="food-pic"><Pic p={sel} photos={photos} /></div>
+                </div>
+              ) : (
               <div className="tank-wrap">
                 <Tank items={tankItems} selectedName={sel.name} single={single} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
                 {TANKS.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background">Change tank</button>}
@@ -123,6 +154,7 @@ export default function Home({ products, categories, photos, settings, logo = "/
                   <button type="button" className={"tool" + (!single ? " on" : "")} onClick={() => setSingle(false)}><svg viewBox="0 0 40 28" width="26" height="18" aria-hidden="true"><g fill="currentColor"><path d="M2 8c4-5 10-5 14 0l5-3v10l-5-3C12 17 6 16 2 8z" /><path d="M18 20c3-4 8-4 11 0l4-2v8l-4-2c-3 3-8 3-11-4z" transform="translate(0 -2)" /><path d="M6 24c3-3 7-3 10 0l3-2v6l-3-1c-3 2-7 2-10-3z" transform="translate(0 -4)" /></g></svg>Whole Aquarium</button>
                 </div>
               </div>
+              )}
               <aside className="info" aria-live="polite">
                 <span className="chip-cat">{catLabel}</span>
                 <h2>{sel.name}</h2>
@@ -187,7 +219,7 @@ export default function Home({ products, categories, photos, settings, logo = "/
                   <h3>{p.name}</h3>
                   <Price p={p} show={showP} />
                   <div className="card-act">
-                    <button type="button" className="btn btn-ghost sm" onClick={() => pick(p, true)}>See it swim</button>
+                    <button type="button" className="btn btn-ghost sm" onClick={() => pick(p, true)}>{p.cat === "Food" ? "View" : "See it swim"}</button>
                     <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}>{orderLabel(p, true)}</a>
                   </div>
                 </div>
@@ -196,6 +228,8 @@ export default function Home({ products, categories, photos, settings, logo = "/
             {!shop.length && <p className="empty">Nothing matches that search. Try another word.</p>}
           </div>
         </section>
+
+        <Reviews reviews={reviews} />
 
         <section className="follow wrap" aria-label="Midhula on social media">
           <div>

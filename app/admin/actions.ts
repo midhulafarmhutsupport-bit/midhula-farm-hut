@@ -349,3 +349,22 @@ export async function removeTeamUser(f: FormData) {
   await logTeam(svc, me.id, "team.remove", { id });
   return back(TEAM, "User removed");
 }
+
+export async function setReviewStatus(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), status = str(f, "status", 10), R = "/admin/reviews";
+  if (!/^[0-9a-f-]{36}$/.test(id) || !["approved", "hidden", "pending"].includes(status)) return back(R, "Bad request", true);
+  const { error } = await userClient().from("reviews").update({ status }).eq("id", id); // only the status can be changed, never the words
+  if (error) return back(R, "Could not save", true);
+  revalidatePath("/");
+  return back(R, status === "approved" ? "Review is now on the website" : status === "hidden" ? "Review hidden" : "Moved back to waiting");
+}
+
+export async function deleteReview(f: FormData) {
+  await requireAdmin({ owner: true });
+  const id = str(f, "id", 40), R = "/admin/reviews";
+  if (!/^[0-9a-f-]{36}$/.test(id)) return back(R, "Bad request", true);
+  await userClient().from("reviews").delete().eq("id", id);
+  revalidatePath("/");
+  return back(R, "Deleted");
+}
