@@ -27,7 +27,7 @@ const pl = (name: string, a: string, b: string, c: string, p: string, price?: nu
 const sw = (name: string, a: string, b: string, c: string, p: string, price?: number): Product => ({ name, cat: "Swordtail", price, art: { t: "sword", a, b, c, p } });
 const ci = (name: string, t: string, a: string, b: string, c: string, p: string, price?: number): Product => ({ name, cat: "Cichlid", price, art: { t, a, b, c, p } });
 const sh = (name: string, a: string, c: string, t = "shrimp", price?: number): Product => ({ name, cat: "Shrimp", price, art: { t, a, b: a, c, p: "solid" } });
-const pt = (name: string, a: string, c: string, p: string, price?: number): Product => ({ name, cat: "Plant", price, art: { t: "plant", a, b: a, c, p } });
+const pt = (name: string, a: string, c: string, p: string, price?: number, imgs?: string[]): Product => ({ name, cat: "Plant", price, art: { t: "plant", a, b: a, c, p }, ...(imgs ? { img: "/plants/" + imgs[0] + ".webp", imgs: imgs.map((i) => "/plants/" + i + ".webp") } : {}) });
 const fd = (name: string, a: string, price?: number): Product => ({ name, cat: "Food", price, art: { t: "food", a, b: a, c: "#fff", p: "solid" } });
 
 export const PRODUCTS: Product[] = [
@@ -172,14 +172,25 @@ export const PRODUCTS: Product[] = [
   sh("Pink cray fish", "#ff7a9a", "#ffc2d2", "cray"),
   sh("Valentine pink crayfish", "#ff6a9a", "#ffc2d6", "cray"),
   sh("Blue crayfish", "#2f6bff", "#9fc0ff", "cray"),
-  pt("Java fern", "#2f8f4a", "#7fd68f", "fern", 150),
-  pt("Amazon sword plant", "#3fa84a", "#a6e6a0", "sword", 40),
-  pt("Hygrophila", "#4aa84a", "#a6e6a0", "fern"),
-  pt("Foxtail", "#5ac060", "#b6f0b0", "fox"),
+  pt("Java fern", "#2f8f4a", "#7fd68f", "fern", 150, ["java-fern", "java-fern-2"]),
+  pt("Amazon sword plant", "#3fa84a", "#a6e6a0", "sword", 40, ["amazon-sword-plant"]),
+  pt("Hygrophila", "#4aa84a", "#a6e6a0", "fern", undefined, ["hygrophila"]),
+  pt("Foxtail", "#5ac060", "#b6f0b0", "fox", undefined, ["foxtail"]),
   pt("Valisneria", "#3f9f5a", "#9be6a8", "grass", 40),
-  pt("Christmas moss", "#2f7a3a", "#7fc28a", "moss"),
+  pt("Christmas moss", "#2f7a3a", "#7fc28a", "moss", undefined, ["christmas-moss", "christmas-moss-2"]),
   pt("Water cabbage", "#6fcf5a", "#c8f5a8", "lily"),
-  pt("Poppy lily", "#5ac05a", "#ffd23f", "lily"),
+  pt("Poppy lily", "#5ac05a", "#ffd23f", "lily", undefined, ["poppy-lily"]),
+  pt("Red tiger lotus", "#b5352f", "#ff5a7a", "lily", undefined, ["red-tiger-lotus"]),
+  pt("Cryptocoryne", "#6a7f2f", "#b8d070", "sword", undefined, ["cryptocoryne"]),
+  pt("Anubias", "#1f8f3a", "#7fe08a", "sword", undefined, ["anubias"]),
+  pt("Dwarf sagittaria", "#3fb83a", "#b6f08a", "grass", undefined, ["dwarf-sagittaria"]),
+  pt("Bacopa", "#4fc23a", "#b6f08a", "fern", undefined, ["bacopa", "bacopa-2"]),
+  pt("Ambulia", "#58c43a", "#c0f08a", "fox", undefined, ["ambulia"]),
+  pt("Alternanthera red", "#d0302f", "#ff7a6a", "fern", undefined, ["alternanthera-red"]),
+  pt("Rotala red", "#e0304f", "#ff8aa0", "fern", undefined, ["rotala-red"]),
+  pt("Baby tears", "#4fc23a", "#b6f08a", "moss", undefined, ["baby-tears"]),
+  pt("Monte Carlo carpet", "#4fc23a", "#b6f08a", "moss", undefined, ["monte-carlo"]),
+  pt("Riccia", "#3fcf2a", "#a6f070", "moss", undefined, ["riccia"]),
   fd("Osi artemia flakes food", "#c8431f"),
   fd("Flakes food", "#e8923a", 100),
   fd("Moina", "#8a5a3a", 50),
