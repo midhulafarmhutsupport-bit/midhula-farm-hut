@@ -40,10 +40,6 @@
    "src": "/photos/black-bee-shrimp.webp",
    "left": false
   },
-  "black-belly-yellow-guppy": {
-   "src": "/photos/black-belly-yellow-guppy.webp",
-   "left": false
-  },
   "black-moor-goldfish": {
    "src": "/photos/black-moor-goldfish.webp",
    "left": false
@@ -82,10 +78,6 @@
   },
   "blue-grass": {
    "src": "/photos/blue-grass.webp",
-   "left": false
-  },
-  "blue-green-mosaic-guppy": {
-   "src": "/photos/blue-green-mosaic-guppy.webp",
    "left": false
   },
   "blue-green-platy": {
@@ -272,6 +264,10 @@
    "src": "/photos/lyretail-swordtail.webp",
    "left": false
   },
+  "metal-black-lace-ribbon": {
+   "src": "/photos/metal-black-lace-ribbon.webp",
+   "left": false
+  },
   "metal-black": {
    "src": "/photos/metal-black.webp",
    "left": false
@@ -378,10 +374,6 @@
   },
   "purple-glow-tetra": {
    "src": "/photos/purple-glow-tetra.webp",
-   "left": false
-  },
-  "purple-mosaic-guppy": {
-   "src": "/photos/purple-mosaic-guppy.webp",
    "left": false
   },
   "rainbow-cichlid": {
@@ -550,6 +542,14 @@
   },
   "valentine-pink-crayfish": {
    "src": "/photos/valentine-pink-crayfish.webp",
+   "left": false
+  },
+  "violet-king-cobra": {
+   "src": "/photos/violet-king-cobra.webp",
+   "left": false
+  },
+  "yello-tuxedo-new": {
+   "src": "/photos/yello-tuxedo-new.webp",
    "left": false
   },
   "yellow-check-guppy": {
