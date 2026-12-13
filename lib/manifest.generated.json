@@ -40,6 +40,14 @@
    "src": "/photos/black-bee-shrimp.webp",
    "left": false
   },
+  "black-belly-yellow-guppy": {
+   "src": "/photos/black-belly-yellow-guppy.webp",
+   "left": false
+  },
+  "black-moor-goldfish": {
+   "src": "/photos/black-moor-goldfish.webp",
+   "left": false
+  },
   "black-swordtail": {
    "src": "/photos/black-swordtail.webp",
    "left": false
@@ -50,6 +58,10 @@
   },
   "blue-convict-cichlid": {
    "src": "/photos/blue-convict-cichlid.webp",
+   "left": false
+  },
+  "blue-crayfish": {
+   "src": "/photos/blue-crayfish.webp",
    "left": false
   },
   "blue-dream-shrimp": {
@@ -70,6 +82,10 @@
   },
   "blue-grass": {
    "src": "/photos/blue-grass.webp",
+   "left": false
+  },
+  "blue-green-mosaic-guppy": {
+   "src": "/photos/blue-green-mosaic-guppy.webp",
    "left": false
   },
   "blue-halfmoon-beeta": {
@@ -240,6 +256,10 @@
    "src": "/photos/lemon-swordtail.webp",
    "left": false
   },
+  "longfin-zebra-danio": {
+   "src": "/photos/longfin-zebra-danio.webp",
+   "left": false
+  },
   "lyretail-swordtail": {
    "src": "/photos/lyretail-swordtail.webp",
    "left": false
@@ -308,6 +328,10 @@
    "src": "/photos/pearl-gourami.webp",
    "left": false
   },
+  "pearlscale-goldfish": {
+   "src": "/photos/pearlscale-goldfish.webp",
+   "left": false
+  },
   "pecoak-blue": {
    "src": "/photos/pecoak-blue.webp",
    "left": false
@@ -340,12 +364,24 @@
    "src": "/photos/purple-glow-danio.webp",
    "left": false
   },
+  "purple-mosaic-guppy": {
+   "src": "/photos/purple-mosaic-guppy.webp",
+   "left": false
+  },
   "rainbow-cichlid": {
    "src": "/photos/rainbow-cichlid.webp",
    "left": false
   },
   "rainbow-halfmoon-beeta": {
    "src": "/photos/rainbow-halfmoon-beeta.webp",
+   "left": false
+  },
+  "rainbow-mosaic-guppy": {
+   "src": "/photos/rainbow-mosaic-guppy.webp",
+   "left": false
+  },
+  "ranchu-goldfish": {
+   "src": "/photos/ranchu-goldfish.webp",
    "left": false
   },
   "red-and-white-swordtail": {
@@ -358,6 +394,10 @@
   },
   "red-bee-shrimp": {
    "src": "/photos/red-bee-shrimp.webp",
+   "left": false
+  },
+  "red-cray-fish": {
+   "src": "/photos/red-cray-fish.webp",
    "left": false
   },
   "red-galaxy-platy": {
@@ -436,6 +476,10 @@
    "src": "/photos/royal-halfmoon-beeta.webp",
    "left": false
   },
+  "ryukin-goldfish": {
+   "src": "/photos/ryukin-goldfish.webp",
+   "left": false
+  },
   "sankekoi-swordtail": {
    "src": "/photos/sankekoi-swordtail.webp",
    "left": false
@@ -482,6 +526,10 @@
   },
   "tiger-swordtail": {
    "src": "/photos/tiger-swordtail.webp",
+   "left": false
+  },
+  "yellow-check-guppy": {
+   "src": "/photos/yellow-check-guppy.webp",
    "left": false
   },
   "yellow-convict-cichlid": {

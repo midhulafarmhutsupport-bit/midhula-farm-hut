@@ -28,7 +28,7 @@ const sw = (name: string, a: string, b: string, c: string, p: string, price?: nu
 const ci = (name: string, t: string, a: string, b: string, c: string, p: string, price?: number): Product => ({ name, cat: "Cichlid", price, art: { t, a, b, c, p } });
 const sh = (name: string, a: string, c: string, t = "shrimp", price?: number): Product => ({ name, cat: "Shrimp", price, art: { t, a, b: a, c, p: "solid" } });
 const pt = (name: string, a: string, c: string, p: string, price?: number, imgs?: string[]): Product => ({ name, cat: "Plant", price, art: { t: "plant", a, b: a, c, p }, ...(imgs ? { img: "/plants/" + imgs[0] + ".webp", imgs: imgs.map((i) => "/plants/" + i + ".webp") } : {}) });
-const fd = (name: string, a: string, price?: number): Product => ({ name, cat: "Food", price, art: { t: "food", a, b: a, c: "#fff", p: "solid" } });
+const fd = (name: string, a: string, price?: number, img?: string): Product => ({ name, cat: "Food", price, art: { t: "food", a, b: a, c: "#fff", p: "solid" }, ...(img ? { img } : {}) });
 
 export const PRODUCTS: Product[] = [
   g("Red tuxedo", "#2a2f4a", "#e8341c", "#ff8a65", "tux"),
@@ -59,7 +59,12 @@ export const PRODUCTS: Product[] = [
   g("Jet black", "#14151a", "#0c0d10", "#4a4e5a", "solid", 100),
   { name: "Yellow ribbon guppy", cat: "Guppy", art: { t: "guppy", a: "#ffc030", b: "#ffc030", c: "#fff", p: "solid" } },
   { name: "Red ribbon guppy", cat: "Guppy", art: { t: "guppy", a: "#e8321f", b: "#e8321f", c: "#fff", p: "solid" } },
-  g("Mixed guppies", "#f0b24a", "#e8341c", "#4aa3ff", "speckle"),
+  g("Blue green mosaic guppy", "#1f6a8a", "#2fd0b0", "#bff5e6", "lace"),
+  g("Purple mosaic guppy", "#7a2fd8", "#b06aff", "#e6d0ff", "lace"),
+  g("Black belly yellow guppy", "#ffd23f", "#14151a", "#fff0a6", "tux"),
+  g("Yellow check guppy", "#ffd23f", "#14151a", "#fff0a6", "lace"),
+  g("Rainbow mosaic guppy", "#ff6a1f", "#2f8bff", "#ffd23f", "lace"),
+  { ...g("Mixed guppies", "#f0b24a", "#e8341c", "#4aa3ff", "speckle"), img: "/extra/mixed-guppies.webp" },
   g("Galaxy multicolour platy", "#2c2f66", "#e04a8f", "#6fd0ff", "speckle", 500),
   { name: "Orange tiger platy", cat: "Platy", art: { t: "platy", a: "#ff8a1f", b: "#222", c: "#222", p: "solid" } },
   { name: "Dalmatian platy", cat: "Platy", art: { t: "platy", a: "#f0f0f0", b: "#222", c: "#222", p: "solid" } },
@@ -143,6 +148,7 @@ export const PRODUCTS: Product[] = [
   { name: "Red line barb", cat: "Barb", art: { t: "danio", a: "#c9a63a", b: "#f0c020", c: "#e8321f", p: "solid" } },
   { name: "Red barb", cat: "Barb", art: { t: "danio", a: "#e8321f", b: "#c4261c", c: "#222", p: "solid" } },
   { name: "Tiger barb", cat: "Barb", art: { t: "danio", a: "#e8721f", b: "#222", c: "#222", p: "solid" } },
+  { name: "Longfin zebra danio", cat: "Barb", art: { t: "danio", a: "#9be03a", b: "#4fb83a", c: "#1f6a8a", p: "solid" } },
   { name: "Zebra danio", cat: "Barb", art: { t: "danio", a: "#d8c27a", b: "#f4b400", c: "#2f6bff", p: "solid" } },
   { name: "Glass danio", cat: "Barb", art: { t: "danio", a: "#e8dfa8", b: "#aab2c2", c: "#fff", p: "solid" } },
   { name: "Glass barb", cat: "Barb", art: { t: "danio", a: "#e8e4c8", b: "#aab2c2", c: "#fff", p: "solid" } },
@@ -153,6 +159,10 @@ export const PRODUCTS: Product[] = [
   { name: "Killifish", cat: "Gourami", art: { t: "cichlid", a: "#e8321f", b: "#2f7bff", c: "#7fc4ff", p: "solid" } },
   { name: "Oranda goldfish", cat: "Goldfish", art: { t: "cichlid", a: "#ff6a1f", b: "#fff", c: "#e8321f", p: "solid" } },
   { name: "Shubunkin goldfish", cat: "Goldfish", art: { t: "cichlid", a: "#ff8a1f", b: "#fff", c: "#222", p: "solid" } },
+  { name: "Pearlscale goldfish", cat: "Goldfish", art: { t: "cichlid", a: "#ff6a1f", b: "#fff", c: "#e8321f", p: "solid" } },
+  { name: "Ranchu goldfish", cat: "Goldfish", art: { t: "cichlid", a: "#ff4a1f", b: "#fff", c: "#e8321f", p: "solid" } },
+  { name: "Ryukin goldfish", cat: "Goldfish", art: { t: "cichlid", a: "#ff4a1f", b: "#fff", c: "#e8321f", p: "solid" } },
+  { name: "Black moor goldfish", cat: "Goldfish", art: { t: "cichlid", a: "#14151a", b: "#2a2d3a", c: "#4a4e5a", p: "solid" } },
   sh("Red rilli shrimp", "#e8321f", "#fff"),
   sh("Red sakura", "#e8321f", "#fff"),
   sh("Orange sakura", "#ff8a1f", "#fff"),
@@ -191,8 +201,8 @@ export const PRODUCTS: Product[] = [
   pt("Baby tears", "#4fc23a", "#b6f08a", "moss", undefined, ["baby-tears"]),
   pt("Monte Carlo carpet", "#4fc23a", "#b6f08a", "moss", undefined, ["monte-carlo"]),
   pt("Riccia", "#3fcf2a", "#a6f070", "moss", undefined, ["riccia"]),
-  fd("Osi artemia flakes food", "#c8431f"),
-  fd("Flakes food", "#e8923a", 100),
+  fd("Osi artemia flakes food", "#c8431f", undefined, "/food/osi-artemia-flakes-food.webp"),
+  fd("Flakes food", "#e8923a", 100, "/food/flakes-food.webp"),
   fd("Moina", "#8a5a3a", 50),
   fd("Moina net", "#4aa3c8"),
 ];
