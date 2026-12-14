@@ -148,6 +148,7 @@ export const PRODUCTS: Product[] = [
   { name: "Purple glow tetra", cat: "Barb", art: { t: "danio", a: "#8a35e0", b: "#8a35e0", c: "#fff", p: "solid" } },
   { name: "Red zebra cichlid", cat: "Cichlid", art: { t: "cichlid", a: "#e8321f", b: "#fff", c: "#fff", p: "stripes" } },
   { name: "Green tiger cichlid", cat: "Cichlid", art: { t: "cichlid", a: "#9be03a", b: "#222", c: "#3fb6ff", p: "stripes" } },
+  { name: "Rainbow mosaic platy", cat: "Platy", art: { t: "platy", a: "#ff6a1f", b: "#2f8bff", c: "#ffd23f", p: "solid" } },
   { name: "Blue green platy", cat: "Platy", art: { t: "platy", a: "#2f8bff", b: "#2fd0b0", c: "#bff5e6", p: "solid" } },
   { name: "Longfin zebra danio", cat: "Barb", art: { t: "danio", a: "#9be03a", b: "#4fb83a", c: "#1f6a8a", p: "solid" } },
   { name: "Zebra danio", cat: "Barb", art: { t: "danio", a: "#d8c27a", b: "#f4b400", c: "#2f6bff", p: "solid" } },

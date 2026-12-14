@@ -388,6 +388,10 @@
    "src": "/photos/rainbow-mosaic-guppy.webp",
    "left": false
   },
+  "rainbow-mosaic-platy": {
+   "src": "/photos/rainbow-mosaic-platy.webp",
+   "left": false
+  },
   "ranchu-goldfish": {
    "src": "/photos/ranchu-goldfish.webp",
    "left": false
@@ -625,10 +629,6 @@
   "chilli-mosic-dumbo": [
    "/gallery/chilli-mosic-dumbo-1.jpg",
    "/gallery/chilli-mosic-dumbo-2.jpg"
-  ],
-  "dark-knight-red-dragon": [
-   "/gallery/dark-knight-red-dragon-1.jpg",
-   "/gallery/dark-knight-red-dragon-2.jpg"
   ],
   "full-gold-gullwing-ribbon": [
    "/gallery/full-gold-gullwing-ribbon-1.jpg",
