@@ -220,3 +220,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 .star { border: 0; background: transparent; font-size: 34px; line-height: 1; color: #3a3d4d; cursor: pointer; padding: 2px 4px; } .star.on { color: #f6a21d; }
 .rev-hint { color: var(--muted); } .rev-ok { color: #4ade80; margin: 0; } .rev-err { color: #ff8a8a; margin: 0; }
 .ts-box input::-webkit-search-cancel-button, .ts-box input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+
+.crawl { transform-box: fill-box; transform-origin: 50% 100%; animation: crawl 1.1s ease-in-out infinite alternate; }
+@keyframes crawl { from { transform: translateY(0) rotate(-.7deg); } to { transform: translateY(-1.5px) rotate(.7deg); } }
+@media (prefers-reduced-motion: reduce) { .crawl { animation: none; } }

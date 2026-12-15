@@ -177,7 +177,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
             <g key={p.name} ref={(el) => { if (el) refs.current[p.name] = el; }} className={"tank-item" + (sel ? " sel" : "")} onClick={() => onPick(p)} tabIndex={0} role="button" aria-label={p.name}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(p); } }}>
               <g>
-                {ph ? Array.from({ length: N }).map((_, k) => {
+                {ph ? kind(p) === "floor" ? (<g className="crawl"><image href={ph.src} width={w} height={w / 2} preserveAspectRatio="xMidYMid meet" /></g>) : Array.from({ length: N }).map((_, k) => {
                   const sw = w / N, vw = sw + 3.2;
                   return (
                     <g key={k} ref={(el) => { if (el) (strips.current[p.name] ||= [])[k] = el; }}>
