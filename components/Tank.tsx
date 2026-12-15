@@ -154,7 +154,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           }
         }
         const lg = legs.current[s.p.name];
-        if (lg && !reduce) { const amp = s.sm === "pause" ? .25 : 1; for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); lg[k].setAttribute("transform", `translate(${(Math.sin(ph2) * s.w * .014 * amp).toFixed(2)} ${(Math.max(0, Math.sin(ph2 + 1.6)) * s.h * .035 * amp).toFixed(2)})`); } }
+        if (lg && !reduce) { const amp = s.sm === "pause" ? .25 : 1; for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); { const py = s.w * .26; lg[k].setAttribute("transform", `translate(${(Math.sin(ph2 + 1.2) * s.w * .006 * amp).toFixed(2)} ${py.toFixed(1)}) skewX(${(Math.sin(ph2) * 3.2 * amp).toFixed(2)}) translate(0 ${(-py).toFixed(1)})`); } } }
         const bob = 0;
         const sq = 1, fx0 = (s.k === "swim" ? (Math.abs(s.fd ?? s.face) < .14 ? ((s.fd ?? s.face) < 0 ? -.14 : .14) : (s.fd ?? s.face)) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
         g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + s.h / 2 + bob}) scale(${fx} 1) rotate(${(s.pitch + (s.k === "swim" ? (s.tp ?? 0) * (s.face >= 0 ? 1 : 1) : 0)).toFixed(1)}) translate(${-s.w / 2} ${-s.h / 2})`);
@@ -177,7 +177,19 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
             <g key={p.name} ref={(el) => { if (el) refs.current[p.name] = el; }} className={"tank-item" + (sel ? " sel" : "")} onClick={() => onPick(p)} tabIndex={0} role="button" aria-label={p.name}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(p); } }}>
               <g>
-                {ph ? kind(p) === "floor" ? (<g className="crawl"><image href={ph.src} width={w} height={w / 2} preserveAspectRatio="xMidYMid meet" /></g>) : Array.from({ length: N }).map((_, k) => {
+                {ph ? kind(p) === "floor" ? (() => {
+                  const id = "cm" + i, hb = w / 2, y1 = hb * .46, y2 = hb * .58, X = -30, Y = -30, W = w + 60, Hh = hb + 60;
+                  return (<g className="crawl">
+                    <defs>
+                      <linearGradient id={id + "g"} gradientUnits="userSpaceOnUse" x1="0" y1={y1} x2="0" y2={y2}><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
+                      <linearGradient id={id + "h"} gradientUnits="userSpaceOnUse" x1="0" y1={y1} x2="0" y2={y2}><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
+                      <mask id={id + "b"} maskUnits="userSpaceOnUse" x={X} y={Y} width={W} height={Hh}><rect x={X} y={Y} width={W} height={Hh} fill={`url(#${id}g)`} /></mask>
+                      <mask id={id + "l"} maskUnits="userSpaceOnUse" x={X} y={Y} width={W} height={Hh}><rect x={X} y={Y} width={W} height={Hh} fill={`url(#${id}h)`} /></mask>
+                    </defs>
+                    <g mask={`url(#${id}b)`}><image href={ph.src} width={w} height={hb} preserveAspectRatio="xMidYMid meet" /></g>
+                    <g mask={`url(#${id}l)`}><g ref={(el) => { if (el) legs.current[p.name] = [el]; }}><image href={ph.src} width={w} height={hb} preserveAspectRatio="xMidYMid meet" /></g></g>
+                  </g>);
+                })() : Array.from({ length: N }).map((_, k) => {
                   const sw = w / N, vw = sw + 3.2;
                   return (
                     <g key={k} ref={(el) => { if (el) (strips.current[p.name] ||= [])[k] = el; }}>
