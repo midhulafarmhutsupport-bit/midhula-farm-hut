@@ -38,12 +38,15 @@ p { margin: 0; } a { color: inherit; } button { font-family: inherit; }
 .nav nav { display: flex; gap: 22px; font-weight: 500; font-size: 15px; } .nav nav a { text-decoration: none; color: var(--muted); } .nav nav a:hover { color: var(--fg); }
 @media (max-width: 760px) { .nav nav { display: none; } .brand small { display: none; } }
 
-.hero { padding-block: 44px 28px; background: radial-gradient(70% 60% at 85% 0%, rgba(194,24,139,.18), transparent 60%), radial-gradient(60% 50% at 0% 10%, rgba(240,168,28,.12), transparent 60%); }
+.hero { padding-block: 12px 28px; background: radial-gradient(70% 60% at 85% 0%, rgba(194,24,139,.18), transparent 60%), radial-gradient(60% 50% at 0% 10%, rgba(240,168,28,.12), transparent 60%); }
 .eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
 .hero h1 { font-size: clamp(40px, 8vw, 84px); font-weight: 800; margin-top: 12px; }
 .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lead { color: var(--muted); max-width: 54ch; margin-top: 14px; font-size: clamp(16px, 2.2vw, 19px); }
-.stage { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 26px; }
+.stage { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 0; }
+.hero-intro { margin-top: 34px; }
+.hero-intro h1 { font-size: clamp(26px, 5vw, 44px); font-weight: 800; margin: 0; }
+.hero-intro .lead { margin-top: 10px; }
 @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } }
 .tank-wrap { position: relative; border-radius: 34px; overflow: hidden; background: #05060f; border: 1px solid var(--line); box-shadow: 0 0 60px rgba(138,53,224,.25); }
 .tank-svg { display: block; width: 100%; height: auto; }
