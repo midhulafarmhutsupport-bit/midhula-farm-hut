@@ -154,7 +154,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           }
         }
         const lg = legs.current[s.p.name];
-        if (lg && !reduce) { const amp = s.sm === "pause" ? .25 : 1; for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); { const py = s.w * .26; lg[k].setAttribute("transform", `translate(${(Math.sin(ph2 + 1.2) * s.w * .006 * amp).toFixed(2)} ${py.toFixed(1)}) skewX(${(Math.sin(ph2) * 3.2 * amp).toFixed(2)}) translate(0 ${(-py).toFixed(1)})`); } } }
+        if (lg && !reduce) { const amp = 0; /* leg sway switched off */ for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); { const py = s.w * .26; lg[k].setAttribute("transform", `translate(${(Math.sin(ph2 + 1.2) * s.w * .006 * amp).toFixed(2)} ${py.toFixed(1)}) skewX(${(Math.sin(ph2) * 3.2 * amp).toFixed(2)}) translate(0 ${(-py).toFixed(1)})`); } } }
         const bob = 0;
         const sq = 1, fx0 = (s.k === "swim" ? (Math.abs(s.fd ?? s.face) < .14 ? ((s.fd ?? s.face) < 0 ? -.14 : .14) : (s.fd ?? s.face)) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
         g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + s.h / 2 + bob}) scale(${fx} 1) rotate(${(s.pitch + (s.k === "swim" ? (s.tp ?? 0) * (s.face >= 0 ? 1 : 1) : 0)).toFixed(1)}) translate(${-s.w / 2} ${-s.h / 2})`);
