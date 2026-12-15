@@ -15,6 +15,7 @@ const isPlant = (p: Product) => p.art.t === "plant" && !!p.img;
 const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : isPlant(p) ? Math.min(z, 1.25) : z) * (() => { const k = kind(p); if (isPlant(p)) return single ? 360 : 190 + (i % 3) * 25; return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
+const BN = 6;
 export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
@@ -154,7 +155,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
           }
         }
         const lg = legs.current[s.p.name];
-        if (lg && !reduce) { const amp = 0; /* leg sway switched off */ for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); { const py = s.w * .26; lg[k].setAttribute("transform", `translate(${(Math.sin(ph2 + 1.2) * s.w * .006 * amp).toFixed(2)} ${py.toFixed(1)}) skewX(${(Math.sin(ph2) * 3.2 * amp).toFixed(2)}) translate(0 ${(-py).toFixed(1)})`); } } }
+        if (lg && !reduce) { const amp = s.sm === "pause" ? .25 : 1; for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * 1.15 * (k % 2 ? 1 : -1); { const py = s.w * .26; lg[k].setAttribute("transform", `translate(${(Math.sin(ph2 + 1.2) * s.w * .004 * amp).toFixed(2)} ${(py - Math.max(0, Math.sin(ph2 + 1.6)) * s.w * .006 * amp).toFixed(1)}) skewX(${(Math.sin(ph2) * 5.5 * amp).toFixed(2)}) translate(0 ${(-py).toFixed(1)})`); } } }
         const bob = 0;
         const sq = 1, fx0 = (s.k === "swim" ? (Math.abs(s.fd ?? s.face) < .14 ? ((s.fd ?? s.face) < 0 ? -.14 : .14) : (s.fd ?? s.face)) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
         g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + s.h / 2 + bob}) scale(${fx} 1) rotate(${(s.pitch + (s.k === "swim" ? (s.tp ?? 0) * (s.face >= 0 ? 1 : 1) : 0)).toFixed(1)}) translate(${-s.w / 2} ${-s.h / 2})`);
@@ -184,10 +185,25 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
                       <linearGradient id={id + "g"} gradientUnits="userSpaceOnUse" x1="0" y1={y1} x2="0" y2={y2}><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
                       <linearGradient id={id + "h"} gradientUnits="userSpaceOnUse" x1="0" y1={y1} x2="0" y2={y2}><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
                       <mask id={id + "b"} maskUnits="userSpaceOnUse" x={X} y={Y} width={W} height={Hh}><rect x={X} y={Y} width={W} height={Hh} fill={`url(#${id}g)`} /></mask>
+                      {Array.from({ length: BN }).map((_, k) => {
+                        const d = w / BN, c = (j: number) => (j + .5) * d;
+                        const first = k === 0, last = k === BN - 1;
+                        const x1 = first ? c(0) : c(k - 1), x2 = last ? c(BN - 1) : c(k + 1);
+                        const stops = first ? [["0", "#fff"], ["1", "#000"]] : last ? [["0", "#000"], ["1", "#fff"]] : [["0", "#000"], ["0.5", "#fff"], ["1", "#000"]];
+                        const x1b = first ? c(0) : last ? c(BN - 2) : x1, x2b = first ? c(1) : last ? c(BN - 1) : x2;
+                        return (<g key={k}>
+                          <linearGradient id={id + "xg" + k} gradientUnits="userSpaceOnUse" x1={x1b} y1="0" x2={x2b} y2="0">{stops.map(([o, col]) => <stop key={o} offset={o} stopColor={col} />)}</linearGradient>
+                          <mask id={id + "x" + k} maskUnits="userSpaceOnUse" x={X} y={Y} width={W} height={Hh}><rect x={X} y={Y} width={W} height={Hh} fill={`url(#${id}xg${k})`} /></mask>
+                        </g>);
+                      })}
                       <mask id={id + "l"} maskUnits="userSpaceOnUse" x={X} y={Y} width={W} height={Hh}><rect x={X} y={Y} width={W} height={Hh} fill={`url(#${id}h)`} /></mask>
                     </defs>
                     <g mask={`url(#${id}b)`}><image href={ph.src} width={w} height={hb} preserveAspectRatio="xMidYMid meet" /></g>
-                    <g mask={`url(#${id}l)`}><g ref={(el) => { if (el) legs.current[p.name] = [el]; }}><image href={ph.src} width={w} height={hb} preserveAspectRatio="xMidYMid meet" /></g></g>
+                    <g mask={`url(#${id}l)`}>
+                      {Array.from({ length: BN }).map((_, k) => (
+                        <g key={k} mask={`url(#${id}x${k})`}><g ref={(el) => { if (el) { const a = legs.current[p.name] || (legs.current[p.name] = []); a[k] = el; } }}><image href={ph.src} width={w} height={hb} preserveAspectRatio="xMidYMid meet" /></g></g>
+                      ))}
+                    </g>
                   </g>);
                 })() : Array.from({ length: N }).map((_, k) => {
                   const sw = w / N, vw = sw + 3.2;
