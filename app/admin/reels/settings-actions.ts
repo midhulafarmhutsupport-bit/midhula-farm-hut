@@ -16,6 +16,8 @@ export async function saveInstagramControls(f:FormData){
 }
 export async function syncInstagramNow(){
  await requireAdmin({owner:true});
- try{const result=await syncInstagramReels();revalidatePath("/");revalidatePath("/admin/reels");return back(`Synced ${result.imported} Reels from @${result.username||"Instagram"}`);}
+ let result:{username:string|null;imported:number;syncedAt:string};
+ try{result=await syncInstagramReels();}
  catch(e){const message=e instanceof Error?e.message:"Instagram sync failed";const sb=serviceClient();if(sb)await sb.from("instagram_sync_settings").update({last_synced_at:new Date().toISOString(),last_sync_status:"error",last_sync_error:message.slice(0,500)}).eq("id",1);return back(message,true);}
+ revalidatePath("/");revalidatePath("/admin/reels");return back(`Synced ${result.imported} Reels from @${result.username||"Instagram"}`);
 }
