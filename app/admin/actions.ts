@@ -405,3 +405,4 @@ export async function deletePage(f: FormData) {
   revalidatePath("/"); revalidatePath(`/p/${slug}`); revalidatePath("/sitemap.xml");
   return back(R, "Removed. A standard page goes back to its original text; a page you added is deleted.");
 }
+
