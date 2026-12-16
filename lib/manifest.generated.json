@@ -40,6 +40,10 @@
    "src": "/photos/black-bee-shrimp.webp",
    "left": false
   },
+  "black-fin-showa-koi": {
+   "src": "/photos/black-fin-showa-koi.webp",
+   "left": false
+  },
   "black-moor-goldfish": {
    "src": "/photos/black-moor-goldfish.webp",
    "left": false
@@ -116,6 +120,10 @@
    "src": "/photos/chilli-mosic-dumbo.webp",
    "left": false
   },
+  "classic-sanke-koi": {
+   "src": "/photos/classic-sanke-koi.webp",
+   "left": false
+  },
   "common-goldfish": {
    "src": "/photos/common-goldfish.webp",
    "left": false
@@ -130,6 +138,10 @@
   },
   "dark-knight-red-dragon": {
    "src": "/photos/dark-knight-red-dragon.webp",
+   "left": false
+  },
+  "dotted-sanke-koi": {
+   "src": "/photos/dotted-sanke-koi.webp",
    "left": false
   },
   "dwarf-gourami": {
@@ -158,6 +170,14 @@
   },
   "glass-danio": {
    "src": "/photos/glass-danio.webp",
+   "left": false
+  },
+  "gold-kohaku-koi": {
+   "src": "/photos/gold-kohaku-koi.webp",
+   "left": false
+  },
+  "gold-sanke-koi": {
+   "src": "/photos/gold-sanke-koi.webp",
    "left": false
   },
   "golden-flamingo": {
@@ -240,6 +260,10 @@
    "src": "/photos/kohaku-koi-swordtail.webp",
    "left": false
   },
+  "kohaku-koi": {
+   "src": "/photos/kohaku-koi.webp",
+   "left": false
+  },
   "koi-platy": {
    "src": "/photos/koi-platy.webp",
    "left": false
@@ -288,6 +312,10 @@
    "src": "/photos/neon-tetra.webp",
    "left": false
   },
+  "net-scale-koi": {
+   "src": "/photos/net-scale-koi.webp",
+   "left": false
+  },
   "oranda-goldfish": {
    "src": "/photos/oranda-goldfish.webp",
    "left": false
@@ -304,12 +332,20 @@
    "src": "/photos/orange-glow-tetra.webp",
    "left": false
   },
+  "orange-koi": {
+   "src": "/photos/orange-koi.webp",
+   "left": false
+  },
   "orange-rainbow-cichlid": {
    "src": "/photos/orange-rainbow-cichlid.webp",
    "left": false
   },
   "orange-sakura": {
    "src": "/photos/orange-sakura.webp",
+   "left": false
+  },
+  "orange-showa-koi": {
+   "src": "/photos/orange-showa-koi.webp",
    "left": false
   },
   "orange-swordtail": {
@@ -408,6 +444,10 @@
    "src": "/photos/red-bee-shrimp.webp",
    "left": false
   },
+  "red-butterfly-koi": {
+   "src": "/photos/red-butterfly-koi.webp",
+   "left": false
+  },
   "red-cray-fish": {
    "src": "/photos/red-cray-fish.webp",
    "left": false
@@ -426,6 +466,10 @@
   },
   "red-jewel": {
    "src": "/photos/red-jewel.webp",
+   "left": false
+  },
+  "red-koi": {
+   "src": "/photos/red-koi.webp",
    "left": false
   },
   "red-lace-guppy": {
@@ -460,8 +504,16 @@
    "src": "/photos/red-sakura.webp",
    "left": false
   },
+  "red-sanke-koi": {
+   "src": "/photos/red-sanke-koi.webp",
+   "left": false
+  },
   "red-swordtail": {
    "src": "/photos/red-swordtail.webp",
+   "left": false
+  },
+  "red-tail-kohaku-koi": {
+   "src": "/photos/red-tail-kohaku-koi.webp",
    "left": false
   },
   "red-tiger-shrimp": {
@@ -496,12 +548,20 @@
    "src": "/photos/ryukin-goldfish.webp",
    "left": false
   },
+  "sanke-koi": {
+   "src": "/photos/sanke-koi.webp",
+   "left": false
+  },
   "sankekoi-swordtail": {
    "src": "/photos/sankekoi-swordtail.webp",
    "left": false
   },
   "see-through-koi": {
    "src": "/photos/see-through-koi.webp",
+   "left": false
+  },
+  "showa-koi": {
+   "src": "/photos/showa-koi.webp",
    "left": false
   },
   "shubunkin-goldfish": {
@@ -524,6 +584,10 @@
    "src": "/photos/snowball-shrimp.webp",
    "left": false
   },
+  "spotted-showa-koi": {
+   "src": "/photos/spotted-showa-koi.webp",
+   "left": false
+  },
   "srilankan-snow-white": {
    "src": "/photos/srilankan-snow-white.webp",
    "left": false
@@ -536,6 +600,10 @@
    "src": "/photos/sunset-platy.webp",
    "left": false
   },
+  "tancho-koi": {
+   "src": "/photos/tancho-koi.webp",
+   "left": false
+  },
   "tiger-barb": {
    "src": "/photos/tiger-barb.webp",
    "left": false
@@ -544,12 +612,20 @@
    "src": "/photos/tiger-swordtail.webp",
    "left": false
   },
+  "tricolor-koi": {
+   "src": "/photos/tricolor-koi.webp",
+   "left": false
+  },
   "valentine-pink-crayfish": {
    "src": "/photos/valentine-pink-crayfish.webp",
    "left": false
   },
   "violet-king-cobra": {
    "src": "/photos/violet-king-cobra.webp",
+   "left": false
+  },
+  "white-butterfly-koi": {
+   "src": "/photos/white-butterfly-koi.webp",
    "left": false
   },
   "yello-tuxedo-new": {
@@ -570,6 +646,10 @@
   },
   "yellow-glow-tetra": {
    "src": "/photos/yellow-glow-tetra.webp",
+   "left": false
+  },
+  "yellow-koi": {
+   "src": "/photos/yellow-koi.webp",
    "left": false
   },
   "yellow-rainbow-cichlid": {
