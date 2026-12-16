@@ -4,15 +4,17 @@ import { getPage, publicPages } from "@/lib/pages";
 import RichText from "@/components/RichText";
 
 export const revalidate = 60;
-type P = { params: { slug: string } };
+type P = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const p = await getPage(params.slug);
+export async function generateMetadata(props: P): Promise<Metadata> {
+  const { slug } = await props.params;
+  const p = await getPage(slug);
   return p ? { title: `${p.title} | Midhula Farm Hut`, description: p.body.replace(/[#\-\n]+/g, " ").slice(0, 150) } : {};
 }
 
-export default async function Page({ params }: P) {
-  const [p, all] = await Promise.all([getPage(params.slug), publicPages()]);
+export default async function Page(props: P) {
+  const { slug } = await props.params;
+  const [p, all] = await Promise.all([getPage(slug), publicPages()]);
   if (!p) notFound();
   return (
     <div className="page-doc">

@@ -5,7 +5,8 @@ import { savePage, addPage, deletePage } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Pages({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
+export default async function Pages(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const pages = await allPages();
   return (

@@ -1,7 +1,8 @@
 import LoginForm from "@/components/LoginForm";
 import { hasAuthEnv } from "@/lib/supabase/env";
 
-export default function Login({ searchParams }: { searchParams: { e?: string; mfa?: string; ok?: string } }) {
+export default async function Login(props: { searchParams: Promise<{ e?: string; mfa?: string; ok?: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <div className="adm-login">
       {/* eslint-disable-next-line @next/next/no-img-element */}

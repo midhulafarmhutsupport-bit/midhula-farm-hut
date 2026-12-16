@@ -3,7 +3,8 @@ import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
 import { diagnose } from "@/lib/admin/diagnose";
 
-export default async function Dashboard({ searchParams }: { searchParams: { e?: string; ok?: string } }) {
+export default async function Dashboard(props: { searchParams: Promise<{ e?: string; ok?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const sb = userClient();
   const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString();

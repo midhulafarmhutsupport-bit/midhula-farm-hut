@@ -7,7 +7,8 @@ type R = { id: string; created_at: string; name: string; place: string | null; r
 const when = (s: string) => new Date(s).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
 
-export default async function Reviews({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
+export default async function Reviews(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const { data } = await userClient().from("reviews").select("id,created_at,name,place,rating,body,status").order("created_at", { ascending: false }).limit(200);
   const rows = (data as R[] | null) ?? [];

@@ -8,7 +8,8 @@ type Fish = { slug: string; views: number; visitors: number; likes: number; seco
 type Data = { visitors: number; views: number; likes: number; avg_seconds: number; orders: number; fish: Fish[]; orders_by_fish: Record<string, number>; missed: { term: string; n: number }[]; daily: { day: string; visitors: number }[] };
 const dur = (s: number) => (s >= 3600 ? Math.floor(s / 3600) + "h " + Math.round((s % 3600) / 60) + "m" : s >= 60 ? Math.floor(s / 60) + "m " + Math.round(s % 60) + "s" : Math.round(s) + "s");
 
-export default async function Insights({ searchParams }: { searchParams: { days?: string } }) {
+export default async function Insights(props: { searchParams: Promise<{ days?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const days = [7, 30, 90].includes(Number(searchParams.days)) ? Number(searchParams.days) : 30;
   const [{ data, error }, content] = await Promise.all([userClient().rpc("admin_insights", { p_days: days }), getContent()]);

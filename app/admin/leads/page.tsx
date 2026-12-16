@@ -6,7 +6,8 @@ import { saveLead } from "../actions";
 type Lead = { id: string; created_at: string; product_name: string | null; source: string; device: string | null; status: string; note: string | null; follow_up: string | null; contact_name: string | null; contact_phone: string | null };
 const when = (s: string) => new Date(s).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export default async function Leads({ searchParams }: { searchParams: { status?: string; ok?: string; err?: string } }) {
+export default async function Leads(props: { searchParams: Promise<{ status?: string; ok?: string; err?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const status = ["new", "contacted", "won", "lost"].includes(searchParams.status ?? "") ? searchParams.status! : "";
   let q = userClient().from("leads").select("id,created_at,product_name,source,device,status,note,follow_up,contact_name,contact_phone").order("created_at", { ascending: false }).limit(200);

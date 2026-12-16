@@ -3,7 +3,8 @@ import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
 import { saveSettings } from "../actions";
 
-export default async function Settings({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
+export default async function Settings(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin({ owner: true });
   const { data: s } = await userClient().from("settings").select("*").eq("id", 1).maybeSingle();
   return (

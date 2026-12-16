@@ -3,7 +3,8 @@ import { serviceClient } from "@/lib/supabase/service";
 import AdminShell from "@/components/AdminShell";
 import { addTeamUser, removeTeamUser, resetTeamPassword, setTeamRole } from "../actions";
 
-export default async function Team({ searchParams }: { searchParams: { ok?: string; err?: string } }) {
+export default async function Team(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin({ owner: true });
   const svc = serviceClient();
   const members: { id: string; email: string; role: string; created: string }[] = [];

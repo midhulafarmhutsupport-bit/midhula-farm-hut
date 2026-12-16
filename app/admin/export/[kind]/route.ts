@@ -12,7 +12,8 @@ const cell = (v: unknown) => {
 };
 const csv = (cols: string[], rows: Record<string, unknown>[]) => "﻿" + [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\r\n");
 
-export async function GET(_: Request, { params }: { params: { kind: string } }) {
+export async function GET(_: Request, ctx: { params: Promise<{ kind: string }> }) {
+  const params = await ctx.params;
   await requireAdmin();
   const sb = userClient();
   let body = "", name = "";

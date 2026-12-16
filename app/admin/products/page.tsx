@@ -11,7 +11,8 @@ import { addCategory, addProduct, deleteCategory, deleteCustomProduct, deletePro
 type Row = { slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; stock: number | null; availability: string; published: boolean; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
-export default async function Products({ searchParams }: { searchParams: { q?: string; cat?: string; ok?: string; err?: string } }) {
+export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
+  const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const sb = userClient();
   const [{ data }, { data: ph }, CATEGORIES] = await Promise.all([sb.from("products").select("*"), sb.from("product_photos").select("id,slug,path").order("sort_order").order("created_at"), allCategories()]);
