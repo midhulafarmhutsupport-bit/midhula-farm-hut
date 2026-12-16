@@ -19,14 +19,16 @@ export async function syncInstagramReels(){
  const accountRes=await fetch(accountUrl,{cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
  const account=await accountRes.json();
  if(!accountRes.ok) throw new Error(account.error?.message||"Could not verify Instagram account.");
- const mediaUrl=new URL(`https://graph.instagram.com/${version}/me/media`);
- mediaUrl.searchParams.set("fields","id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp");
- mediaUrl.searchParams.set("limit","50");
- 
- const mediaRes=await fetch(mediaUrl,{cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
- const payload=await mediaRes.json();
- if(!mediaRes.ok) throw new Error(payload.error?.message||"Instagram media request failed.");
- const reels=(payload.data||[]).filter((m:InstagramMedia)=>m.permalink&&(m.media_product_type==="REELS"||m.media_type==="VIDEO"));
+ const collected:InstagramMedia[]=[];
+ let next:string|null=`https://graph.instagram.com/${version}/me/media?fields=id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp&limit=50`;
+ for(let page=0;next&&page<5;page++){
+  const mediaRes=await fetch(next,{cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
+  const payload=await mediaRes.json();
+  if(!mediaRes.ok) throw new Error(payload.error?.message||"Instagram media request failed.");
+  collected.push(...(payload.data||[]));
+  next=payload.paging?.next||null;
+ }
+ const reels=collected.filter((m:InstagramMedia)=>m.permalink&&(m.media_product_type==="REELS"||m.media_type==="VIDEO"));
  const rows=reels.map((m:InstagramMedia)=>({
   instagram_media_id:m.id,reel_url:m.permalink,caption:(m.caption||"Midhula Farm Hut").slice(0,180),
   source:"instagram_api",media_type:m.media_product_type||m.media_type||"VIDEO",
