@@ -33,7 +33,7 @@ grant select, insert, update, delete on public.blog_posts to service_role;
 
 create table if not exists public.instagram_reels (
   id uuid primary key default gen_random_uuid(),
-  reel_url text not null check (reel_url ~ '^https://(www\\.)?instagram\\.com/reel/[A-Za-z0-9_-]+/?([?].*)?$'),
+  reel_url text not null check (reel_url ~ '^https://(www\.)?instagram\.com/reel/[A-Za-z0-9_-]+/?([?].*)?$'),
   caption text not null default '' check (length(caption) <= 180),
   product_slug text check (product_slug is null or product_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   published boolean not null default true,
