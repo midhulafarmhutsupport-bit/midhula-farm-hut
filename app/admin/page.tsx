@@ -3,8 +3,8 @@ import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
 import { diagnose } from "@/lib/admin/diagnose";
 
-export default async function Dashboard({ searchParams }: { searchParams: { e?: string; ok?: string } }) {
-  const me = await requireAdmin();
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string }> }) {
+  const [me, params] = await Promise.all([requireAdmin(), searchParams]);
   const sb = userClient();
   const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
   const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
@@ -24,7 +24,7 @@ export default async function Dashboard({ searchParams }: { searchParams: { e?: 
   for (const r of recent.data ?? []) tally.set(r.product_name!, (tally.get(r.product_name!) ?? 0) + 1);
   const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   return (
-    <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.e === "owner" ? "Only the owner can open this page." : undefined }}>
+    <AdminShell me={me} msg={{ ok: params.ok, err: params.e === "owner" ? "Only the owner can open this page." : undefined }}>
       <h1>Dashboard</h1>
       {siteOk ? (
         <div className="adm-msg ok" role="status">Website connection: working. Your edits and WhatsApp taps are being used and saved.</div>
