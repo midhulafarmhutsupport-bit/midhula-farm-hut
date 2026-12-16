@@ -35,8 +35,8 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
     const st: any[] = items.map((p, i) => {
       const k = kind(p), size = sizeOf(p, i, single, Z);
       const w = size, h = size / 2;
-      const x = single ? (W - w) / 2 : 70 + ((i * 197) % (W - w - 140));
-      const fl0 = H - 92, cm = single ? fl0 * .47 : fl0 * (.32 + ((i * 0.19) % .38)), y = k === "swim" ? cm - h / 2 : k === "floor" ? FLOOR - h * .75 : isPlant(p) ? (isFloater(p) ? 16 : FLOOR + h * .4 - h) : FLOOR - h * .85;
+      const x = single ? (W - w) / 2 : 14 + ((i * .618034) % 1) * (W - w - 28); // golden-ratio spread so fish start all over the tank
+      const fl0 = H - 92, cm = single ? fl0 * .47 : fl0 * (.14 + ((i * .381966) % 1) * .68), y = k === "swim" ? cm - h / 2 : k === "floor" ? FLOOR - h * .75 : isPlant(p) ? (isFloater(p) ? 16 : FLOOR + h * .4 - h) : FLOOR - h * .85;
       return { p, k, w, h, x, y, tx: x, ty: y, vx: 0, vy: 0, dir: (i % 2 ? 1 : -1), fed: -1, fx: 0, fy: 0, ph: i * 1.7, wait: 0, mode: "wander", pitch: 0, bite: 0, face: (i % 2 ? 1 : -1), turn: 0, bs: 1, pace: 1, gl: true, gt: 1 + Math.random() * 2, sm: "pause", st: 1 + Math.random() * 2, cy: 0, cyT: 0, by: y, dirT: (i % 2 ? 1 : -1) };
     });
     const NF = 9; const food = { id: 0, t: 8, x: 600, y: 0, alive: false, age: 0, fl: Array.from({ length: NF }, () => ({ dx: 0, dy: 0, on: false })) };
@@ -75,7 +75,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
         s.ph += dt;
         if (s.k === "swim" && !reduce) {
           s.wait -= dt;
-          const cmin = FLOOR * (single ? .42 : .3), cmax = FLOOR * (single ? .56 : .72), topM = cmin - s.h / 2, botM = cmax - s.h / 2;
+          const cmin = FLOOR * (single ? .42 : .14), cmax = FLOOR * (single ? .56 : .84), topM = Math.max(4, cmin - s.h / 2), botM = cmax - s.h / 2;
           const foragers = st.filter((q) => q.k === "swim" && q.mode === "forage").length;
           const pickX = () => { // far from the current spot so fish cross the whole tank, edge to edge
             const lo = 14, hi = W - s.w - 14; let x = lo + Math.random() * (hi - lo);
@@ -93,8 +93,8 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
               s.mode = "wander"; const x = pickX();
               // spread: of a few candidate heights choose the one farthest from the other fish
               let bestY = s.y, bs = -1;
-              for (let t = 0; t < 6; t++) { const y = slopeY(x, s.y, topM, botM); let md = 1e9; st.forEach((q) => { if (q !== s && q.k === "swim") md = Math.min(md, Math.hypot((q.tx - x) / 1.8, q.ty - y)); }); if (md > bs) { bs = md; bestY = y; } }
-              s.tx = x; s.ty = bestY; s.wait = 5 + Math.random() * 5; s.dirT = x > s.x ? 1 : -1;
+              for (let t = 0; t < 10; t++) { const y = slopeY(x, s.y, topM, botM); let md = 1e9; st.forEach((q) => { if (q !== s && q.k === "swim") md = Math.min(md, Math.hypot((q.tx - x) / 1.8, q.ty - y)); }); if (md > bs) { bs = md; bestY = y; } }
+              s.tx = x; s.ty = bestY; s.wait = (5 + Math.random() * 5) * (nSwim > 10 ? .55 : 1); s.dirT = x > s.x ? 1 : -1;
               
             }
           }
