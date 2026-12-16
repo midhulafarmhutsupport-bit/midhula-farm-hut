@@ -171,6 +171,10 @@ export default function Home({ products, categories, photos, settings, logo = "/
       <main id="top">
         <section className="hero" id="aquarium" ref={stage as any}>
           <div className="wrap">
+            <div className="hero-intro">
+              <h1>Pick a fish. <span className="grad">See it swim.</span></h1>
+              <p className="lead">Choose any fish from our catalogue and watch it swim in its own tank. Like it? Order on WhatsApp in one tap.</p>
+            </div>
             <div className="stage">
               {noTank ? (
                 <div className="food-show">
@@ -213,10 +217,6 @@ export default function Home({ products, categories, photos, settings, logo = "/
                   <Pic p={p} photos={photos} /><span>{p.name}</span>
                 </button>
               ))}
-            </div>
-            <div className="hero-intro">
-              <h1>Pick a fish. <span className="grad">See it swim.</span></h1>
-              <p className="lead">Choose any fish from our catalogue and watch it swim in its own tank. Like it? Order on WhatsApp in one tap.</p>
             </div>
           </div>
         </section>
