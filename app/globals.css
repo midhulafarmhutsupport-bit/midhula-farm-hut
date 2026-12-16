@@ -394,28 +394,22 @@ footer a:hover { color: var(--amber); }
 }
 
 
-/* Desktop fish details: give the description and actions enough room. */
+/* Desktop fish details: readable vertical flow inside the side panel. */
 @media (min-width: 961px) {
   .info {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "cat note"
-      "title note"
-      "price note"
-      "gal note"
-      "action action"
-      "nav nav";
-    column-gap: 18px;
-    row-gap: 10px;
-    align-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 24px;
   }
-  .info .chip-cat { grid-area: cat; }
-  .info h2 { grid-area: title; min-width: 0; overflow-wrap: anywhere; }
-  .info .price { grid-area: price; }
-  .info .gal { grid-area: gal; min-width: 0; }
-  .info .note { grid-area: note; min-width: 0; overflow-wrap: anywhere; align-self: center; }
-  .info .act-row { grid-area: action; min-width: 0; align-items: center; }
+  .info .chip-cat { align-self: flex-start; }
+  .info h2 { overflow-wrap: anywhere; }
+  .info .price { line-height: 1.25; }
+  .info .gal { margin-block: 2px 4px; }
+  .info .note { flex: 1 1 auto; line-height: 1.65; }
+  .info .act-row { display: flex; align-items: center; gap: 10px; }
   .info .act-row .btn-main { flex: 1 1 auto; min-width: 0; }
-  .info .pn { grid-area: nav; display: flex; }
+  .info .pn { display: flex; gap: 8px; }
   .info .pn .btn { flex: 1 1 0; min-width: 0; }
 }
