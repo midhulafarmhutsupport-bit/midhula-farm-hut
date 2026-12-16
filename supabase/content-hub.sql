@@ -65,3 +65,34 @@ create trigger blog_posts_touch before update on public.blog_posts for each row 
 -- Reels require a display caption/title; add a compatible column for the Admin interface.
 alter table public.instagram_reels add column if not exists title text not null default 'Midhula Farm Hut Reel';
 -- Ensure published posts can be read through the server-side service client (service_role bypasses RLS).
+
+
+-- Official Instagram API sync controls and imported media metadata.
+alter table public.instagram_reels
+  add column if not exists instagram_media_id text,
+  add column if not exists source text not null default 'manual' check (source in ('manual','instagram_api')),
+  add column if not exists media_type text,
+  add column if not exists thumbnail_url text,
+  add column if not exists media_timestamp timestamptz;
+create unique index if not exists instagram_reels_media_id_uidx
+  on public.instagram_reels(instagram_media_id) where instagram_media_id is not null;
+
+create table if not exists public.instagram_sync_settings (
+  id integer primary key check (id = 1),
+  auto_sync_enabled boolean not null default false,
+  website_display_enabled boolean not null default true,
+  last_synced_at timestamptz,
+  last_sync_status text,
+  last_sync_error text,
+  account_username text,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id) on delete set null
+);
+insert into public.instagram_sync_settings (id) values (1) on conflict (id) do nothing;
+alter table public.instagram_sync_settings enable row level security;
+drop policy if exists "admin instagram sync settings read" on public.instagram_sync_settings;
+create policy "admin instagram sync settings read" on public.instagram_sync_settings for select to authenticated using (is_admin());
+drop policy if exists "owner instagram sync settings update" on public.instagram_sync_settings;
+create policy "owner instagram sync settings update" on public.instagram_sync_settings for update to authenticated using (is_owner()) with check (is_owner());
+grant select, update on public.instagram_sync_settings to authenticated;
+grant select, insert, update on public.instagram_sync_settings to service_role;
