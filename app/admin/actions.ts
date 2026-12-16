@@ -368,3 +368,40 @@ export async function deleteReview(f: FormData) {
   revalidatePath("/");
   return back(R, "Deleted");
 }
+
+// ---- Editable pages (About, Privacy, Refund and return, ...) ----
+export async function savePage(f: FormData) {
+  const me = await requireAdmin();
+  const R = "/admin/pages";
+  const slug = str(f, "slug", 60), title = str(f, "title", 100), body = String(f.get("body") ?? "").replace(/\r/g, "").trim().slice(0, 20000);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return back(R, "Bad page address", true);
+  if (title.length < 2) return back(R, "Give the page a title", true);
+  if (!body) return back(R, "The page text cannot be empty", true);
+  const sort = Number(str(f, "sort_order", 5)); const sort_order = Number.isInteger(sort) && sort >= 0 && sort <= 1000 ? sort : 100;
+  const { error } = await userClient().from("site_pages").upsert({ slug, title, body, published: f.get("published") === "on", in_footer: f.get("in_footer") === "on", sort_order, updated_by: me.id }, { onConflict: "slug" });
+  if (error) return back(R, "Could not save the page", true);
+  revalidatePath("/"); revalidatePath(`/p/${slug}`); revalidatePath("/sitemap.xml");
+  return back(R, "Saved " + title + ". It shows on the website within a minute.");
+}
+
+export async function addPage(f: FormData) {
+  const me = await requireAdmin();
+  const R = "/admin/pages";
+  const title = str(f, "title", 100);
+  const slug = slugify(title).slice(0, 60).replace(/-+$/, "");
+  if (title.length < 2 || !slug) return back(R, "Enter a page title", true);
+  const { data: ex } = await userClient().from("site_pages").select("slug").eq("slug", slug).maybeSingle();
+  if (ex) return back(R, "A page with that name already exists", true);
+  const { error } = await userClient().from("site_pages").insert({ slug, title, body: "Write the page text here.", published: false, in_footer: true, sort_order: 100, updated_by: me.id });
+  if (error) return back(R, "Could not add the page", true);
+  return back(R, "Added " + title + ". Write its text, tick Show on website, and save.");
+}
+
+export async function deletePage(f: FormData) {
+  await requireAdmin({ owner: true });
+  const R = "/admin/pages", slug = str(f, "slug", 60);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return back(R, "Bad request", true);
+  await userClient().from("site_pages").delete().eq("slug", slug);
+  revalidatePath("/"); revalidatePath(`/p/${slug}`); revalidatePath("/sitemap.xml");
+  return back(R, "Removed. A standard page goes back to its original text; a page you added is deleted.");
+}

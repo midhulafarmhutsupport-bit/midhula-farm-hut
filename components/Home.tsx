@@ -1,4 +1,5 @@
 "use client";
+import { searchScore } from "@/lib/search";
 import { useEffect, useMemo, useState, useRef } from "react";
 import Tank from "./Tank";
 import { TANKS } from "../lib/tanks";
@@ -51,7 +52,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [] }: { reviews?: Review[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -91,11 +92,45 @@ export default function Home({ products, categories, photos, settings, logo = "/
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
   const tankItems = single ? [sel] : photoFish.length >= 3 ? photoFish.slice(0, 12) : inCat.slice(0, 12);
   const labelOf = (k: string) => (CATEGORIES.find((c) => c.key === k)?.label ?? k).toLowerCase();
-  const matches = (p: Product) => { const q = query.trim().toLowerCase(); return !q || p.name.toLowerCase().includes(q) || labelOf(p.cat).includes(q); };
+  const matches = (p: Product) => searchScore(query, p.name, labelOf(p.cat)) > 0;
   const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
-  const found = useMemo(() => (query.trim() ? PRODUCTS.filter(matches) : []), [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const found = useMemo(() => (query.trim() ? PRODUCTS.map((p) => [p, searchScore(query, p.name, labelOf(p.cat))] as const).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p) : []), [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const [sOpen, setSOpen] = useState(false);
   const noTank = sel.cat === "Food"; // fish food is not shown inside the aquarium
+
+  // Anonymous statistics for the owner: fish opened, liked, time spent, searches that found nothing. No names or phone numbers.
+  const evq = useRef<{ k: string; s?: string; t?: number; q?: string }[]>([]);
+  const flush = () => { if (!evq.current.length) return; const events = evq.current.splice(0, 12); try { navigator.sendBeacon("/api/track", new Blob([JSON.stringify({ events })], { type: "application/json" })); } catch {} };
+  const ev = (e: { k: string; s?: string; t?: number; q?: string }) => { evq.current.push(e); if (evq.current.length >= 8) flush(); };
+  const cur = useRef<{ slug: string; t: number } | null>(null);
+  const endView = () => { const c = cur.current; cur.current = null; if (c) { const sec = (Date.now() - c.t) / 1000; if (sec >= 2) ev({ k: "dwell", s: c.slug, t: Math.min(sec, 300) }); } };
+  const firstSel = useRef(true), shownSlug = useRef<string | null>(null);
+  const [liked, setLiked] = useState<string[]>([]);
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("mfh-likes") || "[]"); if (Array.isArray(v)) setLiked(v.filter((x) => typeof x === "string").slice(0, 300)); } catch {} }, []);
+  const toggleLike = (p: Product) => {
+    const slug = p.slug ?? slugify(p.name), on = liked.includes(slug), next = on ? liked.filter((x) => x !== slug) : [...liked, slug];
+    setLiked(next); try { localStorage.setItem("mfh-likes", JSON.stringify(next)); } catch {}
+    ev({ k: on ? "unlike" : "like", s: slug });
+  };
+  useEffect(() => {
+    if (firstSel.current) { firstSel.current = false; return; } // the fish shown when the page opens is not something the visitor chose
+    const slug = sel.slug ?? slugify(sel.name);
+    const t = setTimeout(() => { cur.current = { slug, t: Date.now() }; shownSlug.current = slug; ev({ k: "view", s: slug }); }, 1500);
+    return () => { clearTimeout(t); endView(); };
+  }, [sel.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const h = () => { if (document.visibilityState === "hidden") { endView(); flush(); } else if (shownSlug.current) cur.current = { slug: shownSlug.current, t: Date.now() }; };
+    document.addEventListener("visibilitychange", h); window.addEventListener("pagehide", h);
+    const iv = setInterval(flush, 15000);
+    return () => { document.removeEventListener("visibilitychange", h); window.removeEventListener("pagehide", h); clearInterval(iv); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastMiss = useRef("");
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3 || found.length) return;
+    const t = setTimeout(() => { if (lastMiss.current !== q.toLowerCase()) { lastMiss.current = q.toLowerCase(); ev({ k: "nosearch", q }); } }, 1500);
+    return () => clearTimeout(t);
+  }, [query, found.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.key, PRODUCTS.filter((p) => p.cat === c.key).length])), [PRODUCTS, CATEGORIES]);
 
   const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -164,7 +199,7 @@ export default function Home({ products, categories, photos, settings, logo = "/
                   </div>
                 )}
                 <p className="note">{sel.desc || "Available at Midhula Farm Hut. Ask for current stock, size and delivery on WhatsApp."}</p>
-                <a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a>
+                <div className="act-row"><a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a><button type="button" className={"like" + (liked.includes(sel.slug ?? slugify(sel.name)) ? " on" : "")} aria-pressed={liked.includes(sel.slug ?? slugify(sel.name))} aria-label={liked.includes(sel.slug ?? slugify(sel.name)) ? "Remove like" : "Like this one"} onClick={() => toggleLike(sel)}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1.1 4 2.2h4C14.6 6.1 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.500 16.400 12 21 12 21z" fill="currentColor" /></svg></button></div>
                 <div className="pn"><button type="button" className="btn btn-ghost" onClick={() => step(-1)}>&larr; Previous</button><button type="button" className="btn btn-ghost" onClick={() => step(1)}>Next &rarr;</button></div>
               </aside>
             </div>
@@ -257,7 +292,7 @@ export default function Home({ products, categories, photos, settings, logo = "/
           <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li>midhulafarmhut@gmail.com</li><li><a href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
           <div><h4>Follow</h4><ul><li><a href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">Instagram</a></li><li>YouTube, 75K subscribers</li></ul></div>
         </div>
-        <div className="wrap legal">&copy; Midhula Farm Hut &middot; Where a photo is not shown yet, the picture is an illustration, not the exact fish.</div>
+        <div className="wrap legal">{pages.length > 0 && <nav className="foot-links" aria-label="Pages">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}<p>&copy; Midhula Farm Hut &middot; All pictures on this website are AI-generated illustrations, not photos of the exact fish in stock. Ask us on WhatsApp for a real photo or video before you order.</p></div>
       </footer>
       {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" /></svg></a>}
     </>
