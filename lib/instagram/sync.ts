@@ -10,20 +10,20 @@ export async function syncInstagramReels(){
  if(!sb) throw new Error("Supabase service configuration is missing.");
  const token=process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
  if(!token) throw new Error("Instagram access token is not configured in Vercel Preview environment variables.");
- const version=(process.env.INSTAGRAM_GRAPH_API_VERSION||"v23.0").trim();
+ const version=(process.env.INSTAGRAM_GRAPH_API_VERSION||"v27.0").trim();
  const settings=await sb.from("instagram_sync_settings").select("*").eq("id",1).single();
  if(settings.error) throw new Error("Instagram sync settings table is missing. Run the latest Content Hub SQL.");
  const accountUrl=new URL(`https://graph.instagram.com/${version}/me`);
  accountUrl.searchParams.set("fields","user_id,username");
- accountUrl.searchParams.set("access_token",token);
- const accountRes=await fetch(accountUrl,{cache:"no-store"});
+ 
+ const accountRes=await fetch(accountUrl,{cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
  const account=await accountRes.json();
  if(!accountRes.ok) throw new Error(account.error?.message||"Could not verify Instagram account.");
  const mediaUrl=new URL(`https://graph.instagram.com/${version}/me/media`);
  mediaUrl.searchParams.set("fields","id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp");
  mediaUrl.searchParams.set("limit","50");
- mediaUrl.searchParams.set("access_token",token);
- const mediaRes=await fetch(mediaUrl,{cache:"no-store"});
+ 
+ const mediaRes=await fetch(mediaUrl,{cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
  const payload=await mediaRes.json();
  if(!mediaRes.ok) throw new Error(payload.error?.message||"Instagram media request failed.");
  const reels=(payload.data||[]).filter((m:InstagramMedia)=>m.permalink&&(m.media_product_type==="REELS"||m.media_type==="VIDEO"));
