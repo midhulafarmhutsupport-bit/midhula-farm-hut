@@ -413,3 +413,41 @@ footer a:hover { color: var(--amber); }
   .info .pn { display: flex; gap: 8px; }
   .info .pn .btn { flex: 1 1 0; min-width: 0; }
 }
+
+
+/* Mobile navigation: keep the primary links reachable without a hamburger menu. */
+@media (max-width: 760px) {
+  .nav-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+  }
+  .nav nav {
+    display: flex;
+    flex: 0 0 100%;
+    order: 3;
+    gap: 20px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 7px 2px 4px;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav nav a {
+    flex: 0 0 auto;
+    font-size: 14px;
+    padding: 5px 0;
+  }
+  .nav .btn-wa {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+}
+@media (max-width: 380px) {
+  .brand b { font-size: 14px; }
+  .nav .btn-wa { padding: 9px 12px; font-size: 13px; }
+  .nav nav { gap: 16px; }
+}
