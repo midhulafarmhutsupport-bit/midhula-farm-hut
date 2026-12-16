@@ -61,3 +61,7 @@ create or replace function public.touch_content_updated() returns trigger langua
 $$ begin new.updated_at = now(); return new; end $$;
 drop trigger if exists blog_posts_touch on public.blog_posts;
 create trigger blog_posts_touch before update on public.blog_posts for each row execute function public.touch_content_updated();
+
+-- Reels require a display caption/title; add a compatible column for the Admin interface.
+alter table public.instagram_reels add column if not exists title text not null default 'Midhula Farm Hut Reel';
+-- Ensure published posts can be read through the server-side service client (service_role bypasses RLS).
