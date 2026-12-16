@@ -3,10 +3,10 @@ import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
 import { saveBlog, deleteBlog } from "./actions";
 export const dynamic="force-dynamic";
-export default async function BlogAdmin({searchParams}:{searchParams:{ok?:string;err?:string}}){
- const me=await requireAdmin(); const {data,error}=await userClient().from("blog_posts").select("*").order("created_at",{ascending:false});
+export default async function BlogAdmin({searchParams}:{searchParams:Promise<{ok?:string;err?:string}>}){
+ const [{ok,err},me]=await Promise.all([searchParams,requireAdmin()]); const {data,error}=await userClient().from("blog_posts").select("*").order("created_at",{ascending:false});
  const posts=data??[];
- return <AdminShell me={me} msg={{ok:searchParams.ok,err:searchParams.err}}>
+ return <AdminShell me={me} msg={{ok,err}}>
  <h1>Blog Manager</h1><p style={{color:"#5b6b7f"}}>Write articles yourself or prepare drafts with AI and review them before publishing. Use blank lines between paragraphs, <code>## </code> for headings and <code>- </code> for lists.</p>
  {error && <div className="adm-msg err">Run supabase/content-hub.sql in Supabase SQL Editor to enable Blogs and Reels.</div>}
  <h2 style={{marginTop:24}}>Create an article</h2>
