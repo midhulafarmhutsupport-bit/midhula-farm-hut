@@ -90,7 +90,7 @@ export default function Home({ products, categories, photos, settings, logo = "/
   const inCat = useMemo(() => PRODUCTS.filter((p) => p.cat === cat), [cat]);
   // In the whole-tank view show only fish that have real photos once there are enough of them, so photos and drawings do not mix.
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
-  const tankItems = single ? [sel] : photoFish.length >= 3 ? photoFish.slice(0, 12) : inCat.slice(0, 12);
+  const tankItems = single ? [sel] : photoFish.length >= 3 ? photoFish.slice(0, 30) : inCat.slice(0, 30);
   const labelOf = (k: string) => (CATEGORIES.find((c) => c.key === k)?.label ?? k).toLowerCase();
   const matches = (p: Product) => searchScore(query, p.name, labelOf(p.cat)) > 0;
   const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -19,8 +19,9 @@ const BN = 6;
 export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
-  const items = narrow && !single ? (() => { const anySwim = itemsAll.some((q) => kind(q) === "swim"); let ns = 0, nf = 0; return itemsAll.filter((q) => { if (kind(q) === "swim") return ns++ < 5; return nf++ < (anySwim ? 1 : 3); }); })() : itemsAll;
-  const H = narrow ? 900 : 520, FLOOR = H - 92, Z = narrow ? (single ? 1.45 : 2.1) : 1;
+  const items = narrow && !single ? (() => { const anySwim = itemsAll.some((q) => kind(q) === "swim"); let ns = 0, nf = 0; return itemsAll.filter((q) => { if (kind(q) === "swim") return ns++ < 10; return nf++ < (anySwim ? 1 : 3); }); })() : itemsAll;
+  const nSwim = items.filter((q) => kind(q) === "swim").length, dens = single ? 1 : nSwim > (narrow ? 6 : 12) ? Math.max(.62, Math.sqrt((narrow ? 6 : 12) / nSwim)) : 1; // many fish: draw each a bit smaller so all fit
+  const H = narrow ? 900 : 520, FLOOR = H - 92, Z = (narrow ? (single ? 1.45 : 2.1) : 1) * dens;
   const flakeRefs = useRef<SVGCircleElement[]>([]);
   const feedRef = useRef<((x: number, y: number) => void) | null>(null);
   const [hint, setHint] = useState(true);
