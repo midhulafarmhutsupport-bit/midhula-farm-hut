@@ -6,14 +6,14 @@ import { userClient } from "@/lib/supabase/server";
 
 const field=(f:FormData,k:string,n:number)=>String(f.get(k)??"").trim().slice(0,n);
 const back=(msg:string,bad=false):never=>redirect("/admin/blog?"+(bad?"err":"ok")+"="+encodeURIComponent(msg));
-const slugify=(s:string)=>s.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
+const slugify=(s:string)=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
 export async function saveBlog(f:FormData){
  const me=await requireAdmin(); const title=field(f,"title",140), slug=field(f,"slug",100)||slugify(title);
- const body=String(f.get("body")??"").replace(/\\r/g,"").trim().slice(0,30000);
+ const body=String(f.get("body")??"").replace(/\r/g,"").trim().slice(0,30000);
  const excerpt=field(f,"excerpt",320), cover=field(f,"cover_image",500), category=field(f,"category",40)||"Fish Care";
  if(title.length<3||!slug||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return back("Enter a valid title and URL slug",true);
  if(!body) return back("Article text is required",true);
- if(cover && !/^https:\\/\\//i.test(cover)) return back("Cover image must use an https URL",true);
+ if(cover && !/^https:\/\//i.test(cover)) return back("Cover image must use an https URL",true);
  const row={title,slug,body,excerpt,cover_image:cover||null,category,seo_title:field(f,"seo_title",160)||null,seo_description:field(f,"seo_description",320)||null,published:f.get("published")==="on",updated_by:me.id};
  const sb=userClient(); const id=field(f,"id",40);
  const {error}=id ? await sb.from("blog_posts").update(row).eq("id",id) : await sb.from("blog_posts").insert(row);
