@@ -267,7 +267,7 @@ export default function Home({ products, categories, photos, settings, logo = "/
           </div>
         </section>
 
-        <ReelGallery reels={reels} />
+        <ReelGallery reels={reels} settings={settings} />
         <BlogPreview posts={blogPosts} />
         <Reviews reviews={reviews} />
 
