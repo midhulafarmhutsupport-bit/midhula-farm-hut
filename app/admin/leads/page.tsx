@@ -6,15 +6,15 @@ import { saveLead } from "../actions";
 type Lead = { id: string; created_at: string; product_name: string | null; source: string; device: string | null; status: string; note: string | null; follow_up: string | null; contact_name: string | null; contact_phone: string | null };
 const when = (s: string) => new Date(s).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export default async function Leads({ searchParams }: { searchParams: { status?: string; ok?: string; err?: string } }) {
-  const me = await requireAdmin();
-  const status = ["new", "contacted", "won", "lost"].includes(searchParams.status ?? "") ? searchParams.status! : "";
+export default async function Leads({ searchParams }: { searchParams: Promise<{ status?: string; ok?: string; err?: string }> }) {
+  const [me, params] = await Promise.all([requireAdmin(), searchParams]);
+  const status = ["new", "contacted", "won", "lost"].includes(params.status ?? "") ? params.status! : "";
   let q = userClient().from("leads").select("id,created_at,product_name,source,device,status,note,follow_up,contact_name,contact_phone").order("created_at", { ascending: false }).limit(200);
   if (status) q = q.eq("status", status);
   const { data } = await q;
   const ret = status ? "status=" + status : "";
   return (
-    <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
+    <AdminShell me={me} msg={{ ok: params.ok, err: params.err }}>
       <h1>Leads</h1>
       <p style={{ color: "#5b6b7f" }}>Each row is a tap on an Order or WhatsApp button. WhatsApp chats are private, so we cannot see the messages. After you chat with the customer, set the status and add their name or number here.</p>
       <div className="adm-filters">
