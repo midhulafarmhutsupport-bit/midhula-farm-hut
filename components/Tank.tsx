@@ -12,7 +12,7 @@ const kind = (p: Product) => (SWIM.includes(p.art.t) ? "swim" : p.art.t === "shr
 
 const isFloater = (p: Product) => /poppy lily|water cabbage|water lettuce|frogbit/i.test(p.name); // floating plants sit at the water surface, roots hanging
 const isPlant = (p: Product) => p.art.t === "plant" && !!p.img;
-const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : isPlant(p) ? Math.min(z, 1.25) : z) * (() => { const k = kind(p); if (isPlant(p)) return single ? 360 : 190 + (i % 3) * 25; return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 130 + (i % 3) * 22 : k === "floor" ? 175 : 120); })();
+const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "floor" ? Math.min(z, 1.35) : isPlant(p) ? Math.min(z, 1.25) : z) * (() => { const k = kind(p); if (isPlant(p)) return single ? 360 : 190 + (i % 3) * 25; return single ? (k === "swim" ? 460 : k === "floor" ? 420 : 300) : (k === "swim" ? 152 + (i % 3) * 24 : k === "floor" ? 175 : 120); })();
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
 const BN = 6;
@@ -20,8 +20,8 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const items = narrow && !single ? (() => { const anySwim = itemsAll.some((q) => kind(q) === "swim"); let ns = 0, nf = 0; return itemsAll.filter((q) => { if (kind(q) === "swim") return ns++ < 10; return nf++ < (anySwim ? 1 : 3); }); })() : itemsAll;
-  const nSwim = items.filter((q) => kind(q) === "swim").length, dens = single ? 1 : nSwim > (narrow ? 6 : 12) ? Math.max(.62, Math.sqrt((narrow ? 6 : 12) / nSwim)) : 1; // many fish: draw each a bit smaller so all fit
-  const H = narrow ? 900 : 520, FLOOR = H - 92, Z = (narrow ? (single ? 1.45 : 2.1) : 1) * dens;
+  const nSwim = items.filter((q) => kind(q) === "swim").length, dens = single ? 1 : nSwim > (narrow ? 7 : 16) ? Math.max(.78, Math.sqrt((narrow ? 7 : 16) / nSwim)) : 1; // many fish: draw each a bit smaller so all fit
+  const H = narrow ? 900 : 520, FLOOR = H - 92, Z = (narrow ? (single ? 1.45 : 2.4) : 1) * dens;
   const flakeRefs = useRef<SVGCircleElement[]>([]);
   const feedRef = useRef<((x: number, y: number) => void) | null>(null);
   const [hint, setHint] = useState(true);
