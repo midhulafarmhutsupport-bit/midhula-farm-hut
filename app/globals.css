@@ -356,3 +356,39 @@ html, body { overflow-x: clip; max-width: 100%; }
 @media (hover: none) {
   .cat-card:hover, .card:hover { transform: none; }
 }
+
+
+/* Aquarium and trust-section finishing details. */
+.tank-stack {
+  isolation: isolate;
+  background: linear-gradient(145deg, rgba(66,217,232,.08), transparent 34%), #050b12;
+}
+.tank-front { touch-action: manipulation; }
+.tank-item.sel { filter: drop-shadow(0 0 10px rgba(66,217,232,.42)); }
+.tank-item:focus-visible { filter: drop-shadow(0 0 12px rgba(66,217,232,.75)); }
+.tank-hint { border: 1px solid rgba(255,255,255,.16); box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+.reviews { padding-top: 64px; }
+.reviews .sec-head { align-items: center; }
+.reviews .sec-head > div > p { color: var(--muted); margin-top: 7px; }
+.rev-note { line-height: 1.6; }
+.rev { background: linear-gradient(155deg, rgba(16,35,51,.96), rgba(7,17,26,.98)); border-color: rgba(66,217,232,.14); }
+.rev-form { background: linear-gradient(155deg, rgba(16,35,51,.98), rgba(7,17,26,.98)); border-color: rgba(66,217,232,.2); }
+.rev-form input:focus, .rev-form textarea:focus {
+  outline: none;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(66,217,232,.1);
+}
+.rev-form textarea { resize: vertical; }
+.rev-form button:disabled { opacity: .48; cursor: not-allowed; }
+.follow .btn-main { box-shadow: 0 8px 24px rgba(36,159,197,.18); }
+footer { border-top-color: rgba(66,217,232,.16); }
+footer a { text-decoration-color: rgba(66,217,232,.35); text-underline-offset: 3px; }
+footer a:hover { color: var(--amber); }
+@media (max-width: 640px) {
+  .reviews { padding-top: 48px; }
+  .reviews .sec-head { align-items: flex-start; }
+  .reviews .sec-head .btn { width: 100%; }
+  .rev-list { grid-template-columns: 1fr; }
+  .rev-form { padding: 14px; }
+  .tank-stack { border-radius: 22px; }
+}
