@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/lib/data";
 
-export type ReelView = { id: string; code: string; kind: string; title: string; slugs: string[]; names: string[] };
+export type ReelView = { id: string; code: string; kind: string; title: string; slugs: string[]; names: string[]; video?: string | null };
 
 // Instagram's embed draws a profile bar above the video and a "View more" bar below it. We only want the video,
 // so the embed is cropped: HEAD / FOOT are the heights of those bars. Instagram reports the embed height so the crop fits each video.
-const HEAD = 70, FOOT = 46;
+const HEAD = 70, FOOT = 150;
 
 function Player({ r }: { r: ReelView }) {
   const [h, setH] = useState<number | null>(null);
@@ -32,6 +32,28 @@ function Player({ r }: { r: ReelView }) {
   );
 }
 
+/** The reel's own video file: plays by itself (muted) while on screen, like scrolling reels. Tap = pause/play, speaker button = sound. */
+function VideoPlayer({ src, title }: { src: string; title: string }) {
+  const v = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true), [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const el = v.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) el.play().then(() => setPaused(false)).catch(() => {});
+      else el.pause();
+    }, { threshold: [0, 0.6] });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="reel-vid">
+      <video ref={v} src={src + "#t=0.1"} muted={muted} loop playsInline preload="metadata" aria-label={title || "Reel video"} onClick={() => { const el = v.current; if (!el) return; if (el.paused) { el.play(); setPaused(false); } else { el.pause(); setPaused(true); } }} />
+      {paused && <span className="rv-pause" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>}
+      <button type="button" className="rv-mute" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Turn sound off"}>{muted ? "🔇" : "🔊"}</button>
+    </div>
+  );
+}
+
 /** Latest Instagram reels: only the video. The video loads when tapped, so the page stays fast. Fish tagged in the video (automatically or by hand) get an Order button. */
 export default function Reels({ reels, find, orderHref, onOrder, onSee, label, askHref, askLabel }: {
   reels: ReelView[]; find: (slug: string) => Product | undefined;
@@ -50,7 +72,7 @@ export default function Reels({ reels, find, orderHref, onOrder, onSee, label, a
           return (
             <article className="reel-card" key={r.id}>
               <div className="reel-media">
-                {open === r.id ? <Player r={r} /> : (
+                {r.video ? <VideoPlayer src={r.video} title={r.title} /> : open === r.id ? <Player r={r} /> : (
                   <button type="button" className="reel-play" onClick={() => setOpen(r.id)} aria-label={"Play " + (r.title || "reel")}>
                     <span className="play-ico"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
                     <b>{r.title || "Watch this reel"}</b><small>Tap to play</small>

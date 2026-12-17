@@ -5,6 +5,8 @@ import { getContent } from "@/lib/content";
 import { slugify } from "@/lib/data";
 import { addReel, saveReel, deleteReel, saveInstagram, syncNow } from "../actions";
 import { igConfigured } from "@/lib/instagram";
+import ReelVideoUploader from "@/components/ReelVideoUploader";
+import { removeReelVideo } from "../actions";
 import { userClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +31,7 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Reels</h1>
-      <p style={{ color: "#5b6b7f" }}>Add your latest Instagram reels here. They show on the website under “Latest reels”, newest first, and the fish you tag get an Order button under the video. In Instagram open the reel, tap the three dots, choose Copy link, and paste it below.</p>
+      <p style={{ color: "#5b6b7f" }}>Add your latest Instagram reels here. For each reel, upload its video file so it plays right on your website (without sending visitors to Instagram). They show on the website under “Latest reels”, newest first, and the fish you tag get an Order button under the video. In Instagram open the reel, tap the three dots, choose Copy link, and paste it below.</p>
       <h2>Automatic from Instagram</h2>
       <div className="adm-card" style={{ display: "grid", gap: 10 }}>
         <p style={{ margin: 0 }}>Connection: <span className="adm-pill">{conn ? "Keys found" : "Not connected yet"}</span> &nbsp; Last check: <b>{when}</b></p>
@@ -82,6 +84,11 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
               <a className="btn sec" href={`https://www.instagram.com/${r.kind}/${r.code}/`} target="_blank" rel="noreferrer">Open on Instagram</a>
             </div>
           </form>
+          <div style={{ marginTop: 12 }}>
+            <b>Video file</b> <span className="adm-pill">{r.video ? "Plays on the website" : "No file yet"}</span>
+            <ReelVideoUploader id={r.id} has={!!r.video} />
+            {r.video && <form action={removeReelVideo}><input type="hidden" name="id" value={r.id} /><button type="submit" className="sec">Remove video file</button></form>}
+          </div>
           <form action={deleteReel} style={{ marginTop: 8 }}><input type="hidden" name="id" value={r.id} /><button type="submit" className="sec">Remove from website</button></form>
         </details>
       ))}

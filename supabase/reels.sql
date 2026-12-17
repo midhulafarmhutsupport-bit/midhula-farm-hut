@@ -41,3 +41,13 @@ alter table reels
   add column if not exists ig_id text;
 create unique index if not exists reels_ig_id_key on reels (ig_id) where ig_id is not null;
 alter table reels add column if not exists extra_names text[] not null default '{}' check (cardinality(extra_names) <= 6);
+alter table reels add column if not exists video_path text check (video_path is null or video_path ~ '^[A-Za-z0-9._-]{5,120}$');
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('reel-videos','reel-videos',true,52428800,array['video/mp4','video/webm','video/quicktime'])
+on conflict (id) do update set public=true, file_size_limit=52428800, allowed_mime_types=array['video/mp4','video/webm','video/quicktime'];
+drop policy if exists "reel videos admin insert" on storage.objects;
+create policy "reel videos admin insert" on storage.objects for insert to authenticated with check (bucket_id='reel-videos' and is_admin());
+drop policy if exists "reel videos admin update" on storage.objects;
+create policy "reel videos admin update" on storage.objects for update to authenticated using (bucket_id='reel-videos' and is_admin());
+drop policy if exists "reel videos admin delete" on storage.objects;
+create policy "reel videos admin delete" on storage.objects for delete to authenticated using (bucket_id='reel-videos' and is_admin());

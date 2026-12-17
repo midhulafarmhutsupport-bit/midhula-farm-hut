@@ -438,7 +438,9 @@ export async function deleteReel(f: FormData) {
   await requireAdmin();
   const R = "/admin/reels", id = str(f, "id", 40);
   if (!/^[0-9a-f-]{36}$/.test(id)) return back(R, "Bad request", true);
+  const { data: old } = await userClient().from("reels").select("video_path").eq("id", id).maybeSingle();
   await userClient().from("reels").delete().eq("id", id);
+  if (old?.video_path) await userClient().storage.from("reel-videos").remove([old.video_path]);
   revalidatePath("/");
   return back(R, "Removed from the website.");
 }
@@ -468,4 +470,27 @@ export async function saveSections(f: FormData) {
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
   return back(R, "Saved. The website updates within a minute.");
+}
+
+// Reel video file: the browser uploads the mp4 straight to storage (too big for a server action), then tells us the file name.
+export async function setReelVideo(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), path = str(f, "path", 120);
+  if (!/^[A-Za-z0-9._-]{5,120}$/.test(path)) return { error: "Bad file name" };
+  const sb = userClient();
+  const { data: old } = await sb.from("reels").select("video_path").eq("id", id).maybeSingle();
+  const { error } = await sb.from("reels").update({ video_path: path }).eq("id", id);
+  if (error) return { error: "Could not save" };
+  if (old?.video_path && old.video_path !== path) await sb.storage.from("reel-videos").remove([old.video_path]);
+  revalidatePath("/");
+  return { ok: true };
+}
+export async function removeReelVideo(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), sb = userClient();
+  const { data: old } = await sb.from("reels").select("video_path").eq("id", id).maybeSingle();
+  await sb.from("reels").update({ video_path: null }).eq("id", id);
+  if (old?.video_path) await sb.storage.from("reel-videos").remove([old.video_path]);
+  revalidatePath("/");
+  return back("/admin/reels", "Video removed.");
 }
