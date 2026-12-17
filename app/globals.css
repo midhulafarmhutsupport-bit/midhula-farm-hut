@@ -247,3 +247,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 .like:hover { color: #ff5d7a; }
 .like.on { color: #ff3d63; background: rgba(255, 61, 99, .14); border-color: rgba(255, 61, 99, .5); transform: scale(1.06); }
 .legal p { margin: 10px 0 0; }
+
+/* Whole Aquarium: "Next fish" shows the next group */
+.tool.next { gap: 7px; }
+.tool.next .np { font-weight: 600; opacity: .7; font-size: .85em; }

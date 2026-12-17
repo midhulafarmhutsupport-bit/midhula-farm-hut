@@ -52,7 +52,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -90,7 +90,14 @@ export default function Home({ products, categories, photos, settings, logo = "/
   const inCat = useMemo(() => PRODUCTS.filter((p) => p.cat === cat), [cat]);
   // In the whole-tank view show only fish that have real photos once there are enough of them, so photos and drawings do not mix.
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
-  const tankItems = single ? [sel] : photoFish.length >= 3 ? photoFish.slice(0, 30) : inCat.slice(0, 30);
+  // Whole Aquarium shows a few fish at a time: the most popular first (orders, likes, views), then the newest. "Next fish" shows the following group.
+  const pool = photoFish.length >= 3 ? photoFish : inCat;
+  const ranked = useMemo(() => pool.map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => b.sc - a.sc || b.i - a.i).map((x) => x.p), [pool, rank]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [perView, setPerView] = useState(9), [wp, setWp] = useState(0);
+  useEffect(() => { const f = () => setPerView(window.innerWidth < 700 ? 6 : 9); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  const nPages = Math.max(1, Math.ceil(ranked.length / perView)), wpage = Math.min(wp, nPages - 1);
+  useEffect(() => { setWp(0); }, [cat, single, perView]);
+  const tankItems = single ? [sel] : ranked.slice(wpage * perView, wpage * perView + perView);
   const labelOf = (k: string) => (CATEGORIES.find((c) => c.key === k)?.label ?? k).toLowerCase();
   const matches = (p: Product) => searchScore(query, p.name, labelOf(p.cat)) > 0;
   const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -183,6 +190,7 @@ export default function Home({ products, categories, photos, settings, logo = "/
                 <div className="tank-tools">
                   <button type="button" className={"tool" + (single ? " on" : "")} onClick={() => setSingle(true)}><svg viewBox="0 0 32 20" width="22" height="14" aria-hidden="true"><path fill="currentColor" d="M2 10C7 2 16 1 22 8l8-6v16l-8-6C16 19 7 18 2 10z" /></svg>One Fish</button>
                   <button type="button" className={"tool" + (!single ? " on" : "")} onClick={() => setSingle(false)}><svg viewBox="0 0 40 28" width="26" height="18" aria-hidden="true"><g fill="currentColor"><path d="M2 8c4-5 10-5 14 0l5-3v10l-5-3C12 17 6 16 2 8z" /><path d="M18 20c3-4 8-4 11 0l4-2v8l-4-2c-3 3-8 3-11-4z" transform="translate(0 -2)" /><path d="M6 24c3-3 7-3 10 0l3-2v6l-3-1c-3 2-7 2-10-3z" transform="translate(0 -4)" /></g></svg>Whole Aquarium</button>
+                  {!single && nPages > 1 && <button type="button" className="tool next" onClick={() => setWp((wpage + 1) % nPages)} aria-label="Show the next group of fish">Next fish<span className="np">{wpage + 1}/{nPages}</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                 </div>
               </div>
               )}
