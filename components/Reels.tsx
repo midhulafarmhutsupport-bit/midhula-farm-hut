@@ -4,34 +4,6 @@ import type { Product } from "@/lib/data";
 
 export type ReelView = { id: string; code: string; kind: string; title: string; slugs: string[]; names: string[]; video?: string | null };
 
-// Instagram's embed draws a profile bar above the video and a "View more" bar below it. We only want the video,
-// so the embed is cropped: HEAD / FOOT are the heights of those bars. Instagram reports the embed height so the crop fits each video.
-const HEAD = 70, FOOT = 150;
-
-function Player({ r }: { r: ReelView }) {
-  const [h, setH] = useState<number | null>(null);
-  useEffect(() => {
-    const on = (e: MessageEvent) => {
-      if (e.origin !== "https://www.instagram.com") return;
-      try {
-        const d = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
-        if (d?.type === "MEASURE" && typeof d.details?.height === "number") {
-          const ifr = document.getElementById("ig-" + r.id) as HTMLIFrameElement | null;
-          if (ifr && e.source === ifr.contentWindow) setH(d.details.height);
-        }
-      } catch { /* ignore */ }
-    };
-    window.addEventListener("message", on);
-    return () => window.removeEventListener("message", on);
-  }, [r.id]);
-  const total = h ?? 620, view = Math.max(280, total - HEAD - FOOT);
-  return (
-    <div className="reel-frame" style={{ height: view }}>
-      <iframe id={"ig-" + r.id} title={r.title || "Instagram reel"} src={`https://www.instagram.com/${r.kind}/${r.code}/embed/`} allowFullScreen scrolling="no" style={{ height: total, marginTop: -HEAD }} />
-    </div>
-  );
-}
-
 /** The reel's own video file: plays by itself (muted) while on screen, like scrolling reels. Tap = pause/play, speaker button = sound. */
 function VideoPlayer({ src, title }: { src: string; title: string }) {
   const v = useRef<HTMLVideoElement>(null);
@@ -60,7 +32,6 @@ export default function Reels({ reels, find, orderHref, onOrder, onSee, label, a
   orderHref: (p: Product) => string; onOrder: (p: Product) => void; onSee: (p: Product) => void; label: (p: Product) => string;
   askHref: (text: string) => string; askLabel: string;
 }) {
-  const [open, setOpen] = useState<string | null>(null);
   if (!reels.length) return null;
   return (
     <section className="reels wrap" id="reels" aria-labelledby="reels-h">
@@ -72,12 +43,7 @@ export default function Reels({ reels, find, orderHref, onOrder, onSee, label, a
           return (
             <article className="reel-card" key={r.id}>
               <div className="reel-media">
-                {r.video ? <VideoPlayer src={r.video} title={r.title} /> : open === r.id ? <Player r={r} /> : (
-                  <button type="button" className="reel-play" onClick={() => setOpen(r.id)} aria-label={"Play " + (r.title || "reel")}>
-                    <span className="play-ico"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
-                    <b>{r.title || "Watch this reel"}</b><small>Tap to play</small>
-                  </button>
-                )}
+                {r.video && <VideoPlayer src={r.video} title={r.title} />}
               </div>
               <div className="reel-fish">
                 {(fish.length > 0 || r.names.length > 0) && <span className="rf-h">Order the fish in this video</span>}

@@ -7,7 +7,7 @@ const csp = [
   `img-src 'self' data: blob: ${supa}`,
   `connect-src 'self' ${supa}`,
   `media-src 'self' blob: ${supa}`,
-  "frame-src https://www.instagram.com", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+  "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
 ].join("; ");
 const headers = [
   { key: "Content-Security-Policy", value: csp },

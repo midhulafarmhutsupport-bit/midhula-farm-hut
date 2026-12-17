@@ -31,7 +31,7 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Reels</h1>
-      <p style={{ color: "#5b6b7f" }}>Add your latest Instagram reels here. For each reel, upload its video file so it plays right on your website (without sending visitors to Instagram). They show on the website under “Latest reels”, newest first, and the fish you tag get an Order button under the video. In Instagram open the reel, tap the three dots, choose Copy link, and paste it below.</p>
+      <p style={{ color: "#5b6b7f" }}>Add your latest Instagram reels here. For each reel, upload its video file so it plays right on your website (without sending visitors to Instagram). A reel shows on the website only after its video file is uploaded. They show on the website under “Latest reels”, newest first, and the fish you tag get an Order button under the video. In Instagram open the reel, tap the three dots, choose Copy link, and paste it below.</p>
       <h2>Automatic from Instagram</h2>
       <div className="adm-card" style={{ display: "grid", gap: 10 }}>
         <p style={{ margin: 0 }}>Connection: <span className="adm-pill">{conn ? "Keys found" : "Not connected yet"}</span> &nbsp; Last check: <b>{when}</b></p>
@@ -70,7 +70,7 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
       {reels.length === 0 && <p style={{ color: "#5b6b7f" }}>No reels yet.</p>}
       {reels.map((r) => (
         <details key={r.id} className="adm-card">
-          <summary><b>{r.title || "Reel " + r.code}</b> <span className="adm-pill">{r.published ? "On the website" : "Hidden"}</span> {r.pinned && <span className="adm-pill">Pinned first</span>} <small>{r.slugs.length} fish tagged{r.source === "instagram" ? " · from Instagram" : ""}</small></summary>
+          <summary><b>{r.title || "Reel " + r.code}</b> <span className="adm-pill">{!r.video ? "Hidden: upload its video" : r.published ? "On the website" : "Hidden"}</span> {r.pinned && <span className="adm-pill">Pinned first</span>} <small>{r.slugs.length} fish tagged{r.source === "instagram" ? " · from Instagram" : ""}</small></summary>
           <form action={saveReel} style={{ marginTop: 12, display: "grid", gap: 10 }}>
             <input type="hidden" name="id" value={r.id} />
             <label>Title<input name="title" defaultValue={r.title} maxLength={120} /></label>
