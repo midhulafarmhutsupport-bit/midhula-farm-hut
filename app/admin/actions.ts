@@ -441,3 +441,30 @@ export async function deleteReel(f: FormData) {
   revalidatePath("/");
   return back(R, "Removed from the website.");
 }
+
+import { syncInstagram } from "@/lib/instagram";
+export async function saveInstagram(f: FormData) {
+  const me = await requireAdmin();
+  const R = "/admin/reels";
+  const mx = Number(str(f, "ig_max", 3)); const ig_max = Number.isInteger(mx) && mx >= 1 && mx <= 12 ? mx : 8;
+  const { error } = await userClient().from("settings").update({ ig_sync: f.get("ig_sync") === "on", ig_auto_publish: f.get("ig_auto_publish") === "on", show_reels: f.get("show_reels") === "on", ig_max, updated_by: me.id }).eq("id", 1);
+  if (error) return back(R, "Could not save", true);
+  revalidatePath("/");
+  return back(R, "Saved.");
+}
+
+export async function syncNow() {
+  await requireAdmin();
+  const r = await syncInstagram({ force: true });
+  revalidatePath("/");
+  return back("/admin/reels", r.message, !r.ok);
+}
+
+export async function saveSections(f: FormData) {
+  const me = await requireAdmin({ owner: true });
+  const R = "/admin/settings";
+  const { error } = await userClient().from("settings").update({ show_reels: f.get("show_reels") === "on", show_reviews: f.get("show_reviews") === "on", show_follow: f.get("show_follow") === "on", show_how: f.get("show_how") === "on", updated_by: me.id }).eq("id", 1);
+  if (error) return back(R, "Could not save", true);
+  revalidatePath("/");
+  return back(R, "Saved. The website updates within a minute.");
+}

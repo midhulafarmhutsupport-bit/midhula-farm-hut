@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
-import { saveSettings } from "../actions";
+import { saveSettings, saveSections } from "../actions";
 
 export default async function Settings(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const searchParams = await props.searchParams;
@@ -26,6 +26,19 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
             <label className="inl"><input type="checkbox" name="floating_whatsapp" defaultChecked={s.floating_whatsapp} />Floating WhatsApp button</label>
           </p>
           <button type="submit">Save settings</button>
+        </form>
+      )}
+      {s && (
+        <form action={saveSections} className="adm-card" style={{ marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>Website sections (on / off)</h2>
+          <p style={{ color: "#5b6b7f" }}>Switch a whole section of the website off and on. Switching off only hides it; nothing is deleted.</p>
+          <p>
+            <label className="inl"><input type="checkbox" name="show_reels" defaultChecked={s.show_reels} />Latest reels</label>
+            <label className="inl"><input type="checkbox" name="show_reviews" defaultChecked={s.show_reviews} />Customer reviews</label>
+            <label className="inl"><input type="checkbox" name="show_follow" defaultChecked={s.show_follow} />Instagram and YouTube box</label>
+            <label className="inl"><input type="checkbox" name="show_how" defaultChecked={s.show_how} />How to order</label>
+          </p>
+          <button type="submit">Save sections</button>
         </form>
       )}
     </AdminShell>

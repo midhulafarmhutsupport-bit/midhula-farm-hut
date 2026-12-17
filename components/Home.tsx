@@ -246,7 +246,7 @@ export default function Home({ reels = [], rank = {}, products, categories, phot
           </div>
         </section>
 
-        <Reels reels={reels} find={(slug) => PRODUCTS.find((p) => (p.slug ?? slugify(p.name)) === slug)} orderHref={waItem} onOrder={(p) => track(p, "reel")} onSee={(p) => pick(p, true)} label={(p) => orderLabel(p, true)} />
+        {settings.showReels && <Reels reels={reels} find={(slug) => PRODUCTS.find((p) => (p.slug ?? slugify(p.name)) === slug)} orderHref={waItem} onOrder={(p) => track(p, "reel")} onSee={(p) => pick(p, true)} label={(p) => orderLabel(p, true)} />}
 
         <section className="shop wrap" id="shop" aria-labelledby="shop-h">
           <div className="sec-head">
@@ -275,8 +275,9 @@ export default function Home({ reels = [], rank = {}, products, categories, phot
           </div>
         </section>
 
-        <Reviews reviews={reviews} />
+        {settings.showReviews && <Reviews reviews={reviews} />}
 
+        {settings.showFollow && (
         <section className="follow wrap" aria-label="Midhula on social media">
           <div>
             <h2>Watch the farm</h2>
@@ -285,7 +286,9 @@ export default function Home({ reels = [], rank = {}, products, categories, phot
           </div>
           <div className="nums"><div><b>28.7K</b><span>Instagram followers</span></div><div><b>75K</b><span>YouTube subscribers</span></div><div><b>1,561</b><span>Instagram posts</span></div></div>
         </section>
+        )}
 
+        {settings.showHow && (
         <section className="how wrap" id="order" aria-labelledby="how-h">
           <h2 id="how-h">How to order</h2>
           <ol>
@@ -294,6 +297,7 @@ export default function Home({ reels = [], rank = {}, products, categories, phot
             <li><b>We confirm</b><span>Stock, size, packing and delivery, then you pay and we ship.</span></li>
           </ol>
         </section>
+        )}
       </main>
 
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}

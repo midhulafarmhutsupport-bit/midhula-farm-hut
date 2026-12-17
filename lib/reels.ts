@@ -1,7 +1,8 @@
 import "server-only";
 import { serviceClient } from "./supabase/service";
+import { syncInstagram } from "./instagram";
 
-export type Reel = { id: string; code: string; kind: "reel" | "p" | "tv"; title: string; slugs: string[]; published: boolean; pinned: boolean; created_at: string };
+export type Reel = { id: string; code: string; kind: "reel" | "p" | "tv"; title: string; slugs: string[]; published: boolean; pinned: boolean; created_at: string; source: string };
 
 /** Accepts a normal Instagram link and returns its short code, or null. Only instagram.com reel / post / tv links are accepted. */
 export function parseInstagram(input: string): { code: string; kind: "reel" | "p" | "tv" } | null {
@@ -11,13 +12,16 @@ export function parseInstagram(input: string): { code: string; kind: "reel" | "p
   return { code: m[2], kind: k === "reels" ? "reel" : (k as "reel" | "p" | "tv") };
 }
 
-const map = (r: any): Reel => ({ id: r.id, code: r.code, kind: r.kind, title: r.title ?? "", slugs: r.product_slugs ?? [], published: !!r.published, pinned: !!r.pinned, created_at: r.created_at });
+const map = (r: any): Reel => ({ id: r.id, code: r.code, kind: r.kind, title: r.title ?? "", slugs: r.product_slugs ?? [], published: !!r.published, pinned: !!r.pinned, created_at: r.created_at, source: r.source ?? "manual" });
 
 /** Reels shown on the public site: pinned first, then newest. */
 export async function publicReels(): Promise<Reel[]> {
   try {
     const db = serviceClient(); if (!db) return [];
-    const { data, error } = await db.from("reels").select("*").eq("published", true).order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(12);
+    const { data: st } = await db.from("settings").select("show_reels,ig_max").eq("id", 1).maybeSingle();
+    if (st && st.show_reels === false) return [];
+    await syncInstagram().catch(() => {}); // only does anything when automatic sync is on and the last check was over 20 minutes ago
+    const { data, error } = await db.from("reels").select("*").eq("published", true).order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(st?.ig_max ?? 8);
     return error || !data ? [] : data.map(map);
   } catch { return []; }
 }

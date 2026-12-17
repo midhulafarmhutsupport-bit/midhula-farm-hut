@@ -24,3 +24,19 @@ drop trigger if exists reels_audit on reels; create trigger reels_audit after in
 -- orders that start from a reel are counted separately
 alter table leads drop constraint if exists leads_source_check;
 alter table leads add constraint leads_source_check check (source in ('card','info','floating','nav','footer','reel','other'));
+
+-- ===== Automatic Instagram sync + on/off switches for website sections =====
+alter table settings
+  add column if not exists show_reels boolean not null default true,
+  add column if not exists show_reviews boolean not null default true,
+  add column if not exists show_follow boolean not null default true,
+  add column if not exists show_how boolean not null default true,
+  add column if not exists ig_sync boolean not null default false,
+  add column if not exists ig_auto_publish boolean not null default true,
+  add column if not exists ig_max int not null default 8 check (ig_max between 1 and 12),
+  add column if not exists ig_last_sync timestamptz,
+  add column if not exists ig_last_status text check (ig_last_status is null or length(ig_last_status) <= 300);
+alter table reels
+  add column if not exists source text not null default 'manual' check (source in ('manual','instagram')),
+  add column if not exists ig_id text;
+create unique index if not exists reels_ig_id_key on reels (ig_id) where ig_id is not null;
