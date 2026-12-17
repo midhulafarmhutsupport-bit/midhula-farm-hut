@@ -6,7 +6,7 @@ const csp = [
   "font-src 'self' https://fonts.gstatic.com data:",
   `img-src 'self' data: blob: ${supa}`,
   `connect-src 'self' ${supa}`,
-  "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+  "frame-src https://www.instagram.com", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
 ].join("; ");
 const headers = [
   { key: "Content-Security-Policy", value: csp },

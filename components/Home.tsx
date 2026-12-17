@@ -9,6 +9,7 @@ import type { Photo } from "@/lib/photos";
 import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
 import Reviews from "./Reviews";
+import Reels, { type ReelView } from "./Reels";
 
 
 const SETTINGS_FALLBACK = "Hi Midhula Farm Hut, I'm interested in: {product}{price}. Is it available?";
@@ -52,7 +53,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -244,6 +245,8 @@ export default function Home({ rank = {}, products, categories, photos, settings
             })}
           </div>
         </section>
+
+        <Reels reels={reels} find={(slug) => PRODUCTS.find((p) => (p.slug ?? slugify(p.name)) === slug)} orderHref={waItem} onOrder={(p) => track(p, "reel")} onSee={(p) => pick(p, true)} label={(p) => orderLabel(p, true)} />
 
         <section className="shop wrap" id="shop" aria-labelledby="shop-h">
           <div className="sec-head">
