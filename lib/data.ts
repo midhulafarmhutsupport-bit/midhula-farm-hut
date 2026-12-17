@@ -64,7 +64,7 @@ export const PRODUCTS: Product[] = [
   g("Yellow check guppy", "#ffd23f", "#14151a", "#fff0a6", "lace"),
   g("Rainbow mosaic guppy", "#ff6a1f", "#2f8bff", "#ffd23f", "lace"),
   { ...g("Mixed guppies", "#f0b24a", "#e8341c", "#4aa3ff", "speckle"), img: "/extra/mixed-guppies.webp" },
-  g("Galaxy multicolour platy", "#2c2f66", "#e04a8f", "#6fd0ff", "speckle", 500),
+  pl("Galaxy multicolour platy", "#2c2f66", "#e04a8f", "#6fd0ff", "speckle", 500),
   { name: "Orange tiger platy", cat: "Platy", art: { t: "platy", a: "#ff8a1f", b: "#222", c: "#222", p: "solid" } },
   { name: "Dalmatian platy", cat: "Platy", art: { t: "platy", a: "#f0f0f0", b: "#222", c: "#222", p: "solid" } },
   { name: "Red wag platy", cat: "Platy", art: { t: "platy", a: "#e8321f", b: "#222", c: "#222", p: "solid" } },
