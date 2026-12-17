@@ -92,12 +92,20 @@
    "src": "/photos/blue-halfmoon-beeta.webp",
    "left": false
   },
+  "blue-halfmoon-betta": {
+   "src": "/photos/blue-halfmoon-betta.webp",
+   "left": false
+  },
   "blue-jewel-cichlid": {
    "src": "/photos/blue-jewel-cichlid.webp",
    "left": false
   },
   "blue-marble-platy": {
    "src": "/photos/blue-marble-platy.webp",
+   "left": false
+  },
+  "blue-mosaic-betta": {
+   "src": "/photos/blue-mosaic-betta.webp",
    "left": false
   },
   "blue-swordtail": {
@@ -204,8 +212,16 @@
    "src": "/photos/green-gold-halfmoon-beeta.webp",
    "left": false
   },
+  "green-halfmoon-betta": {
+   "src": "/photos/green-halfmoon-betta.webp",
+   "left": false
+  },
   "green-jade-shrimp": {
    "src": "/photos/green-jade-shrimp.webp",
+   "left": false
+  },
+  "green-mosaic-betta": {
+   "src": "/photos/green-mosaic-betta.webp",
    "left": false
   },
   "green-rainbow-cichlid": {
@@ -410,6 +426,10 @@
   },
   "purple-glow-tetra": {
    "src": "/photos/purple-glow-tetra.webp",
+   "left": false
+  },
+  "purple-mosaic-guppy": {
+   "src": "/photos/purple-mosaic-guppy.webp",
    "left": false
   },
   "rainbow-cichlid": {
