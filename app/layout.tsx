@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Midhula Farm Hut", description: "Ornamental fish farm in Thrissur, Kerala.", images: ["/logo.png"] },
   icons: { icon: "/logo.png" },
 };
-export const viewport: Viewport = { themeColor: "#07070b", viewportFit: "cover", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#090c12", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const org = {
