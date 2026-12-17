@@ -17,11 +17,13 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
   const conn = igConfigured();
   const when = st?.ig_last_sync ? new Date(st.ig_last_sync).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "never";
   const fish = products.filter((p) => p.cat !== "Food").map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name })).sort((a, b) => a.name.localeCompare(b.name));
-  const Pick = ({ sel }: { sel: string[] }) => (
+  const Pick = ({ sel, names = [] }: { sel: string[]; names?: string[] }) => (
     <label>Fish in this video <small style={{ color: "#5b6b7f" }}>(hold Ctrl or press and hold to pick several. Customers get an Order button for each)</small>
       <select name="fish" multiple size={8} defaultValue={sel} style={{ width: "100%" }}>
         {fish.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
       </select>
+      <span style={{ display: "block", marginTop: 10 }}>Other fish names to order <small style={{ color: "#5b6b7f" }}>(optional, separate with commas. For a fish that is not in your list. Each gets its own Order button)</small></span>
+      <input name="names" defaultValue={names.join(", ")} maxLength={300} placeholder="For example Blue discus, Red parrot" style={{ width: "100%" }} />
     </label>
   );
   return (
@@ -70,7 +72,7 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
           <form action={saveReel} style={{ marginTop: 12, display: "grid", gap: 10 }}>
             <input type="hidden" name="id" value={r.id} />
             <label>Title<input name="title" defaultValue={r.title} maxLength={120} /></label>
-            <Pick sel={r.slugs} />
+            <Pick sel={r.slugs} names={r.names} />
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               <label><input type="checkbox" name="published" defaultChecked={r.published} /> Show on website</label>
               <label><input type="checkbox" name="pinned" defaultChecked={r.pinned} /> Pin to the front</label>

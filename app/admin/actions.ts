@@ -408,6 +408,7 @@ export async function deletePage(f: FormData) {
 
 // ---------- Instagram reels ----------
 import { parseInstagram } from "@/lib/reels";
+const reelNames = (f: FormData) => Array.from(new Set(String(f.get("names") ?? "").split(/[,\n]/).map((x) => x.trim().replace(/\s+/g, " ").slice(0, 60)).filter((x) => x.length >= 2))).slice(0, 6);
 const reelSlugs = (f: FormData) => Array.from(new Set(f.getAll("fish").map((x) => String(x)).filter((x) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)))).slice(0, 12);
 
 export async function addReel(f: FormData) {
@@ -417,7 +418,7 @@ export async function addReel(f: FormData) {
   if (!p) return back(R, "That does not look like an Instagram reel or post link. Copy the link from Instagram (it has /reel/ or /p/ in it).", true);
   const { data: ex } = await userClient().from("reels").select("id").eq("code", p.code).maybeSingle();
   if (ex) return back(R, "That video is already added", true);
-  const { error } = await userClient().from("reels").insert({ code: p.code, kind: p.kind, title: str(f, "title", 120), product_slugs: reelSlugs(f), published: true, updated_by: me.id });
+  const { error } = await userClient().from("reels").insert({ code: p.code, kind: p.kind, title: str(f, "title", 120), product_slugs: reelSlugs(f), extra_names: reelNames(f), published: true, updated_by: me.id });
   if (error) return back(R, "Could not add the video", true);
   revalidatePath("/");
   return back(R, "Added. It shows on the website within a minute.");
@@ -427,7 +428,7 @@ export async function saveReel(f: FormData) {
   const me = await requireAdmin();
   const R = "/admin/reels", id = str(f, "id", 40);
   if (!/^[0-9a-f-]{36}$/.test(id)) return back(R, "Bad request", true);
-  const { error } = await userClient().from("reels").update({ title: str(f, "title", 120), product_slugs: reelSlugs(f), published: f.get("published") === "on", pinned: f.get("pinned") === "on", updated_by: me.id }).eq("id", id);
+  const { error } = await userClient().from("reels").update({ title: str(f, "title", 120), product_slugs: reelSlugs(f), extra_names: reelNames(f), published: f.get("published") === "on", pinned: f.get("pinned") === "on", updated_by: me.id }).eq("id", id);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
   return back(R, "Saved. It shows on the website within a minute.");

@@ -40,3 +40,4 @@ alter table reels
   add column if not exists source text not null default 'manual' check (source in ('manual','instagram')),
   add column if not exists ig_id text;
 create unique index if not exists reels_ig_id_key on reels (ig_id) where ig_id is not null;
+alter table reels add column if not exists extra_names text[] not null default '{}' check (cardinality(extra_names) <= 6);

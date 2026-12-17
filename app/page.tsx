@@ -10,5 +10,5 @@ export const revalidate = 60; // admin edits show on the public site within abou
 
 export default async function Page() {
   const [{ products, settings, categories }, reviews, pg, rank, reels] = await Promise.all([getContent(), getReviews(), publicPages(), popularity(), publicReels()]);
-  return <Home reels={reels.map((r) => ({ id: r.id, code: r.code, kind: r.kind, title: r.title, slugs: r.slugs }))} rank={rank} products={products} categories={categories} photos={loadPhotos()} bg={loadBackdrop()} gallery={loadGallery()} settings={settings} reviews={reviews} pages={pg.filter((x) => x.in_footer).map(({ slug, title }) => ({ slug, title }))} />;
+  return <Home reels={reels.map((r) => ({ id: r.id, code: r.code, kind: r.kind, title: r.title, slugs: r.slugs, names: r.names }))} rank={rank} products={products} categories={categories} photos={loadPhotos()} bg={loadBackdrop()} gallery={loadGallery()} settings={settings} reviews={reviews} pages={pg.filter((x) => x.in_footer).map(({ slug, title }) => ({ slug, title }))} />;
 }
