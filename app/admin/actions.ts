@@ -361,10 +361,14 @@ export async function setReviewStatus(f: FormData) {
 }
 
 export async function deleteReview(f: FormData) {
-  await requireAdmin({ owner: true });
+  await requireAdmin();
   const id = str(f, "id", 40), R = "/admin/reviews";
   if (!/^[0-9a-f-]{36}$/.test(id)) return back(R, "Bad request", true);
-  await userClient().from("reviews").delete().eq("id", id);
+  const sb = userClient();
+  const { data: old } = await sb.from("reviews").select("media").eq("id", id).maybeSingle();
+  await sb.from("reviews").delete().eq("id", id);
+  const files = ((old?.media ?? []) as { p: string }[]).map((m) => m.p).filter((p) => /^(p|a)\/[0-9a-f]{32}\.[a-z0-9]{3,4}$/.test(p));
+  if (files.length) await sb.storage.from("review-media").remove(files);
   revalidatePath("/");
   return back(R, "Deleted");
 }
@@ -466,7 +470,7 @@ export async function syncNow() {
 export async function saveSections(f: FormData) {
   const me = await requireAdmin({ owner: true });
   const R = "/admin/settings";
-  const { error } = await userClient().from("settings").update({ show_reels: f.get("show_reels") === "on", show_reviews: f.get("show_reviews") === "on", show_follow: f.get("show_follow") === "on", show_how: f.get("show_how") === "on", updated_by: me.id }).eq("id", 1);
+  const { error } = await userClient().from("settings").update({ show_reels: f.get("show_reels") === "on", show_reviews: f.get("show_reviews") === "on", show_follow: f.get("show_follow") === "on", show_how: f.get("show_how") === "on", show_ticker: f.get("show_ticker") === "on", show_offers: f.get("show_offers") === "on", updated_by: me.id }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
   return back(R, "Saved. The website updates within a minute.");
@@ -529,9 +533,54 @@ export async function addReview(f: FormData) {
   if (body.length < 10) return back(R, "The review text must be at least 10 letters", true);
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return back(R, "Choose a rating from 1 to 5", true);
   if (!["whatsapp", "instagram", "youtube", "google", "in person"].includes(source)) return back(R, "Choose where the customer sent it", true);
+  const media = str(f, "media", 400).split(",").filter((p) => /^a\/[0-9a-f]{32}\.webp$/.test(p)).slice(0, 4).map((p) => ({ p, t: "image" }));
   const d = /^\d{4}-\d{2}-\d{2}$/.test(on) && new Date(on) <= new Date() ? on : null;
-  const { error } = await userClient().from("reviews").insert({ name, place: place || null, rating, body, status: "approved", source, added_by: me.id, reviewed_on: d });
+  const { error } = await userClient().from("reviews").insert({ name, place: place || null, rating, body, status: "approved", source, added_by: me.id, reviewed_on: d, media });
   if (error) return back(R, "Could not save the review", true);
   revalidatePath("/");
   return back(R, "Review added. It is on the website now.");
+}
+
+// ---------- Offers (moving news bar + offer posts) ----------
+const OFFER_IMG = /^[A-Za-z0-9._-]{5,100}\.(webp|jpg|jpeg|png)$/;
+const dateOrNull = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+export async function saveOffer(f: FormData) {
+  const me = await requireAdmin();
+  const R = "/admin/offers", id = str(f, "id", 40);
+  const title = str(f, "title", 80), body = str(f, "body", 300), price = str(f, "price_label", 30), badge = str(f, "badge", 24);
+  const wa_text = str(f, "wa_text", 200), ticker_text = str(f, "ticker_text", 120);
+  const image = str(f, "image_path", 100), starts_on = dateOrNull(str(f, "starts_on", 10)), ends_on = dateOrNull(str(f, "ends_on", 10));
+  if (title.length < 2) return back(R, "Please write a title for the offer", true);
+  if (image && !OFFER_IMG.test(image)) return back(R, "That picture name is not valid. Upload it again.", true);
+  if (starts_on && ends_on && ends_on < starts_on) return back(R, "The end date is before the start date", true);
+  const row = { title, body, price_label: price, badge, wa_text, ticker_text, image_path: image || null, starts_on, ends_on,
+    in_ticker: f.get("in_ticker") === "on", active: f.get("active") === "on", pinned: f.get("pinned") === "on", updated_by: me.id };
+  const sb = userClient();
+  if (id) {
+    const { data: old } = await sb.from("offers").select("image_path").eq("id", id).maybeSingle();
+    const { error } = await sb.from("offers").update(row).eq("id", id);
+    if (error) return back(R, "Could not save the offer", true);
+    if (old?.image_path && old.image_path !== row.image_path) await sb.storage.from("offer-images").remove([old.image_path]);
+  } else {
+    const { error } = await sb.from("offers").insert(row);
+    if (error) return back(R, "Could not save the offer", true);
+  }
+  revalidatePath("/");
+  return back(R, id ? "Offer saved." : "Offer added.");
+}
+export async function toggleOffer(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), on = f.get("active") === "1";
+  await userClient().from("offers").update({ active: on }).eq("id", id);
+  revalidatePath("/");
+  return back("/admin/offers", on ? "Offer is ON. It shows on the website." : "Offer is OFF. It is hidden.");
+}
+export async function deleteOffer(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), sb = userClient();
+  const { data: old } = await sb.from("offers").select("image_path").eq("id", id).maybeSingle();
+  await sb.from("offers").delete().eq("id", id);
+  if (old?.image_path) await sb.storage.from("offer-images").remove([old.image_path]);
+  revalidatePath("/");
+  return back("/admin/offers", "Offer deleted.");
 }

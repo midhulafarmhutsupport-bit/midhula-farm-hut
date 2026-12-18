@@ -11,6 +11,9 @@ import type { Review } from "@/lib/reviews";
 import Reviews from "./Reviews";
 import Inline from "./Inline";
 import WhyIcon from "./WhyIcon";
+import Ticker from "./Ticker";
+import Offers from "./Offers";
+import type { Offer } from "@/lib/offers";
 import { careFor } from "@/lib/care";
 import type { Blocks } from "@/lib/blocks";
 import Reels, { type ReelView } from "./Reels";
@@ -57,7 +60,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ blocks, reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ offers = [], blocks, reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -152,11 +155,14 @@ export default function Home({ blocks, reels = [], rank = {}, products, categori
 
   return (
     <>
-      {settings.announcement && <div className="announce" role="status">{settings.announcement}</div>}
+      {settings.showTicker && (() => {
+        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
+        return <Ticker items={items} />;
+      })()}
       <header className="nav">
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
-          <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a><a href="#why">About</a>{settings.showReviews && reviews.length > 0 && <a href="#reviews">Reviews</a>}<a href="#order">How to order</a><a href="#contact">Contact</a></nav>
+          <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a>{settings.showOffers && offers.length > 0 && <a href="#offers" className="nav-offer">Offers</a>}<a href="#why">About</a>{settings.showReviews && <a href="#reviews">Reviews</a>}<a href="#order">How to order</a><a href="#contact">Contact</a></nav>
           <a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "nav")}>WhatsApp</a>
         </div>
         <div className="wrap topsearch" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSOpen(false); }}>
@@ -255,6 +261,8 @@ export default function Home({ blocks, reels = [], rank = {}, products, categori
             </div>
           </div>
         </section>
+
+        {settings.showOffers && <Offers offers={offers} label={settings.buttonText} onOrder={() => track(null, "card")} href={(o) => wa(`Hi Midhula Farm Hut, I'm interested in this offer: ${o.title}${o.price ? " (" + o.price + ")" : ""}.${o.waText ? " " + o.waText : ""} Is it available?`)} />}
 
         <section className="cats wrap" aria-labelledby="cats-h">
           <h2 id="cats-h">Shop by type</h2>

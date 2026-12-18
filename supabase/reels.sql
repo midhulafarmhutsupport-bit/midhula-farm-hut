@@ -60,3 +60,7 @@ drop trigger if exists reviews_audit on reviews; create trigger reviews_audit af
 grant insert (name, place, rating, body, status, source, added_by, reviewed_on) on reviews to authenticated;
 drop policy if exists "reviews admin add" on reviews;
 create policy "reviews admin add" on reviews for insert to authenticated with check (is_admin() and status = 'approved' and added_by = auth.uid() and source is not null);
+
+-- ===== Offers (header ticker + offer posts), review photos/videos =====
+-- Applied live as migrations "offers_and_settings_grants" and "review_media_additive". Also grants the toggle columns that the admin Settings/Reels pages save.
+-- (see the migrations in the Supabase project for the exact statements)

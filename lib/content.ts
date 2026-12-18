@@ -9,7 +9,7 @@ type Row = {
   show_price: boolean | null; stock: number | null; availability: Avail; published: boolean; description: string | null;
   image_path: string | null; sort_order: number;
 };
-type SRow = { whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean };
+type SRow = { whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean };
 
 export type Content = { products: Product[]; settings: Settings; categories: Category[]; live: boolean };
 const DEFAULT_ART = { t: "guppy", a: "#9fd3ff", b: "#2f7bff", c: "#bfe3ff", p: "solid" };
@@ -49,7 +49,7 @@ export async function getContent(): Promise<Content> {
     const settings: Settings = s ? {
       showPrices: s.show_prices, enquiryOnly: s.enquiry_only, floatingWhatsApp: s.floating_whatsapp, whatsapp: s.whatsapp,
       template: s.message_template, buttonText: s.order_button_text, announcement: s.announcement,
-      showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true,
+      showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true, showTicker: s.show_ticker ?? true, showOffers: s.show_offers ?? true,
     } : SETTINGS;
     return { products: out, settings, categories, live: true };
   } catch {

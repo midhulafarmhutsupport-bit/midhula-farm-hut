@@ -37,6 +37,8 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
             <label className="inl"><input type="checkbox" name="show_reviews" defaultChecked={s.show_reviews} />Customer reviews</label>
             <label className="inl"><input type="checkbox" name="show_follow" defaultChecked={s.show_follow} />Instagram and YouTube box</label>
             <label className="inl"><input type="checkbox" name="show_how" defaultChecked={s.show_how} />How to order</label>
+            <label className="inl"><input type="checkbox" name="show_ticker" defaultChecked={s.show_ticker} />Moving news bar</label>
+            <label className="inl"><input type="checkbox" name="show_offers" defaultChecked={s.show_offers} />Offers section</label>
           </p>
           <button type="submit">Save sections</button>
         </form>
