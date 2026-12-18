@@ -10,6 +10,7 @@ import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
 import Reviews from "./Reviews";
 import Inline from "./Inline";
+import WhyIcon from "./WhyIcon";
 import { careFor } from "@/lib/care";
 import type { Blocks } from "@/lib/blocks";
 import Reels, { type ReelView } from "./Reels";
@@ -155,7 +156,7 @@ export default function Home({ blocks, reels = [], rank = {}, products, categori
       <header className="nav">
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
-          <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a><a href="#why">About</a><a href="#reviews">Reviews</a><a href="#order">How to order</a><a href="#contact">Contact</a></nav>
+          <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a><a href="#why">About</a>{settings.showReviews && reviews.length > 0 && <a href="#reviews">Reviews</a>}<a href="#order">How to order</a><a href="#contact">Contact</a></nav>
           <a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "nav")}>WhatsApp</a>
         </div>
         <div className="wrap topsearch" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSOpen(false); }}>
@@ -214,9 +215,9 @@ export default function Home({ blocks, reels = [], rank = {}, products, categori
                 {(() => { const c = careFor(sel); return c ? (
                   <section className="about" aria-label={`About ${sel.name}`}>
                     <h3>{c.kind === "fish" ? "About this fish" : c.kind === "plant" ? "About this plant" : "About this food"}<span className={"lvl " + c.level.toLowerCase()}>{c.level === "Easy" ? "Easy to keep" : c.level === "Moderate" ? "Some experience" : "Experienced keepers"}</span></h3>
-                    <dl className="about-top">{c.facts.slice(0, 4).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+                    <dl className="about-top">{c.facts.slice(0, 6).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
                     <details><summary>Full care guide</summary>
-                      <dl className="about-all">{c.facts.slice(4).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+                      <dl className="about-all">{c.facts.slice(6).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
                       {c.tips.length > 0 && <ul className="about-tips">{c.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
                       <p className="about-note">This is a general guide for this type. Individual fish can differ. Not sure it suits your tank? Ask us on WhatsApp.</p>
                     </details>
@@ -315,9 +316,17 @@ export default function Home({ blocks, reels = [], rank = {}, products, categori
 
         {blocks.why.length > 0 && (
         <section className="why wrap" id="why" aria-labelledby="why-h">
-          <div className="sec-head"><h2 id="why-h">Why Midhula Farm Hut</h2><p>A real fish farm in Thrissur, Kerala, run by people who keep these fish every day.</p></div>
-          <div className="why-grid">
-            {blocks.why.map((w) => <div className="why-card" key={w.title}><i aria-hidden="true">{w.icon}</i><b>{w.title}</b><span><Inline text={w.text} /></span></div>)}
+          <div className="why-lay">
+            <div className="why-intro">
+              <span className="eyebrow">About the farm</span>
+              <h2 id="why-h">Why choose <span className="grad">Midhula Farm Hut</span></h2>
+              <p>A working fish farm in Thrissur, Kerala. We keep and sell these fish ourselves, and we tell you plainly what you will get.</p>
+              <div className="why-stats"><div><b>{products.filter((x) => x.cat !== "Food" && x.cat !== "Plant").length}+</b><span>fish and shrimp types</span></div><div><b>{products.filter((x) => x.cat === "Plant").length}+</b><span>live plants</span></div></div>
+              <div className="why-cta"><a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "why")}>Chat on WhatsApp</a><a className="btn btn-ghost" href="/p/about-us">Read our story</a></div>
+            </div>
+            <div className="why-grid">
+              {blocks.why.map((w, i) => <div className="why-card" key={w.title}><span className="why-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><i><WhyIcon name={w.icon} /></i><b>{w.title}</b><span><Inline text={w.text} /></span></div>)}
+            </div>
           </div>
         </section>
         )}

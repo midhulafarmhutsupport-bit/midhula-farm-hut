@@ -39,7 +39,7 @@ const FOOD_DRY = (nm: string): Care => ({ kind: "food", level: "Easy", facts: [[
 const FOOD_LIVE: Care = { kind: "food", level: "Easy", facts: [["Type", "Live food (protein rich)"], ["How often", "2 or 3 times a week, as a treat"], ["How much", "A small pinch the fish finish quickly"], ["Storage", "Keep in clean water and use within a day or two"]], tips: ["Great for conditioning fish before breeding and for growing fry."] };
 
 /** The care facts for a product, chosen by its name and type. */
-export function careFor(p: Product): Care | null {
+function baseCare(p: Product): Care | null {
   const n = p.name.toLowerCase();
   switch (p.cat) {
     case "Guppy": return GUPPY;
@@ -78,4 +78,81 @@ export function careFor(p: Product): Care | null {
       return FOOD_DRY(/artemia/.test(n) ? "Dry flakes with artemia" : "Dry flakes");
     default: return null;
   }
+}
+
+// Species details. The first rule that matches the product name (within its type) adds the scientific name and home waters,
+// and can correct a few facts for that exact fish. Where we are not sure of the exact species, no rule is written, so nothing is guessed.
+type Sp = { cat: string; re: RegExp; sci?: string; origin?: string; extra?: [string, string][]; set?: Record<string, string>; tips?: string[] };
+const SP: Sp[] = [
+  { cat: "Guppy", re: /./, sci: "Poecilia reticulata", origin: "Northern South America. Fancy strains are bred in farms", set: {} },
+  { cat: "Platy", re: /balloon/, sci: "Xiphophorus maculatus", origin: "Central America (Mexico to Belize)", extra: [["Variety", "Balloon platy: a round, short-bodied form"]], tips: ["Balloon fish have a curved spine. Give them calm water and easy food, and avoid chasing tank mates."] },
+  { cat: "Platy", re: /./, sci: "Xiphophorus maculatus", origin: "Central America (Mexico to Belize)" },
+  { cat: "Swordtail", re: /./, sci: "Xiphophorus hellerii", origin: "Central America (Mexico to Honduras)" },
+  { cat: "Cichlid", re: /half ?moon|bett?a|beeta/, sci: "Betta splendens", origin: "Thailand and Southeast Asia (rice fields and slow streams)", extra: [["Variety", "Halfmoon: the tail opens to a full 180 degrees"]] },
+  { cat: "Cichlid", re: /angel/, sci: "Pterophyllum scalare", origin: "Amazon basin, South America" },
+  { cat: "Cichlid", re: /convict/, sci: "Amatitlania nigrofasciata", origin: "Central America" },
+  { cat: "Cichlid", re: /green terror/, sci: "Andinoacara rivulatus", origin: "Ecuador and Peru, South America" },
+  { cat: "Cichlid", re: /red jewel/, sci: "Hemichromis (jewel cichlid)", origin: "West and Central Africa" },
+  { cat: "Cichlid", re: /\bram\b/, sci: "Mikrogeophagus ramirezi", origin: "Colombia and Venezuela, South America" },
+  { cat: "Cichlid", re: /blue acara/, sci: "Andinoacara pulcher", origin: "Colombia, Venezuela and Trinidad", set: { "Adult size": "15 to 20 cm", "Tank size": "200 litres or more", Nature: "Semi-aggressive, usually calm when not breeding" } },
+  { cat: "Cichlid", re: /peacock/, sci: "Aulonocara (peacock cichlid)", origin: "Lake Malawi, East Africa", set: { "Adult size": "12 to 15 cm", Nature: "Semi-aggressive", "Water pH": "7.8 to 8.6 (hard, alkaline water)", "Tank size": "200 litres or more, with rocks", "Good tank mates": "Other Lake Malawi cichlids", "Life span": "6 to 8 years" } },
+  { cat: "Cichlid", re: /red zebra/, sci: "Maylandia estherae", origin: "Lake Malawi, East Africa", set: { "Adult size": "10 to 13 cm", Nature: "Aggressive and territorial", "Water pH": "7.8 to 8.6 (hard, alkaline water)", "Tank size": "200 litres or more, with rocks", Food: "Cichlid pellets with spirulina or vegetables", "Good tank mates": "Other Lake Malawi mbuna", "Do not keep with": "Peaceful community fish", "Life span": "6 to 10 years" } },
+  { cat: "Barb", re: /neon tetra/, sci: "Paracheirodon innesi", origin: "Amazon basin, South America", set: { "Adult size": "3 to 4 cm", "Water temperature": "20 to 26 °C", "Water pH": "5.5 to 7.5", "Life span": "up to 5 years" } },
+  { cat: "Barb", re: /^(?!glass).*danio/, sci: "Danio rerio (zebra danio)", origin: "India, Bangladesh and Nepal. The glow colours are bred varieties", set: { "Adult size": "4 to 6 cm", "Water temperature": "18 to 26 °C" } },
+  { cat: "Barb", re: /tiger barb/, sci: "Puntigrus tetrazona", origin: "Sumatra and Borneo, Southeast Asia", set: { "Adult size": "5 to 7 cm", Nature: "Active and a fin nipper. Keep 8 or more", "Water temperature": "22 to 26 °C" } },
+  { cat: "Barb", re: /hatchet/, sci: "Gasteropelecidae (hatchetfish)", origin: "South America" },
+  { cat: "Gourami", re: /honey/, sci: "Trichogaster chuna", origin: "India and Bangladesh", set: { "Adult size": "4 to 5 cm", Nature: "Very peaceful and shy", "Tank size": "30 litres or more", "Life span": "4 to 6 years" } },
+  { cat: "Gourami", re: /dwarf/, sci: "Trichogaster lalius", origin: "India, Bangladesh and Pakistan", set: { "Adult size": "5 to 6 cm", "Tank size": "40 litres or more" }, tips: ["Dwarf gouramis can carry a virus (DGIV). Buy from a trusted farm and keep new fish apart for 2 weeks."] },
+  { cat: "Gourami", re: /pearl/, sci: "Trichopodus leerii", origin: "Malay Peninsula, Sumatra and Borneo", set: { "Adult size": "10 to 12 cm", "Tank size": "100 litres or more", "Life span": "4 to 8 years" } },
+  { cat: "Goldfish", re: /oranda/, sci: "Carassius auratus", origin: "East Asia. Bred in China and Japan for centuries", extra: [["Variety", "Oranda: fancy body with a raised head growth (wen)"]], set: { "Adult size": "15 to 20 cm" } },
+  { cat: "Goldfish", re: /ranchu/, sci: "Carassius auratus", origin: "Japan (bred from Chinese lines)", extra: [["Variety", "Ranchu: no back fin, a rounded back, a hooded head"]], set: { "Adult size": "12 to 18 cm" } },
+  { cat: "Goldfish", re: /ryukin/, sci: "Carassius auratus", origin: "Japan (from Chinese lines)", extra: [["Variety", "Ryukin: a high humped back and a long double tail"]], set: { "Adult size": "15 to 20 cm" } },
+  { cat: "Goldfish", re: /pearlscale/, sci: "Carassius auratus", origin: "East Asia", extra: [["Variety", "Pearlscale: round body, scales raised like pearls"]], set: { "Adult size": "12 to 15 cm" } },
+  { cat: "Goldfish", re: /black moor/, sci: "Carassius auratus", origin: "East Asia", extra: [["Variety", "Black moor: velvet black with bulging (telescope) eyes"]], set: { "Adult size": "12 to 15 cm" }, tips: ["Black moors see poorly. Keep the tank free of sharp decorations and feed them where they can find the food."] },
+  { cat: "Goldfish", re: /shubunkin/, sci: "Carassius auratus", origin: "Japan", extra: [["Variety", "Shubunkin: single tail with a calico, multicolour pattern"]], set: { "Adult size": "20 to 30 cm" }, tips: ["Hardy and fast. A good pond fish."] },
+  { cat: "Goldfish", re: /common/, sci: "Carassius auratus", origin: "East Asia", extra: [["Variety", "Common goldfish: single tail, the hardiest type"]] },
+  { cat: "Koi", re: /butterfly/, sci: "Cyprinus rubrofuscus (koi carp)", origin: "Bred in Japan from carp of East Asia", extra: [["Variety", "Butterfly koi: long, flowing fins"]] },
+  { cat: "Koi", re: /kohaku/, sci: "Cyprinus rubrofuscus (koi carp)", origin: "Bred in Japan from carp of East Asia", extra: [["Variety", "Kohaku: white body with red patches"]] },
+  { cat: "Koi", re: /sanke/, sci: "Cyprinus rubrofuscus (koi carp)", origin: "Bred in Japan from carp of East Asia", extra: [["Variety", "Sanke: white body with red and black patches"]] },
+  { cat: "Koi", re: /showa/, sci: "Cyprinus rubrofuscus (koi carp)", origin: "Bred in Japan from carp of East Asia", extra: [["Variety", "Showa: black body with red and white patches"]] },
+  { cat: "Koi", re: /tancho/, sci: "Cyprinus rubrofuscus (koi carp)", origin: "Bred in Japan from carp of East Asia", extra: [["Variety", "Tancho: white body with one red spot on the head"]] },
+  { cat: "Koi", re: /./, sci: "Cyprinus rubrofuscus (koi carp)", origin: "Bred in Japan from carp of East Asia" },
+  { cat: "Shrimp", re: /amano/, sci: "Caridina multidentata", origin: "Japan and Taiwan", set: { "Water temperature": "20 to 28 °C" } },
+  { cat: "Shrimp", re: /red cray/, sci: "Procambarus clarkii", origin: "Southern USA (now farmed worldwide)", set: { "Adult size": "10 to 12 cm" }, tips: ["Never release crayfish into a river, pond or drain. They harm local wildlife."] },
+  { cat: "Shrimp", re: /blue cray/, sci: "Procambarus alleni", origin: "Florida, USA", set: { "Adult size": "10 to 12 cm" }, tips: ["Never release crayfish into a river, pond or drain. They harm local wildlife."] },
+  { cat: "Shrimp", re: /cray/, tips: ["Never release crayfish into a river, pond or drain. They harm local wildlife."] },
+  { cat: "Shrimp", re: /rilli|sakura|yellow shrimp|velvet|dream|jade|snowball/, sci: "Neocaridina davidi", origin: "Taiwan. Colour varieties are bred in captivity", set: { "Water temperature": "20 to 26 °C", "Water pH": "6.5 to 8.0" } },
+  { cat: "Shrimp", re: /bee|crystal|tiger/, sci: "Caridina cantonensis", origin: "Southern China and Taiwan. Colour varieties are bred in captivity" },
+  { cat: "Plant", re: /java fern/, sci: "Microsorum pteropus", origin: "Southeast Asia" },
+  { cat: "Plant", re: /amazon sword/, sci: "Echinodorus", origin: "Central and South America", tips: ["A heavy root feeder. Push a root tablet into the sand every few months."] },
+  { cat: "Plant", re: /hygrophila/, sci: "Hygrophila", origin: "Southeast Asia" },
+  { cat: "Plant", re: /valisneria|vallisneria/, sci: "Vallisneria spiralis", origin: "Warm waters worldwide" },
+  { cat: "Plant", re: /christmas moss/, sci: "Vesicularia montagnei", origin: "Southeast Asia" },
+  { cat: "Plant", re: /water cabbage|water lettuce/, sci: "Pistia stratiotes", origin: "Tropical waters worldwide" },
+  { cat: "Plant", re: /red tiger lotus/, sci: "Nymphaea zenkeri", origin: "West Africa" },
+  { cat: "Plant", re: /crypto/, sci: "Cryptocoryne", origin: "South and Southeast Asia", tips: ["May shed leaves ('melt') after planting, then regrow. Do not move it again."] },
+  { cat: "Plant", re: /anubias/, sci: "Anubias", origin: "West and Central Africa" },
+  { cat: "Plant", re: /sagittaria/, sci: "Sagittaria subulata", origin: "North and South America" },
+  { cat: "Plant", re: /bacopa/, sci: "Bacopa", origin: "Warm regions worldwide" },
+  { cat: "Plant", re: /ambulia/, sci: "Limnophila", origin: "Asia" },
+  { cat: "Plant", re: /alternanthera/, sci: "Alternanthera reineckii", origin: "South America" },
+  { cat: "Plant", re: /rotala/, sci: "Rotala", origin: "Asia" },
+  { cat: "Plant", re: /monte carlo/, sci: "Micranthemum tweediei", origin: "South America" },
+  { cat: "Plant", re: /riccia/, sci: "Riccia fluitans", origin: "Fresh waters worldwide" },
+  { cat: "Plant", re: /hornwort/, sci: "Ceratophyllum demersum", origin: "Fresh waters worldwide" },
+  { cat: "Plant", re: /hairgrass/, sci: "Eleocharis", origin: "Fresh waters worldwide" },
+  { cat: "Plant", re: /frogbit/, sci: "Limnobium laevigatum", origin: "Central and South America" },
+];
+
+export function careFor(p: Product): Care | null {
+  const base = baseCare(p); if (!base) return null;
+  const sp = SP.find((x) => x.cat === p.cat && x.re.test(p.name.toLowerCase()));
+  if (!sp) return base;
+  const facts: [string, string][] = base.facts.map(([k, v]) => [k, sp.set?.[k] ?? v]);
+  const head: [string, string][] = [];
+  if (sp.sci) head.push(["Species", sp.sci]);
+  if (sp.origin) head.push(["Home waters", sp.origin]);
+  const rest = facts.filter(([k]) => !["Adult size", "Nature"].includes(k));
+  const size = facts.filter(([k]) => ["Adult size", "Nature"].includes(k));
+  return { ...base, facts: [...head, ...(sp.extra ?? []), ...size, ...rest], tips: [...(sp.tips ?? []), ...base.tips] };
 }

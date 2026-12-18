@@ -6,12 +6,12 @@ export type Faq = { q: string; a: string };
 export type Blocks = { why: Why[]; good: Good[]; faq: Faq[] };
 
 export const DEFAULT_TEXT: Record<BlockKey, string> = {
-  why: `🏡 | A real farm, not a middleman | Nooluvally, Chembuchira post, Thrissur. You deal with the farm directly, on WhatsApp.
-🎥 | See before you pay | Ask for a real photo or a short video of the exact fish you will get. We are happy to send one.
-🐠 | Fish, shrimp, plants and food | Guppies, platies, swordtails, goldfish, cichlids, bettas, koi, shrimp, live plants and food in one place.
-💬 | Real people, quick replies | Tell us your tank and we will help you choose fish that suit it.
-📱 | Seen by thousands | 28.7K followers on Instagram and 75K subscribers on YouTube watch our tanks every week.
-✅ | Clear rules | Our [refund and replacement policy](/p/refund-return-policy) and [about page](/p/about-us) are written in plain words.`,
+  why: `farm | A real farm, not a middleman | Nooluvally, Chembuchira post, Thrissur. You deal with the farm directly, on WhatsApp.
+video | See before you pay | Ask for a real photo or a short video of the exact fish you will get. We are happy to send one.
+fish | Fish, shrimp, plants and food | Guppies, platies, swordtails, goldfish, cichlids, bettas, koi, shrimp, live plants and food in one place.
+chat | Real people, quick replies | Tell us your tank and we will help you choose fish that suit it.
+social | Seen by thousands | 28.7K followers on Instagram and 75K subscribers on YouTube watch our tanks every week.
+shield | Clear rules | Our [refund and replacement policy](/p/refund-return-policy) and [about page](/p/about-us) are written in plain words.`,
   good: `## Choosing fish
 - Tell us your tank size and what fish you already keep. We will tell you what mixes well.
 - Price depends on size, age and the batch. Message us for today's price and stock.
@@ -49,7 +49,7 @@ A: Tell us on WhatsApp the same day with a photo or video. We handle it as writt
 const lines = (t: string) => t.replace(/\r/g, "").split("\n");
 export function parseWhy(t: string): Why[] {
   return lines(t).map((l) => l.split("|").map((x) => x.trim())).filter((p) => p.length >= 3 && p[1] && p[2])
-    .map((p) => ({ icon: Array.from(p[0]).slice(0, 2).join(""), title: p[1].slice(0, 80), text: p.slice(2).join(" | ").slice(0, 300) })).slice(0, 12);
+    .map((p) => ({ icon: p[0].length <= 12 ? p[0] : Array.from(p[0]).slice(0, 2).join(""), title: p[1].slice(0, 80), text: p.slice(2).join(" | ").slice(0, 300) })).slice(0, 12);
 }
 export function parseGood(t: string): Good[] {
   const out: Good[] = [];

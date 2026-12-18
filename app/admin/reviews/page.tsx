@@ -20,7 +20,7 @@ export default async function Reviews(props: { searchParams: Promise<{ ok?: stri
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Reviews</h1>
-      <p style={{ color: "#5b6b7f" }}>Customers send reviews from the website. Nothing appears until you approve it. You can approve or hide a review, but you cannot change what the customer wrote, so every review on the site is a real customer&apos;s own words. Please approve only reviews from people who really bought from or visited Midhula Farm Hut.</p>
+      <p style={{ color: "#5b6b7f" }}>Visitors can no longer write reviews on the website. Reviews already here can be shown or hidden. Nothing appears until you approve it. You can approve or hide a review, but you cannot change what the customer wrote, so every review on the site is a real customer&apos;s own words. Please approve only reviews from people who really bought from or visited Midhula Farm Hut.</p>
       {groups.map(([key, title, list]) => (
         <section key={key}>
           <h2 style={{ marginTop: 24 }}>{title} ({list.length})</h2>

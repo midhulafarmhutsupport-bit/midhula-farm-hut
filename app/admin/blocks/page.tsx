@@ -6,7 +6,7 @@ import { saveBlock, resetBlock } from "../actions";
 export const dynamic = "force-dynamic";
 
 const SECTIONS = [
-  { key: "why", title: "Why Midhula Farm Hut (cards)", how: "One card per line: icon | title | text. The icon is one emoji." },
+  { key: "why", title: "Why Midhula Farm Hut (cards)", how: "One card per line: icon | title | text. The icon is one of: farm, video, fish, chat, social, shield, truck, leaf, heart, star, pin, clock (or one emoji)." },
   { key: "good", title: "Good to know before you order (boxes)", how: "A line starting with ## makes a box title. Lines starting with - are the points in that box." },
   { key: "faq", title: "Questions people ask (FAQ)", how: "Write Q: then the question, and on the next line A: then the answer. Leave a blank line between questions." },
 ] as const;
