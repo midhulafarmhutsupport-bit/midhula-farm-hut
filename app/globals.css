@@ -414,3 +414,11 @@ html, body { overflow-x: clip; max-width: 100%; }
 .offer-img img { aspect-ratio: auto; height: auto; max-height: 560px; object-fit: contain; background: #000; }
 .offers.one .offer-img img { height: 100%; max-height: none; object-fit: cover; }
 @media (max-width: 700px) { .offers.one .offer-img img { height: auto; max-height: 560px; object-fit: contain; } }
+
+/* Search bar: soft brand glow, stronger when typing */
+.ts-box { border: 1.5px solid transparent; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(100deg, #ff4fb0, #4a4fe6, #35e07a, #ff4fb0) border-box; background-size: 100% 100%, 300% 100%;
+  box-shadow: 0 0 16px -4px rgba(255,79,176,.35), 0 0 26px -10px rgba(74,79,230,.45); animation: ts-flow 9s linear infinite; transition: box-shadow .25s ease; }
+.ts-box:focus-within { border-color: transparent; box-shadow: 0 0 22px -2px rgba(255,79,176,.6), 0 0 44px -8px rgba(74,79,230,.6); }
+.ts-box svg { color: var(--amber); }
+@keyframes ts-flow { to { background-position: 0 0, 300% 0; } }
+@media (prefers-reduced-motion: reduce) { .ts-box { animation: none; } }

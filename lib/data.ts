@@ -5,7 +5,7 @@ export const WHATSAPP = "918129120437";
 export type Art = { t: string; a: string; b: string; c: string; p: string };
 export type Avail = "in_stock" | "few_left" | "out_of_stock" | "coming_soon";
 // Optional fields below only come from the admin panel database.
-export type Product = { name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; img?: string; imgs?: string[] };
+export type Product = { name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; img?: string; imgs?: string[]; mix?: string[] };
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export type Category = { key: string; label: string; blurb: string };
@@ -63,7 +63,7 @@ export const PRODUCTS: Product[] = [
   { name: "Red ribbon guppy", cat: "Guppy", art: { t: "guppy", a: "#e8321f", b: "#e8321f", c: "#fff", p: "solid" } },
   g("Yellow check guppy", "#ffd23f", "#14151a", "#fff0a6", "lace"),
   g("Rainbow mosaic guppy", "#ff6a1f", "#2f8bff", "#ffd23f", "lace"),
-  g("Mixed guppies", "#f0b24a", "#e8341c", "#4aa3ff", "speckle"),
+  { ...g("Mixed guppies", "#f0b24a", "#e8341c", "#4aa3ff", "speckle"), mix: ["Red tuxedo", "Golden yellow tuxedo", "Galaxy blue tail guppy", "Dark Knight red dragon", "Chilli mosic dumbo", "Japanese blue tail"] },
   pl("Galaxy multicolour platy", "#2c2f66", "#e04a8f", "#6fd0ff", "speckle", 500),
   { name: "Orange tiger platy", cat: "Platy", art: { t: "platy", a: "#ff8a1f", b: "#222", c: "#222", p: "solid" } },
   { name: "Dalmatian platy", cat: "Platy", art: { t: "platy", a: "#f0f0f0", b: "#222", c: "#222", p: "solid" } },

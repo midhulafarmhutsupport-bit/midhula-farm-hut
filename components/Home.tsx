@@ -32,7 +32,7 @@ function Price({ p, show }: { p: Product; show: boolean }) {
   return <span className="price ask">{show ? "Ask price on WhatsApp" : "Price on enquiry"}{tag}</span>;
 }
 function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
-  const ph = photos[slugify(p.name)];
+  const ph = photos[slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
   // eslint-disable-next-line @next/next/no-img-element
   if (p.img) return <img src={p.img} alt={p.name} className="photo" loading="lazy" />;
   return ph ? <img src={ph.src} alt={p.name} className="photo" loading="lazy" decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
@@ -66,7 +66,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
   const wa = (text: string) => `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`;
   // Photos uploaded in the admin panel come first, then the ones shipped with the site. A gallery needs 2 or more.
-  const gal = (p: Product) => { const l = [...(p.imgs ?? []), ...(gallery[slugify(p.name)] ?? [])]; return l.length >= 2 ? l : undefined; };
+  const gal = (p: Product) => { const l = p.mix ? p.mix.map((n) => photos[slugify(n)]?.src).filter((x): x is string => !!x) : [...(p.imgs ?? []), ...(gallery[slugify(p.name)] ?? [])]; return l.length >= 2 ? l : undefined; };
   // WhatsApp links cannot attach a file, so the message carries a link to the product photo; WhatsApp shows it as a preview.
   const photoUrl = (p: Product) => { const k = slugify(p.name); const src = p.img ?? gallery[k]?.[0] ?? photos[k]?.src; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
   const priceTxt = (p: Product) => (showP && (p.offer || p.price) ? " (" + rupee(p.offer && p.price && p.offer < p.price ? p.offer : p.price!) + ")" : "");
@@ -100,12 +100,13 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
   // Whole Aquarium shows a few fish at a time: the most popular first (orders, likes, views), then the newest. "Next fish" shows the following group.
   const pool = photoFish.length >= 3 ? photoFish : inCat;
-  const ranked = useMemo(() => pool.map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => b.sc - a.sc || b.i - a.i).map((x) => x.p), [pool, rank]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ranked = useMemo(() => pool.filter((p) => !p.mix).map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => b.sc - a.sc || b.i - a.i).map((x) => x.p), [pool, rank]); // eslint-disable-line react-hooks/exhaustive-deps
   const [perView, setPerView] = useState(9), [wp, setWp] = useState(0);
   useEffect(() => { const f = () => setPerView(window.innerWidth < 700 ? 6 : 9); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
   const nPages = Math.max(1, Math.ceil(ranked.length / perView)), wpage = Math.min(wp, nPages - 1);
   useEffect(() => { setWp(0); }, [cat, single, perView]);
-  const tankItems = single ? [sel] : ranked.slice(wpage * perView, wpage * perView + perView);
+  const mixItems = sel.mix ? sel.mix.map((n) => products.find((x) => x.name === n)).filter((x): x is Product => !!x) : null;
+  const tankItems = single ? (mixItems ?? [sel]) : ranked.slice(wpage * perView, wpage * perView + perView);
   const labelOf = (k: string) => (CATEGORIES.find((c) => c.key === k)?.label ?? k).toLowerCase();
   const matches = (p: Product) => searchScore(query, p.name, labelOf(p.cat)) > 0;
   const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -196,7 +197,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
                 </div>
               ) : (
               <div className="tank-wrap">
-                <Tank items={tankItems} selectedName={sel.name} single={single} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
+                <Tank items={tankItems} selectedName={mixItems ? "" : sel.name} single={single && !mixItems} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
                 {TANKS.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>Change tank</button>}
                 <div className="tank-tools">
                   <div className="seg" role="group" aria-label="Aquarium view">
