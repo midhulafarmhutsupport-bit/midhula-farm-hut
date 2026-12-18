@@ -10,6 +10,7 @@ import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
 import Reviews from "./Reviews";
 import Inline from "./Inline";
+import { careFor } from "@/lib/care";
 import type { Blocks } from "@/lib/blocks";
 import Reels, { type ReelView } from "./Reels";
 
@@ -210,6 +211,17 @@ export default function Home({ blocks, reels = [], rank = {}, products, categori
                   </div>
                 )}
                 <p className="note">{sel.desc || "Available at Midhula Farm Hut. Ask for current stock, size and delivery on WhatsApp."}</p>
+                {(() => { const c = careFor(sel); return c ? (
+                  <section className="about" aria-label={`About ${sel.name}`}>
+                    <h3>{c.kind === "fish" ? "About this fish" : c.kind === "plant" ? "About this plant" : "About this food"}<span className={"lvl " + c.level.toLowerCase()}>{c.level === "Easy" ? "Easy to keep" : c.level === "Moderate" ? "Some experience" : "Experienced keepers"}</span></h3>
+                    <dl className="about-top">{c.facts.slice(0, 4).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+                    <details><summary>Full care guide</summary>
+                      <dl className="about-all">{c.facts.slice(4).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+                      {c.tips.length > 0 && <ul className="about-tips">{c.tips.map((t) => <li key={t}>{t}</li>)}</ul>}
+                      <p className="about-note">This is a general guide for this type. Individual fish can differ. Not sure it suits your tank? Ask us on WhatsApp.</p>
+                    </details>
+                  </section>
+                ) : null; })()}
                 <div className="act-row"><a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a><button type="button" className={"like" + (liked.includes(sel.slug ?? slugify(sel.name)) ? " on" : "")} aria-pressed={liked.includes(sel.slug ?? slugify(sel.name))} aria-label={liked.includes(sel.slug ?? slugify(sel.name)) ? "Remove like" : "Like this one"} onClick={() => toggleLike(sel)}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1.1 4 2.2h4C14.6 6.1 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.500 16.400 12 21 12 21z" fill="currentColor" /></svg></button></div>
                 <div className="pn"><button type="button" className="btn btn-ghost" onClick={() => step(-1)}>&larr; Previous</button><button type="button" className="btn btn-ghost" onClick={() => step(1)}>Next &rarr;</button></div>
               </aside>
