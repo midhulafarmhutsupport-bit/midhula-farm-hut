@@ -6,12 +6,10 @@ export type Faq = { q: string; a: string };
 export type Blocks = { why: Why[]; good: Good[]; faq: Faq[] };
 
 export const DEFAULT_TEXT: Record<BlockKey, string> = {
-  why: `farm | A real farm, not a middleman | Nooluvally, Chembuchira post, Thrissur. You deal with the farm directly, on WhatsApp.
-video | See before you pay | Ask for a real photo or a short video of the exact fish you will get. We are happy to send one.
-fish | Fish, shrimp, plants and food | Guppies, platies, swordtails, goldfish, cichlids, bettas, koi, shrimp, live plants and food in one place.
-chat | Real people, quick replies | Tell us your tank and we will help you choose fish that suit it.
-social | Seen by thousands | 28.7K followers on Instagram and 75K subscribers on YouTube watch our tanks every week.
-shield | Clear rules | Our [refund and replacement policy](/p/refund-return-policy) and [about page](/p/about-us) are written in plain words.`,
+  why: `farm | Straight from our tanks | Every fish here is kept at our farm in Nooluvally, Thrissur. You talk to the farm, not a middleman.
+video | See it before you pay | Ask on WhatsApp and we send a real photo or video of the exact fish you will get.
+chat | Tell us your tank | Share the tank size and what already swims in it. We tell you what will live well with it.
+social | Watch us before you buy | 28.7K follow us on Instagram and 75K on YouTube. See the farm and the fish there first.`,
   good: `## Choosing fish
 - Tell us your tank size and what fish you already keep. We will tell you what mixes well.
 - Price depends on size, age and the batch. Message us for today's price and stock.

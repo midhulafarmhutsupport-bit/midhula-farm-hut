@@ -10,7 +10,6 @@ import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
 import Reviews from "./Reviews";
 import Inline from "./Inline";
-import WhyIcon from "./WhyIcon";
 import Ticker from "./Ticker";
 import Offers from "./Offers";
 import type { Offer } from "@/lib/offers";
@@ -342,16 +341,12 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
 
         {blocks.why.length > 0 && (
         <section className="why wrap" id="why" aria-labelledby="why-h">
-          <div className="why-head">
-            <span className="eyebrow">About the farm</span>
-            <h2 id="why-h">Why choose Midhula Farm Hut</h2>
-            <p>A working fish farm in Thrissur, Kerala. We keep and sell these fish ourselves, and we tell you plainly what you will get.</p>
+          <div className="why-lay">
+            <h2 id="why-h">Why <em>Midhula Farm Hut</em></h2>
+            <ol className="why-list">
+              {blocks.why.map((w, i) => <li key={w.title}><span className="why-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><b>{w.title}</b><p><Inline text={w.text} /></p></li>)}
+            </ol>
           </div>
-          <div className="why-stats"><div><b>{products.filter((x) => x.cat !== "Food" && x.cat !== "Plant").length}+</b><span>fish and shrimp types</span></div><div><b>{products.filter((x) => x.cat === "Plant").length}+</b><span>live plants</span></div></div>
-          <div className="why-grid">
-            {blocks.why.map((w, i) => <div className="why-card" key={w.title}><span className="why-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><i><WhyIcon name={w.icon} /></i><b>{w.title}</b><span><Inline text={w.text} /></span></div>)}
-          </div>
-          <div className="why-cta"><a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "why")}>Chat on WhatsApp</a><a className="btn btn-ghost" href="/p/about-us">Read our story</a></div>
         </section>
         )}
 
