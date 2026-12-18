@@ -494,3 +494,25 @@ export async function removeReelVideo(f: FormData) {
   revalidatePath("/");
   return back("/admin/reels", "Video removed.");
 }
+
+// ---------- Homepage text blocks ----------
+import { parseWhy, parseGood, parseFaq, DEFAULT_TEXT, type BlockKey } from "@/lib/blocks";
+export async function saveBlock(f: FormData) {
+  const me = await requireAdmin();
+  const R = "/admin/blocks", key = str(f, "key", 10) as BlockKey;
+  if (!["why", "good", "faq"].includes(key)) return back(R, "Bad request", true);
+  const body = String(f.get("body") ?? "").replace(/\r/g, "").trim().slice(0, 8000);
+  const ok = key === "why" ? parseWhy(body).length : key === "good" ? parseGood(body).length : parseFaq(body).length;
+  if (!body || !ok) return back(R, "I could not read any entries in that text. Please follow the format shown above the box.", true);
+  const { error } = await userClient().from("site_blocks").upsert({ key, body, updated_by: me.id }, { onConflict: "key" });
+  if (error) return back(R, "Could not save", true);
+  revalidatePath("/");
+  return back(R, "Saved. It shows on the website within a minute.");
+}
+export async function resetBlock(f: FormData) {
+  await requireAdmin();
+  const key = str(f, "key", 10) as BlockKey;
+  if (key in DEFAULT_TEXT) await userClient().from("site_blocks").delete().eq("key", key);
+  revalidatePath("/");
+  return back("/admin/blocks", "Back to the original text.");
+}

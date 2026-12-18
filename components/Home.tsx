@@ -9,6 +9,8 @@ import type { Photo } from "@/lib/photos";
 import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
 import Reviews from "./Reviews";
+import Inline from "./Inline";
+import type { Blocks } from "@/lib/blocks";
 import Reels, { type ReelView } from "./Reels";
 
 
@@ -28,7 +30,7 @@ function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
   const ph = photos[slugify(p.name)];
   // eslint-disable-next-line @next/next/no-img-element
   if (p.img) return <img src={p.img} alt={p.name} className="photo" loading="lazy" />;
-  return ph ? <img src={ph.src} alt={p.name} className="photo" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
+  return ph ? <img src={ph.src} alt={p.name} className="photo" loading="lazy" decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
 }
 
 function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]; start: number; onClose: () => void }) {
@@ -53,7 +55,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ blocks, reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -299,55 +301,36 @@ export default function Home({ reels = [], rank = {}, products, categories, phot
         </section>
         )}
 
+        {blocks.why.length > 0 && (
         <section className="why wrap" id="why" aria-labelledby="why-h">
           <div className="sec-head"><h2 id="why-h">Why Midhula Farm Hut</h2><p>A real fish farm in Thrissur, Kerala, run by people who keep these fish every day.</p></div>
           <div className="why-grid">
-            <div className="why-card"><i aria-hidden="true">🏡</i><b>A real farm, not a middleman</b><span>Nooluvally, Chembuchira post, Thrissur. You deal with the farm directly, on WhatsApp.</span></div>
-            <div className="why-card"><i aria-hidden="true">🎥</i><b>See before you pay</b><span>Ask for a real photo or a short video of the exact fish you will get. We are happy to send one.</span></div>
-            <div className="why-card"><i aria-hidden="true">🐠</i><b>Fish, shrimp, plants and food</b><span>Guppies, platies, swordtails, goldfish, cichlids, bettas, koi, shrimp, live plants and food in one place.</span></div>
-            <div className="why-card"><i aria-hidden="true">💬</i><b>Real people, quick replies</b><span>Tell us your tank and we will help you choose fish that suit it.</span></div>
-            <div className="why-card"><i aria-hidden="true">📱</i><b>Seen by thousands</b><span>28.7K followers on Instagram and 75K subscribers on YouTube watch our tanks every week.</span></div>
-            <div className="why-card"><i aria-hidden="true">✅</i><b>Clear rules</b><span>Our <a href="/p/refund-return-policy">refund and replacement policy</a> and <a href="/p/about-us">about page</a> are written in plain words.</span></div>
+            {blocks.why.map((w) => <div className="why-card" key={w.title}><i aria-hidden="true">{w.icon}</i><b>{w.title}</b><span><Inline text={w.text} /></span></div>)}
           </div>
         </section>
+        )}
 
+        {blocks.good.length > 0 && (
         <section className="gd wrap" aria-labelledby="gd-h">
           <h2 id="gd-h">Good to know before you order</h2>
           <div className="gd-grid">
-            <div className="gd-box"><h3>Choosing fish</h3><ul>
-              <li>Tell us your tank size and what fish you already keep. We will tell you what mixes well.</li>
-              <li>Price depends on size, age and the batch. Message us for today's price and stock.</li>
-              <li>Colours and patterns of real fish can differ a little from the pictures. All pictures here are AI-generated, so ask for a real photo.</li>
-            </ul></div>
-            <div className="gd-box"><h3>Delivery and payment</h3><ul>
-              <li>Tell us your place on WhatsApp. We confirm packing, delivery and the charge for your area.</li>
-              <li>We confirm the total and how to pay in the chat before anything is sent.</li>
-              <li>Please keep your phone with you on the delivery day so the fish are not left waiting.</li>
-            </ul></div>
-            <div className="gd-box"><h3>When the fish reach you</h3><ul>
-              <li>Open the bag soon. Float it in your tank for about 20 to 30 minutes so the water temperature matches.</li>
-              <li>Add a little tank water to the bag every 10 minutes, then gently release the fish. Do not pour the bag water into your tank.</li>
-              <li>Keep new fish in a separate tub for a few days if you can, and feed lightly on the first day.</li>
-              <li>If something is wrong, send a photo or video on WhatsApp the same day. See our refund and replacement policy.</li>
-            </ul></div>
+            {blocks.good.map((g) => <div className="gd-box" key={g.title}><h3>{g.title}</h3><ul>{g.items.map((x, i) => <li key={i}><Inline text={x} /></li>)}</ul></div>)}
           </div>
         </section>
+        )}
 
+        {blocks.faq.length > 0 && (
         <section className="faq wrap" id="faq" aria-labelledby="faq-h">
           <h2 id="faq-h">Questions people ask</h2>
-          <details><summary>Are the pictures real?</summary><p>No. The pictures on this website are AI-generated illustrations. Ask us on WhatsApp for a real photo or video of the fish in stock.</p></details>
-          <details><summary>How do I order?</summary><p>Tap Order on any fish. WhatsApp opens with the fish name already typed. We reply with stock, size, price and delivery.</p></details>
-          <details><summary>Why is there no price on some fish?</summary><p>Prices change with size and batch, so we tell you the current price when you message us.</p></details>
-          <details><summary>Can I visit the farm?</summary><p>Message us on WhatsApp first so we can tell you the best time to come. We are at Nooluvally, Chembuchira post, Thrissur.</p></details>
-          <details><summary>Do you deliver to my place?</summary><p>Send us your town and pin code on WhatsApp and we will tell you how the fish can reach you.</p></details>
-          <details><summary>What if a fish arrives sick or dead?</summary><p>Tell us on WhatsApp the same day with a photo or video. We handle it as written in our <a href="/p/refund-return-policy">refund and replacement policy</a>.</p></details>
+          {blocks.faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p><Inline text={f.a} /></p></details>)}
         </section>
+        )}
       </main>
 
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
       <footer id="contact">
         <div className="wrap foot">
-          <div><div className="brand"><img src={logo} alt="" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Guppies, platies, swordtails, cichlids, shrimp, plants and food.</p></div>
+          <div><div className="brand"><img src={logo} alt="" width={42} height={42} loading="lazy" /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Guppies, platies, swordtails, cichlids, shrimp, plants and food.</p></div>
           <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li>midhulafarmhut@gmail.com</li><li><a href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
           <div><h4>Follow</h4><ul><li><a href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">Instagram</a></li><li>YouTube, 75K subscribers</li></ul></div>
         </div>
