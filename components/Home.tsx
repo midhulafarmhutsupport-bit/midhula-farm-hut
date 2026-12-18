@@ -149,7 +149,13 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   }, [query, found.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((c) => [c.key, PRODUCTS.filter((p) => p.cat === c.key).length])), [PRODUCTS, CATEGORIES]);
 
-  const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // Bring the whole aquarium into view, just under the sticky header (so the header never covers the top of the tank).
+  const showStage = () => {
+    const el = stage.current; if (!el) return;
+    const head = document.querySelector<HTMLElement>("header.nav")?.getBoundingClientRect().height ?? 0;
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 10), behavior: "smooth" });
+  };
+  const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
   const step = (d: number) => { const i = inCat.findIndex((p) => p.name === sel.name); pick(inCat[(i + d + inCat.length) % inCat.length]); };
   const d = settings.whatsapp; const phoneTxt = d.startsWith("91") && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d;
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;
@@ -198,7 +204,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
               ) : (
               <div className="tank-wrap">
                 <Tank items={tankItems} selectedName={mixItems ? "" : sel.name} single={single && !mixItems} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
-                {TANKS.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>Change tank</button>}
+                {TANKS.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background" title="Change tank"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                 <div className="tank-tools">
                   <div className="seg" role="group" aria-label="Aquarium view">
                     <button type="button" className={"tool" + (single ? " on" : "")} aria-pressed={single} onClick={() => setSingle(true)}><svg viewBox="0 0 32 20" width="22" height="14" aria-hidden="true"><path fill="currentColor" d="M2 10C7 2 16 1 22 8l8-6v16l-8-6C16 19 7 18 2 10z" /><circle cx="9" cy="8.5" r="1.4" fill="#0a0d13" /></svg>Single fish</button>
