@@ -51,3 +51,12 @@ drop policy if exists "reel videos admin update" on storage.objects;
 create policy "reel videos admin update" on storage.objects for update to authenticated using (bucket_id='reel-videos' and is_admin());
 drop policy if exists "reel videos admin delete" on storage.objects;
 create policy "reel videos admin delete" on storage.objects for delete to authenticated using (bucket_id='reel-videos' and is_admin());
+
+-- Reviews: the owner can add a review a real customer sent by WhatsApp / Instagram etc. (with their permission). Shows where it came from.
+alter table reviews add column if not exists source text check (source is null or source in ('whatsapp','instagram','youtube','google','in person','website'));
+alter table reviews add column if not exists added_by uuid references auth.users(id);
+alter table reviews add column if not exists reviewed_on date;
+drop trigger if exists reviews_audit on reviews; create trigger reviews_audit after insert or update or delete on reviews for each row execute function log_change();
+grant insert (name, place, rating, body, status, source, added_by, reviewed_on) on reviews to authenticated;
+drop policy if exists "reviews admin add" on reviews;
+create policy "reviews admin add" on reviews for insert to authenticated with check (is_admin() and status = 'approved' and added_by = auth.uid() and source is not null);

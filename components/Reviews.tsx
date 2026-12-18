@@ -21,6 +21,7 @@ export default function Reviews({ reviews }: { reviews: Review[] }) {
             <div className="rev-top"><span className="rev-stars" role="img" aria-label={`${r.rating} out of 5 stars`}>{stars(r.rating)}</span><small>{when(r.created_at)}</small></div>
             <p>{r.body}</p>
             <b>{r.name}{r.place ? <span>, {r.place}</span> : null}</b>
+            {r.source && r.source !== "website" && <small className="rev-src">Shared with us on {r.source === "in person" ? "a visit to the farm" : r.source[0].toUpperCase() + r.source.slice(1)}</small>}
           </article>
         ))}
       </div>

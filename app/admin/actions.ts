@@ -516,3 +516,22 @@ export async function resetBlock(f: FormData) {
   revalidatePath("/");
   return back("/admin/blocks", "Back to the original text.");
 }
+
+// ---------- Add a real customer's review (with their permission) ----------
+export async function addReview(f: FormData) {
+  const me = await requireAdmin();
+  const R = "/admin/reviews";
+  const name = str(f, "name", 40), place = str(f, "place", 40), body = String(f.get("body") ?? "").replace(/\s+/g, " ").trim().slice(0, 600);
+  const rating = Number(str(f, "rating", 2)), source = str(f, "source", 20);
+  const on = str(f, "reviewed_on", 10);
+  if (f.get("consent") !== "on") return back(R, "Please tick the box to confirm this is a real customer's review and that they agreed to it.", true);
+  if (name.length < 2) return back(R, "Enter the customer's name", true);
+  if (body.length < 10) return back(R, "The review text must be at least 10 letters", true);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return back(R, "Choose a rating from 1 to 5", true);
+  if (!["whatsapp", "instagram", "youtube", "google", "in person"].includes(source)) return back(R, "Choose where the customer sent it", true);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(on) && new Date(on) <= new Date() ? on : null;
+  const { error } = await userClient().from("reviews").insert({ name, place: place || null, rating, body, status: "approved", source, added_by: me.id, reviewed_on: d });
+  if (error) return back(R, "Could not save the review", true);
+  revalidatePath("/");
+  return back(R, "Review added. It is on the website now.");
+}
