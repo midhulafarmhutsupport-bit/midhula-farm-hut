@@ -120,13 +120,6 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   const cur = useRef<{ slug: string; t: number } | null>(null);
   const endView = () => { const c = cur.current; cur.current = null; if (c) { const sec = (Date.now() - c.t) / 1000; if (sec >= 2) ev({ k: "dwell", s: c.slug, t: Math.min(sec, 300) }); } };
   const firstSel = useRef(true), shownSlug = useRef<string | null>(null);
-  const [liked, setLiked] = useState<string[]>([]);
-  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("mfh-likes") || "[]"); if (Array.isArray(v)) setLiked(v.filter((x) => typeof x === "string").slice(0, 300)); } catch {} }, []);
-  const toggleLike = (p: Product) => {
-    const slug = p.slug ?? slugify(p.name), on = liked.includes(slug), next = on ? liked.filter((x) => x !== slug) : [...liked, slug];
-    setLiked(next); try { localStorage.setItem("mfh-likes", JSON.stringify(next)); } catch {}
-    ev({ k: on ? "unlike" : "like", s: slug });
-  };
   useEffect(() => {
     if (firstSel.current) { firstSel.current = false; return; } // the fish shown when the page opens is not something the visitor chose
     const slug = sel.slug ?? slugify(sel.name);
@@ -231,7 +224,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
                     <span className="gal-c">{gal(sel).length} photos</span>
                   </div>
                 )}
-                <div className="act-row"><a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a><button type="button" className={"like" + (liked.includes(sel.slug ?? slugify(sel.name)) ? " on" : "")} aria-pressed={liked.includes(sel.slug ?? slugify(sel.name))} aria-label={liked.includes(sel.slug ?? slugify(sel.name)) ? "Remove like" : "Like this one"} onClick={() => toggleLike(sel)}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.4 1.1 4 2.2h4C14.6 6.1 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.500 16.400 12 21 12 21z" fill="currentColor" /></svg></button></div>
+                <div className="act-row"><a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a></div>
                 </div>
                 <div className="info-side">
                 <p className="note">{sel.desc || "Available at Midhula Farm Hut. Ask for current stock, size and delivery on WhatsApp."}</p>
