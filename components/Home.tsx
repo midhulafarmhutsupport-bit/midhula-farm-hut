@@ -169,7 +169,6 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
           <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a>{settings.showOffers && offers.length > 0 && <a href="#offers" className="nav-offer">Offers</a>}<a href="#why">About</a>{settings.showReviews && <a href="#reviews">Reviews</a>}<a href="#order">How to order</a><a href="#contact">Contact</a></nav>
-          <a className="btn btn-wa" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "nav")}>WhatsApp</a>
         </div>
         <div className="wrap topsearch" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSOpen(false); }}>
           <label className="ts-box"><span className="sr">Search fish, plants and food</span>
