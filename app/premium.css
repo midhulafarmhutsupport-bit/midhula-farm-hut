@@ -163,7 +163,7 @@ footer a { text-decoration: none; color: var(--fg); transition: color .2s; } foo
 .sticky-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; }
 .sticky-top .nav { position: relative; top: auto; background: color-mix(in srgb, var(--panel) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .25s, box-shadow .25s; }
 .sticky-top.scrolled .nav { border-bottom-color: var(--line); box-shadow: 0 1px 0 rgba(32, 35, 41, .03); }
-.ticker { background: #087443; }
+.ticker { background: #0a6fa3; }
 .tk-mega { flex: none; display: grid; place-items: center; margin-left: 12px; color: #fff; width: 26px; height: 26px; border-radius: 50%; background: var(--g); }
 .tk-list li { padding: 7px 26px; }
 .tk-x { width: 28px; height: 28px; margin: 0 8px 0 0; border: 0; background: rgba(255, 255, 255, .12); } .tk-x:hover { background: rgba(255, 255, 255, .24); }
@@ -239,3 +239,11 @@ footer { padding-bottom: 84px; }
 .blog-post { max-width: 760px; } .blog-cover { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 16px; margin: 18px 0 24px; }
 .blog-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; } .blog-tags span { padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); }
 .blog-more-posts { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); } .blog-more-posts h2 { font-size: 20px; } .blog-more-posts ul { padding-left: 18px; display: grid; gap: 6px; }
+
+.soc-tile { display: inline-grid; place-items: center; border-radius: 10px; color: #fff; flex: none; }
+.fw-ic { background: none !important; padding: 0; }
+.fw-ic .soc-tile { border-radius: 14px; }
+.f-social { display: grid; gap: 10px; } .f-social a, .f-social span { gap: 10px; }
+.f-map { display: inline-flex; align-items: center; gap: 6px; color: #f06db4 !important; font-weight: 600; }
+.fw-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin: 22px 0 0; color: var(--muted); font-size: 14px; } .fw-more a { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; text-decoration: none; } .fw-more a:hover { color: var(--amber); }
+footer .brand b, :root[data-theme] footer .brand b { color: #fff; }

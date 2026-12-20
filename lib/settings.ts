@@ -19,5 +19,5 @@ export const SETTINGS: Settings = {
   template: "Hi Midhula Farm Hut, I'm interested in: {product}{price}. Is it available?",
   buttonText: "Order on WhatsApp",
   announcement: null,
-  showReels: true, showReviews: true, showFollow: true, showHow: true, showTicker: true, showOffers: true, tickerStyle: TICKER_DEFAULT, theme: THEME_DEFAULT, youtubeUrl: null, showBlog: true,
+  showReels: true, showReviews: true, showFollow: true, showHow: true, showTicker: true, showOffers: true, tickerStyle: TICKER_DEFAULT, theme: THEME_DEFAULT, youtubeUrl: "https://www.youtube.com/channel/UCUtYMR_G5RFADsxhUkESfoQ", showBlog: true,
 };

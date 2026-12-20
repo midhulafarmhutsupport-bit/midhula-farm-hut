@@ -51,7 +51,7 @@ export async function getContent(): Promise<Content> {
     const settings: Settings = s ? {
       showPrices: s.show_prices, enquiryOnly: s.enquiry_only, floatingWhatsApp: s.floating_whatsapp, whatsapp: s.whatsapp,
       template: s.message_template, buttonText: s.order_button_text, announcement: s.announcement,
-      showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true, showTicker: s.show_ticker ?? true, showOffers: s.show_offers ?? true, tickerStyle: cleanTicker(s.ticker_style), youtubeUrl: /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(s.youtube_url ?? "") ? s.youtube_url! : null, showBlog: s.show_blog ?? true, theme: cleanTheme(s.theme),
+      showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true, showTicker: s.show_ticker ?? true, showOffers: s.show_offers ?? true, tickerStyle: cleanTicker(s.ticker_style), youtubeUrl: /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(s.youtube_url ?? "") ? s.youtube_url! : SETTINGS.youtubeUrl, showBlog: s.show_blog ?? true, theme: cleanTheme(s.theme),
     } : SETTINGS;
     return { products: out, settings, categories, live: true };
   } catch {

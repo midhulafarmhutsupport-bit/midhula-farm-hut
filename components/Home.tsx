@@ -13,6 +13,8 @@ import Inline from "./Inline";
 import SiteTheme from "./SiteTheme";
 import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
+import { SocialTile } from "./SocialIcon";
+import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
 import type { Offer } from "@/lib/offers";
 import { careFor } from "@/lib/care";
@@ -204,11 +206,6 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
             <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSOpen(true); }} onFocus={() => setSOpen(true)} onKeyDown={(e) => { if (e.key === "Escape") setSOpen(false); }} placeholder="Search fish, plants or food..." enterKeyHint="search" autoComplete="off" />
             {query && <button type="button" className="ts-x" aria-label="Clear search" onClick={() => { setQuery(""); setSOpen(false); }}>&times;</button>}
           </label>
-          {sOpen && !query.trim() && (
-            <div className="ts-res ts-sug" role="group" aria-label="Browse by category">
-              <div>{CATEGORIES.slice(0, 8).map((c) => <a key={c.key} href="#shop" onMouseDown={(e) => e.preventDefault()} onClick={() => { setShopCat(c.key); setSOpen(false); }}>{c.label}</a>)}</div>
-            </div>
-          )}
           {sOpen && query.trim() && (
             <div className="ts-res" role="listbox" aria-label="Search results">
               {found.slice(0, 7).map((p) => (
@@ -356,10 +353,11 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
         <section className="follow wrap" aria-labelledby="follow-h">
           <div className="fw-head"><h2 id="follow-h">Watch the Farm. See the Fish.</h2><p>New batches, tank tours and farm life every week on Instagram and YouTube.</p></div>
           <div className="fw-grid">
-            <div className="fw-card"><span className="fw-ic fw-ig"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /></svg></span><b>28.7K+</b><span>Instagram followers</span><a className="btn btn-main" href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">Follow Instagram</a></div>
-            <div className="fw-card"><span className="fw-ic fw-yt"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></svg></span><b>75K+</b><span>YouTube subscribers</span>{settings.youtubeUrl && <a className="btn btn-yt" href={settings.youtubeUrl} target="_blank" rel="noreferrer">Subscribe on YouTube</a>}</div>
+            <div className="fw-card"><span className="fw-ic"><SocialTile name="instagram" size={52} /></span><b>28.7K+</b><span>Instagram followers</span><a className="btn btn-main" href={SOCIAL.instagram} target="_blank" rel="noreferrer">Follow Instagram</a></div>
+            <div className="fw-card"><span className="fw-ic"><SocialTile name="youtube" size={52} /></span><b>75K+</b><span>YouTube subscribers</span>{settings.youtubeUrl && <a className="btn btn-yt" href={settings.youtubeUrl} target="_blank" rel="noreferrer">Subscribe on YouTube</a>}</div>
             <div className="fw-card"><span className="fw-ic fw-po"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg></span><b>1,560+</b><span>Instagram posts</span><a className="btn btn-ghost" href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">See the posts</a></div>
           </div>
+          <p className="fw-more"><span>Also find us on</span><a href={SOCIAL.facebook} target="_blank" rel="noreferrer"><SocialTile name="facebook" size={26} />Facebook</a><a href={SOCIAL.threads} target="_blank" rel="noreferrer"><SocialTile name="threads" size={26} />Threads</a></p>
         </section>
         )}
 
@@ -434,8 +432,8 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
         <div className="wrap foot">
           <div className="f-brand"><div className="brand"><img src={logo} alt="" width={42} height={42} loading="lazy" /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Your trusted destination for ornamental fish, aquatic plants and aquarium essentials.</p></div>
           <nav aria-label="Quick links"><h4>Quick Links</h4><ul>{([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"]] as string[][]).map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}{settings.showBlog && posts.length > 0 && <li><a href="/blog">Blog</a></li>}</ul></nav>
-          <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li><a href="mailto:midhulafarmhut@gmail.com">midhulafarmhut@gmail.com</a></li><li>Nooluvally, Chembuchira post, Thrissur</li><li><a className="f-wa" href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
-          <div><h4>Follow Us</h4><ul className="f-social"><li><a href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /></svg>Instagram</a></li><li><span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></svg>YouTube, 75K subscribers</span></li></ul></div>
+          <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li><a href="mailto:midhulafarmhut@gmail.com">midhulafarmhut@gmail.com</a></li><li>Nooluvally, Chembuchira post, Thrissur<br /><a className="f-map" href={SOCIAL.map} target="_blank" rel="noreferrer">View on Google Maps &rarr;</a></li><li><a className="f-wa" href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
+          <div><h4>Follow Us</h4><ul className="f-social">{([["instagram", "Instagram", SOCIAL.instagram], ["youtube", "YouTube", settings.youtubeUrl || SOCIAL.youtube], ["facebook", "Facebook", SOCIAL.facebook], ["threads", "Threads", SOCIAL.threads]] as const).map(([k, label, href]) => <li key={k}><a href={href} target="_blank" rel="noreferrer"><SocialTile name={k} size={30} />{label}</a></li>)}</ul></div>
         </div>
         <div className="wrap legal"><p>&copy; {new Date().getFullYear()} Midhula Farm Hut. All pictures on this website are AI-generated illustrations.</p>{pages.length > 0 && <nav className="foot-links" aria-label="Policies">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}</div>
       </footer>
