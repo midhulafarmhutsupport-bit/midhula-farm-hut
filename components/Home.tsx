@@ -250,7 +250,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
                     <span className="gal-c">{gal(sel).length} photos</span>
                   </div>
                 )}
-                <div className="act-row"><a className="btn btn-main" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a></div>
+                <div className="act-row"><a className="btn btn-wa" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a></div>
                 </div>
                 <div className="info-side">
                 <p className="note">{sel.desc || "Available at Midhula Farm Hut. Ask for current stock, size and delivery on WhatsApp."}</p>

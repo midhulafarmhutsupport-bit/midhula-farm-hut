@@ -33,8 +33,8 @@ export default function ThemeForm({ initial }: { initial: Theme }) {
         {THEME_PRESETS.map((p) => <button key={p.name} type="button" className="sec sm" onClick={() => { setT({ ...t, ...p.t }); setMsg(""); }}>{p.name}</button>)}
       </div>
       <div className="adm-tkgrid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
-        {col("accent", "Main green", "Active tabs, icons, underline")}
-        {col("accent2", "Deep green", "Buttons and text on white")}
+        {col("accent", "Brand colour", "Buttons, active tab, underline")}
+        {col("accent2", "Deep shade", "Hover and small text on white")}
         {col("bg", "Page background", "Dark screen only")}
         {col("panel", "Card colour", "Dark screen only")}
         {col("text", "Text colour", "Dark screen only")}

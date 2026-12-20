@@ -21,9 +21,10 @@ export const BODY_FONTS = {
   poppins: { label: "Poppins (default)", css: '"Poppins"', g: "Poppins:wght@400;500;600;700", fb: "system-ui, sans-serif" },
   lora: { label: "Lora (serif)", css: '"Lora"', g: "Lora:wght@400;500;700", fb: "Georgia, serif" },
 } as const;
-export const THEME_DEFAULT: Theme = { accent: "#16a34a", accent2: "#15803d", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef", fontHead: "poppins", fontBody: "poppins", mode: "light" };
+export const THEME_DEFAULT: Theme = { accent: "#d52a91", accent2: "#bf2680", bg: "#1a1a1e", panel: "#25252a", text: "#f7f8fa", fontHead: "poppins", fontBody: "poppins", mode: "light" };
 export const THEME_PRESETS: { name: string; t: Partial<Theme> }[] = [
-  { name: "Premium green (default)", t: { accent: "#16a34a", accent2: "#15803d", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef" } },
+  { name: "Midhula brand (default)", t: { accent: "#d52a91", accent2: "#bf2680", bg: "#1a1a1e", panel: "#25252a", text: "#f7f8fa" } },
+  { name: "Premium green", t: { accent: "#28a653", accent2: "#1e8a43", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef" } },
   { name: "Ocean blue", t: { accent: "#0ea5e9", accent2: "#0369a1", bg: "#07111c", panel: "#0e1c2c", text: "#eef6ff" } },
   { name: "Teal", t: { accent: "#14b8a6", accent2: "#0f766e", bg: "#08130f", panel: "#0f1f1a", text: "#effaf6" } },
   { name: "Sunset orange", t: { accent: "#f97316", accent2: "#c2410c", bg: "#120b09", panel: "#1e1411", text: "#fff3ec" } },
@@ -53,15 +54,15 @@ export function fontHref(t: Theme): string | null {
 /** CSS variables for the theme. Same names the site stylesheet already uses. */
 export function themeVars(t: Theme): Record<string, string> {
   return {
-    "--g": t.accent, "--g-btn": t.accent2, "--grad": t.accent2, "--blue": t.accent, "--leaf": t.accent,
+    "--g": t.accent, "--g-btn": t.accent, "--g-hover": t.accent2, "--grad": t.accent,
     "--ink": t.bg, "--panel": t.panel, "--panel2": mix(t.panel, t.text, 0.05), "--line": mix(t.panel, t.text, 0.14),
-    "--fg": t.text, "--muted": mix(t.text, t.bg, 0.36), "--silver": mix(t.text, t.bg, 0.1), "--amber": t.accent, "--magenta": t.accent,
+    "--fg": t.text, "--muted": mix(t.text, t.bg, 0.36), "--silver": mix(t.text, t.bg, 0.1), "--amber": mix(t.accent, "#ffffff", 0.18), "--magenta": t.accent,
     "--g-light": mix(t.panel, t.accent, 0.18),
     "--font-d": `${HEAD_FONTS[t.fontHead].css}, ${HEAD_FONTS[t.fontHead].fb}`, "--font-b": `${BODY_FONTS[t.fontBody].css}, ${BODY_FONTS[t.fontBody].fb}`,
   };
 }
 const css = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(";");
-const lightVars = (t: Theme): Record<string, string> => ({ "--g": t.accent, "--g-btn": t.accent2, "--grad": t.accent2, "--amber": t.accent2, "--magenta": t.accent2, "--g-light": mix("#ffffff", t.accent, 0.16) });
+const lightVars = (t: Theme): Record<string, string> => ({ "--g": t.accent, "--g-btn": t.accent, "--g-hover": t.accent2, "--grad": t.accent, "--amber": t.accent2, "--magenta": t.accent, "--g-light": mix("#ffffff", t.accent, 0.16) });
 /** Stylesheet text for the live site. Empty for the default theme. Light mode keeps white and soft grey; only the colours and fonts carry over. */
 export function themeCss(t: Theme): string {
   const D = THEME_DEFAULT;

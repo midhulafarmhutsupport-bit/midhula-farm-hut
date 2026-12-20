@@ -7,7 +7,7 @@ export type TickerStyle = {
 };
 export const TICKER_DEFAULT: TickerStyle = {
   dir: "ltr", speed: "slow", font: "body", size: "s", weight: "500", upper: false,
-  text: "#ffffff", bg1: "#14532d", bg2: "#14532d", border: "#4ade80", borderW: 0, borderStyle: "solid", blink: "none", icon: "dot",
+  text: "#ffffff", bg1: "#25252a", bg2: "#25252a", border: "#d52a91", borderW: 0, borderStyle: "solid", blink: "none", icon: "dot",
 };
 export const TICKER_FONTS: Record<TickerStyle["font"], { label: string; css: string }> = {
   body: { label: "Clean (default)", css: 'var(--font-b), system-ui, sans-serif' },
@@ -17,8 +17,9 @@ export const TICKER_FONTS: Record<TickerStyle["font"], { label: string; css: str
   script: { label: "Handwritten", css: '"Segoe Script", "Brush Script MT", "Comic Sans MS", cursive' },
 };
 export const TICKER_PRESETS: { name: string; s: Partial<TickerStyle> }[] = [
-  { name: "Dark green", s: { text: "#ffffff", bg1: "#14532d", bg2: "#14532d", border: "#4ade80", borderW: 0, borderStyle: "solid", blink: "none" } },
+  { name: "Dark green", s: { text: "#ffffff", bg1: "#25252a", bg2: "#25252a", border: "#d52a91", borderW: 0, borderStyle: "solid", blink: "none" } },
   { name: "Sale red", s: { text: "#ffffff", bg1: "#b4121b", bg2: "#e0301e", border: "#ffd166", borderW: 2, borderStyle: "dashed", blink: "flash", upper: true, weight: "800" } },
+  { name: "Magenta", s: { text: "#ffffff", bg1: "#d52a91", bg2: "#bf2680", border: "#ffffff", borderW: 0, borderStyle: "solid", blink: "none" } },
   { name: "Fresh green", s: { text: "#06210f", bg1: "#35e07a", bg2: "#9af0b9", border: "#0f7a3b", borderW: 1, borderStyle: "solid", blink: "none" } },
   { name: "Gold", s: { text: "#2a1b00", bg1: "#ffcf4a", bg2: "#ffb300", border: "#7a5200", borderW: 2, borderStyle: "double", blink: "soft" } },
   { name: "Night", s: { text: "#dfe3ee", bg1: "#0d1018", bg2: "#121722", border: "#283046", borderW: 1, borderStyle: "solid", blink: "none" } },
