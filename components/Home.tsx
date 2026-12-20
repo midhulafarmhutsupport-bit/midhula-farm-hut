@@ -18,6 +18,8 @@ import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
 import type { Offer } from "@/lib/offers";
 import { careFor } from "@/lib/care";
+import { kindOf, isFish, VIEW_LABEL } from "@/lib/kind";
+import ProductPreview from "./ProductPreview";
 import type { Blocks } from "@/lib/blocks";
 import Reels, { type ReelView } from "./Reels";
 
@@ -67,6 +69,8 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
+  const FISH_CATS = CATEGORIES.filter((c) => kindOf(c.key) === "fish"); // the aquarium only ever lists fish types
+  const [prev, setPrev] = useState<Product | null>(null);
   const wa = (text: string) => `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`;
   // Photos uploaded in the admin panel come first, then the ones shipped with the site. A gallery needs 2 or more.
   const gal = (p: Product) => { const l = p.mix ? p.mix.map((n) => photos[slugify(n)]?.src).filter((x): x is string => !!x) : [...(p.imgs ?? []), ...(gallery[slugify(p.name)] ?? [])]; return l.length >= 2 ? l : undefined; };
@@ -98,7 +102,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
   const [shopCat, setShopCat] = useState("All");
   const stage = useRef<HTMLElement>(null);
 
-  const inCat = useMemo(() => PRODUCTS.filter((p) => p.cat === cat), [cat]);
+  const inCat = useMemo(() => PRODUCTS.filter((p) => isFish(p) && p.cat === cat), [cat]); // eslint-disable-line react-hooks/exhaustive-deps
   // In the whole-tank view show only fish that have real photos once there are enough of them, so photos and drawings do not mix.
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
   // Whole Aquarium shows a few fish at a time: the most popular first (orders, likes, views), then the newest. "Next fish" shows the following group.
@@ -108,7 +112,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
   useEffect(() => { const f = () => setPerView(window.innerWidth < 700 ? 6 : 9); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
   const nPages = Math.max(1, Math.ceil(ranked.length / perView)), wpage = Math.min(wp, nPages - 1);
   useEffect(() => { setWp(0); }, [cat, single, perView]);
-  const mixItems = sel.mix ? sel.mix.map((n) => products.find((x) => x.name === n)).filter((x): x is Product => !!x) : null;
+  const mixItems = sel.mix ? sel.mix.map((n) => products.find((x) => x.name === n)).filter((x): x is Product => !!x && isFish(x)) : null;
   const tankItems = single ? (mixItems ?? [sel]) : ranked.slice(wpage * perView, wpage * perView + perView);
   const labelOf = (k: string) => (CATEGORIES.find((c) => c.key === k)?.label ?? k).toLowerCase();
   const matches = (p: Product) => searchScore(query, p.name, labelOf(p.cat)) > 0;
@@ -142,7 +146,6 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [settings.showOffers, settings.showReviews, offers.length]);
-  const noTank = sel.cat === "Food"; // fish food is not shown inside the aquarium
 
   // Anonymous statistics for the owner: fish opened, liked, time spent, searches that found nothing. No names or phone numbers.
   const evq = useRef<{ k: string; s?: string; t?: number; q?: string }[]>([]);
@@ -178,7 +181,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
     const head = document.querySelector<HTMLElement>(".sticky-top")?.getBoundingClientRect().height ?? 0;
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 10), behavior: "smooth" });
   };
-  const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
+  const pick = (p: Product, scroll?: boolean) => { if (!isFish(p)) { setPrev(p); return; } /* plants, food and accessories never enter the aquarium */ setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
   const step = (d: number) => { const i = inCat.findIndex((p) => p.name === sel.name); pick(inCat[(i + d + inCat.length) % inCat.length]); };
   const d = settings.whatsapp; const phoneTxt = d.startsWith("91") && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d;
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;
@@ -226,11 +229,6 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
         <section className="hero" id="aquarium" ref={stage as any}>
           <div className="wrap">
             <div className="stage">
-              {noTank ? (
-                <div className="food-show">
-                  <div className="food-pic"><Pic p={sel} photos={photos} /></div>
-                </div>
-              ) : (
               <div className="tank-wrap">
                 <Tank items={tankItems} selectedName={mixItems ? "" : sel.name} single={single && !mixItems} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
                 {TANKS.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background" title="Change tank"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
@@ -242,7 +240,6 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
                   {!single && nPages > 1 && <button type="button" className="tool next" onClick={() => setWp((wpage + 1) % nPages)} aria-label="Show the next group of fish">Next fish<span className="np">{wpage + 1}/{nPages}</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                 </div>
               </div>
-              )}
               <aside className="info" aria-live="polite">
                 <div className="info-head">
                   <span className="chip-cat">{catLabel}</span>
@@ -282,7 +279,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
             </div>
 
             <div className="tabs" role="tablist" aria-label="Fish type">
-              {CATEGORIES.map((c) => <button key={c.key} role="tab" aria-selected={cat === c.key} className={"tab" + (cat === c.key ? " on" : "")} onClick={() => { setCat(c.key); const f = PRODUCTS.find((p) => p.cat === c.key); if (f) { setSel(f); setSingle(true); } }}>{c.label}</button>)}
+              {FISH_CATS.map((c) => <button key={c.key} role="tab" aria-selected={cat === c.key} className={"tab" + (cat === c.key ? " on" : "")} onClick={() => { setCat(c.key); const f = PRODUCTS.find((p) => isFish(p) && p.cat === c.key); if (f) { setSel(f); setSingle(true); } }}>{c.label}</button>)}
             </div>
             <div className="rail">
               {inCat.map((p) => (
@@ -331,13 +328,13 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
           <div className="grid">
             {shop.map((p) => (
               <article className="card" key={p.name}>
-                <button type="button" className="card-art" onClick={() => pick(p, true)} aria-label={`See ${p.name} in the aquarium`}><Pic p={p} photos={photos} /></button>
+                <button type="button" className="card-art" onClick={() => pick(p, true)} aria-label={`${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}><Pic p={p} photos={photos} /></button>
                 {gal(p) && <button type="button" className="card-photos" onClick={() => openGal(p)} aria-label={`View ${gal(p).length} photos of ${p.name}`}>{gal(p).length} photos</button>}
                 <div className="card-body">
                   <h3>{p.name}</h3>
                   <Price p={p} show={showP} />
                   <div className="card-act">
-                    <button type="button" className="btn btn-ghost sm" onClick={() => pick(p, true)}>{p.cat === "Food" ? "View" : "See it swim"}</button>
+                    <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{VIEW_LABEL[kindOf(p.cat)]}</button>
                     <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}>{orderLabel(p, true)}</a>
                   </div>
                 </div>
@@ -427,6 +424,8 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
         )}
       </main>
 
+      {prev && (() => { const k = slugify(prev.name), imgs = Array.from(new Set([...(prev.imgs ?? []), ...(prev.img ? [prev.img] : []), ...(gallery[k] ?? []), ...(photos[k] ? [photos[k].src] : [])])); const c = careFor(prev);
+        return <ProductPreview p={prev} images={imgs} price={<Price p={prev} show={showP} />} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? c.facts.slice(0, 5) as [string, string][] : []} />; })()}
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
       <footer id="contact">
         <div className="wrap foot">

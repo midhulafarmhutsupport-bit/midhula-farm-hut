@@ -9,7 +9,7 @@ import { imageUrl } from "./supabase/env";
 type Row = {
   slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null;
   show_price: boolean | null; stock: number | null; availability: Avail; published: boolean; description: string | null;
-  image_path: string | null; sort_order: number;
+  image_path: string | null; sort_order: number; brand?: string | null; pack_size?: string | null; specs?: string | null;
 };
 type SRow = { ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean; youtube_url?: string | null; show_blog?: boolean };
 
@@ -28,6 +28,7 @@ export async function getContent(): Promise<Content> {
     const [pr, st, ct, ph] = await Promise.all([db.from("products").select("*"), db.from("settings").select("*").eq("id", 1).maybeSingle(), db.from("categories").select("*").order("sort_order").order("created_at"), db.from("product_photos").select("slug,path").order("sort_order").order("created_at")]);
     if (pr.error || st.error) return fallback;
     const categories: Category[] = [...CATEGORIES, ...((ct.data ?? []) as { key: string; label: string; blurb: string | null }[]).map((c) => ({ key: c.key, label: c.label, blurb: c.blurb ?? "" }))];
+    VALID_CATS = new Set(categories.map((c) => c.key));
     const rows = new Map((pr.data as Row[]).map((r) => [r.slug, r]));
     const used = new Set<string>();
     const out: Product[] = [];
@@ -59,6 +60,7 @@ export async function getContent(): Promise<Content> {
   }
 }
 
+let VALID_CATS = new Set<string>();
 function apply(p: Product, r: Row): Product {
   const price = num(r.price) ?? p.price;
   const hide = r.show_price === false;
@@ -69,6 +71,8 @@ function apply(p: Product, r: Row): Product {
     avail: r.availability,
     left: r.availability === "few_left" && r.stock && r.stock > 0 ? r.stock : undefined,
     desc: r.description || undefined,
-    img: imageUrl(r.image_path),
+    brand: r.brand || undefined, pack: r.pack_size || undefined, specs: r.specs || undefined,
+    cat: r.cat && VALID_CATS.has(r.cat) ? r.cat : p.cat,
+    img: imageUrl(r.image_path) ?? p.img,
   };
 }

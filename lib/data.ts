@@ -5,7 +5,7 @@ export const WHATSAPP = "918129120437";
 export type Art = { t: string; a: string; b: string; c: string; p: string };
 export type Avail = "in_stock" | "few_left" | "out_of_stock" | "coming_soon";
 // Optional fields below only come from the admin panel database.
-export type Product = { name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; img?: string; imgs?: string[]; mix?: string[] };
+export type Product = { name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; brand?: string; pack?: string; specs?: string; img?: string; imgs?: string[]; mix?: string[] };
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export type Category = { key: string; label: string; blurb: string };
@@ -21,6 +21,7 @@ export const CATEGORIES: Category[] = [
   { key: "Shrimp", label: "Shrimp and crayfish", blurb: "Tank cleaners and showpieces" },
   { key: "Plant", label: "Live plants", blurb: "Green up your tank" },
   { key: "Food", label: "Fish food", blurb: "Live and dry feed" },
+  { key: "Accessory", label: "Aquarium accessories", blurb: "Nets and tank essentials" },
 ];
 
 const g = (name: string, a: string, b: string, c: string, p: string, price?: number): Product => ({ name, cat: "Guppy", price, art: { t: "guppy", a, b, c, p } });
@@ -236,6 +237,8 @@ export const PRODUCTS: Product[] = [
   pt("Water lettuce", "#6fcf5a", "#c8f5a8", "lily", undefined, ["water-lettuce"]),
   fd("Osi artemia flakes food", "#c8431f", undefined, "/food/osi-artemia-flakes-food.webp"),
   fd("Flakes food", "#e8923a", 100, "/food/flakes-food.webp"),
-  fd("Moina", "#8a5a3a", 50),
-  fd("Moina net", "#4aa3c8"),
+  fd("Moina", "#8a5a3a", 50, "/food/moina.webp"),
+  fd("Brown pellet food", "#8a6a2a", undefined, "/food/pellet-food-brown.webp"),
+  fd("Red pellet food", "#b0451f", undefined, "/food/pellet-food-red.webp"),
+  { name: "Moina net", cat: "Accessory", art: { t: "food", a: "#4aa3c8", b: "#4aa3c8", c: "#fff", p: "solid" }, img: "/accessories/moina-net.webp" },
 ];

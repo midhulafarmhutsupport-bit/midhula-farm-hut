@@ -3,12 +3,14 @@ import { userClient } from "@/lib/supabase/server";
 import { imageUrl } from "@/lib/supabase/env";
 import AdminShell from "@/components/AdminShell";
 import PhotoUploader from "@/components/PhotoUploader";
+import ProductAddFields from "@/components/ProductAddFields";
+import { kindOf } from "@/lib/kind";
 import { PRODUCTS, slugify } from "@/lib/data";
 import { loadGalleryAll, loadPhotos } from "@/lib/photos";
 import { allCategories } from "@/lib/admin/categories";
 import { addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
-type Row = { slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; stock: number | null; availability: string; published: boolean; image_path: string | null };
+type Row = { slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
@@ -70,7 +72,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
         <summary><b>+ Add a new product</b></summary>
         <form action={addProduct}>
           <label>Name</label><input name="name" required maxLength={80} />
-          <label>Type</label><select name="cat" required>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+          <ProductAddFields cats={CATEGORIES.map((c) => ({ key: c.key, label: c.label }))} />
           <label>Price (₹)</label><input className="num" name="price" inputMode="decimal" />
           <label>Stock (number)</label><input className="num" name="stock" inputMode="numeric" />
           <label>Description (optional)</label><textarea name="description" maxLength={1000} />
@@ -89,7 +91,14 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
               const total = mine.length + g.length + (cut ? 1 : 0);
               return (
                 <tr key={p.slug}>
-                  <td><b>{p.name}</b><br /><small>{CATEGORIES.find((c) => c.key === p.cat)?.label}{p.custom && " · added by you"}</small></td>
+                  <td><b>{p.name}</b><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
+                    <details><summary>Type and details</summary>
+                      <label>Type</label><select form={fid} name="cat" defaultValue={r?.cat ?? p.cat}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+                      <label>Description</label><textarea form={fid} name="description" defaultValue={r?.description ?? ""} maxLength={1000} rows={3} />
+                      {kindOf(r?.cat ?? p.cat) === "food" && <><label>Brand</label><input form={fid} name="brand" defaultValue={r?.brand ?? ""} maxLength={60} /><label>Pack size</label><input form={fid} name="pack_size" defaultValue={r?.pack_size ?? ""} maxLength={40} /></>}
+                      {kindOf(r?.cat ?? p.cat) === "gear" && <><label>Specifications (one per line)</label><textarea form={fid} name="specs" defaultValue={r?.specs ?? ""} maxLength={800} rows={3} /></>}
+                      <small className="adm-muted">Click Save at the end of the row.</small>
+                    </details></td>
                   <td className="adm-photos">
                     <div className="adm-thumbs">
                       {/* eslint-disable @next/next/no-img-element */}

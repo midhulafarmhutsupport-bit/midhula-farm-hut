@@ -74,7 +74,7 @@ function baseCare(p: Product): Care | null {
       return PLANT;
     case "Food":
       if (/moina/.test(n)) return FOOD_LIVE;
-      if (/net/.test(n)) return null;
+      if (/net|pellet/.test(n)) return null;
       return FOOD_DRY(/artemia/.test(n) ? "Dry flakes with artemia" : "Dry flakes");
     default: return null;
   }

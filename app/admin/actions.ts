@@ -58,8 +58,15 @@ export async function saveProduct(f: FormData) {
   if (price !== null && offer !== null && offer > price) return back(back_, "Offer price must be lower than the price", true);
   const availability = str(f, "availability", 20);
   if (!AVAIL.includes(availability)) return back(back_, "Bad availability", true);
+  const cat = str(f, "cat", 30);
+  if (cat && !(await allCategories()).some((c) => c.key === cat)) return back(back_, "Unknown type", true);
   const row = {
     slug, price, offer_price: offer, stock, availability,
+    ...(cat ? { cat } : {}),
+    ...(f.has("description") ? { description: str(f, "description", 1000) || null } : {}),
+    ...(f.has("brand") ? { brand: str(f, "brand", 60) || null } : {}),
+    ...(f.has("pack_size") ? { pack_size: str(f, "pack_size", 40) || null } : {}),
+    ...(f.has("specs") ? { specs: str(f, "specs", 800) || null } : {}),
     published: f.get("published") === "on", show_price: f.get("show_price") === "on" ? null : false, updated_by: me.id,
   };
   const { error } = await sb.from("products").upsert(row, { onConflict: "slug" });
@@ -95,7 +102,7 @@ export async function addProduct(f: FormData) {
   const price = money(f, "price"), stock = whole(f, "stock");
   if ([price, stock].some((v) => typeof v === "number" && Number.isNaN(v))) return back(R, "Enter valid numbers", true);
   const { error } = await userClient().from("products").insert({
-    slug, is_custom: true, name, cat, price, stock, description: str(f, "description", 1000) || null,
+    slug, is_custom: true, name, cat, price, stock, description: str(f, "description", 1000) || null, brand: str(f, "brand", 60) || null, pack_size: str(f, "pack_size", 40) || null, specs: str(f, "specs", 800) || null,
     availability: "in_stock", published: true, updated_by: me.id,
   });
   if (error) return back(R, error.code === "23505" ? "That product already exists" : "Could not add", true);
