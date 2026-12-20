@@ -11,7 +11,7 @@ type Row = {
   show_price: boolean | null; stock: number | null; availability: Avail; published: boolean; description: string | null;
   image_path: string | null; sort_order: number;
 };
-type SRow = { ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean };
+type SRow = { ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean; youtube_url?: string | null; show_blog?: boolean };
 
 export type Content = { products: Product[]; settings: Settings; categories: Category[]; live: boolean };
 const DEFAULT_ART = { t: "guppy", a: "#9fd3ff", b: "#2f7bff", c: "#bfe3ff", p: "solid" };
@@ -51,7 +51,7 @@ export async function getContent(): Promise<Content> {
     const settings: Settings = s ? {
       showPrices: s.show_prices, enquiryOnly: s.enquiry_only, floatingWhatsApp: s.floating_whatsapp, whatsapp: s.whatsapp,
       template: s.message_template, buttonText: s.order_button_text, announcement: s.announcement,
-      showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true, showTicker: s.show_ticker ?? true, showOffers: s.show_offers ?? true, tickerStyle: cleanTicker(s.ticker_style), theme: cleanTheme(s.theme),
+      showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true, showTicker: s.show_ticker ?? true, showOffers: s.show_offers ?? true, tickerStyle: cleanTicker(s.ticker_style), youtubeUrl: /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(s.youtube_url ?? "") ? s.youtube_url! : null, showBlog: s.show_blog ?? true, theme: cleanTheme(s.theme),
     } : SETTINGS;
     return { products: out, settings, categories, live: true };
   } catch {

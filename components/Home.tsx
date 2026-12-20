@@ -61,7 +61,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
 }
 
 
-export default function Home({ offers = [], blocks, reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ posts = [], offers = [], blocks, reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { posts?: { slug: string; title: string; excerpt: string; cover: string | null; category: string; date: string; mins: number }[]; offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -206,7 +206,6 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
           </label>
           {sOpen && !query.trim() && (
             <div className="ts-res ts-sug" role="group" aria-label="Browse by category">
-              <p>Browse</p>
               <div>{CATEGORIES.slice(0, 8).map((c) => <a key={c.key} href="#shop" onMouseDown={(e) => e.preventDefault()} onClick={() => { setShopCat(c.key); setSOpen(false); }}>{c.label}</a>)}</div>
             </div>
           )}
@@ -328,7 +327,6 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
         <section className="shop wrap" id="shop" aria-labelledby="shop-h">
           <div className="sec-head">
             <div><h2 id="shop-h">Full catalogue</h2><p>{shop.length} items. Names and prices follow our WhatsApp catalogue.</p></div>
-            <label className="search"><span className="sr">Search the catalogue</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search guppy, swordtail, plant" /></label>
           </div>
           <div className="chips">
             {["All", ...CATEGORIES.map((c) => c.key)].map((k) => <button key={k} type="button" className={"chip" + (shopCat === k ? " on" : "")} onClick={() => setShopCat(k)}>{k === "All" ? "All" : CATEGORIES.find((c) => c.key === k).label}</button>)}
@@ -355,13 +353,13 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
         {settings.showReviews && <Reviews reviews={reviews} />}
 
         {settings.showFollow && (
-        <section className="follow wrap" aria-label="Midhula on social media">
-          <div>
-            <h2>Watch the farm</h2>
-            <p>New batches, tank tours and farm life every week on Instagram and YouTube.</p>
-            <a className="btn btn-main" href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">Follow @midhula_farm_hut</a>
+        <section className="follow wrap" aria-labelledby="follow-h">
+          <div className="fw-head"><h2 id="follow-h">Watch the Farm. See the Fish.</h2><p>New batches, tank tours and farm life every week on Instagram and YouTube.</p></div>
+          <div className="fw-grid">
+            <div className="fw-card"><span className="fw-ic fw-ig"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /></svg></span><b>28.7K+</b><span>Instagram followers</span><a className="btn btn-main" href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">Follow Instagram</a></div>
+            <div className="fw-card"><span className="fw-ic fw-yt"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></svg></span><b>75K+</b><span>YouTube subscribers</span>{settings.youtubeUrl && <a className="btn btn-yt" href={settings.youtubeUrl} target="_blank" rel="noreferrer">Subscribe on YouTube</a>}</div>
+            <div className="fw-card"><span className="fw-ic fw-po"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg></span><b>1,560+</b><span>Instagram posts</span><a className="btn btn-ghost" href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">See the posts</a></div>
           </div>
-          <div className="nums"><div><b>28.7K</b><span>Instagram followers</span></div><div><b>75K</b><span>YouTube subscribers</span></div><div><b>1,561</b><span>Instagram posts</span></div></div>
         </section>
         )}
 
@@ -369,9 +367,9 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
         <section className="how wrap" id="order" aria-labelledby="how-h">
           <h2 id="how-h">How to order</h2>
           <ol>
-            <li><b>Pick your fish</b><span>Browse the aquarium or the catalogue.</span></li>
-            <li><b>Tap Order on WhatsApp</b><span>The fish name is already in the message.</span></li>
-            <li><b>We confirm</b><span>Stock, size, packing and delivery, then you pay and we ship.</span></li>
+            <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></i><b>Pick your fish</b><span>Browse the aquarium or the catalogue.</span></li>
+            <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12z" /></svg></i><b>Tap Order on WhatsApp</b><span>The fish name is already in the message.</span></li>
+            <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></i><b>We confirm</b><span>Stock, size, packing and delivery, then you pay and we ship.</span></li>
           </ol>
         </section>
         )}
@@ -396,6 +394,26 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
         </section>
         )}
 
+        {settings.showBlog && posts.length > 0 && (
+        <section className="blog-sec wrap" id="blog" aria-labelledby="blog-h">
+          <div className="sec-head"><div><h2 id="blog-h">From the Blog</h2><p>Care guides, setup tips and farm updates.</p></div><a className="btn btn-ghost sm" href="/blog">All posts</a></div>
+          <div className="blog-grid">
+            {posts.map((p) => (
+              <a key={p.slug} className="blog-card" href={`/blog/${p.slug}`}>
+                <span className="blog-img">{p.cover ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.cover} alt="" loading="lazy" /> : null}</span>
+                <span className="blog-body">
+                  {p.category && <small className="blog-cat">{p.category}</small>}
+                  <b>{p.title}</b>
+                  {p.excerpt && <span className="blog-ex">{p.excerpt}</span>}
+                  <small className="blog-meta">{p.date} · {p.mins} min read</small>
+                  <span className="blog-more">Read more &rarr;</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+        )}
+
         {blocks.faq.length > 0 && (
         <section className="faq wrap" id="faq" aria-labelledby="faq-h">
           <div className="faq-head"><h2 id="faq-h">Everything You Need to Know</h2><p>Helpful answers before choosing your next aquarium fish.</p></div>
@@ -415,11 +433,11 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
       <footer id="contact">
         <div className="wrap foot">
           <div className="f-brand"><div className="brand"><img src={logo} alt="" width={42} height={42} loading="lazy" /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Your trusted destination for ornamental fish, aquatic plants and aquarium essentials.</p></div>
-          <nav aria-label="Quick links"><h4>Quick Links</h4><ul>{([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"]] as string[][]).map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}</ul></nav>
+          <nav aria-label="Quick links"><h4>Quick Links</h4><ul>{([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"]] as string[][]).map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}{settings.showBlog && posts.length > 0 && <li><a href="/blog">Blog</a></li>}</ul></nav>
           <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li><a href="mailto:midhulafarmhut@gmail.com">midhulafarmhut@gmail.com</a></li><li>Nooluvally, Chembuchira post, Thrissur</li><li><a className="f-wa" href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
           <div><h4>Follow Us</h4><ul className="f-social"><li><a href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /></svg>Instagram</a></li><li><span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></svg>YouTube, 75K subscribers</span></li></ul></div>
         </div>
-        <div className="wrap legal"><p>&copy; {new Date().getFullYear()} Midhula Farm Hut. All pictures on this website are AI-generated illustrations, not photos of the exact fish in stock. Ask us on WhatsApp for a real photo or video before you order.</p>{pages.length > 0 && <nav className="foot-links" aria-label="Policies">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}</div>
+        <div className="wrap legal"><p>&copy; {new Date().getFullYear()} Midhula Farm Hut. All pictures on this website are AI-generated illustrations.</p>{pages.length > 0 && <nav className="foot-links" aria-label="Policies">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}</div>
       </footer>
       {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" /></svg></a>}
     </>

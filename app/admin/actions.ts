@@ -174,10 +174,12 @@ export async function saveSettings(f: FormData) {
   if (!template.includes("{product}")) return back(R, "The message must contain {product}", true);
   const button = str(f, "order_button_text", 30);
   if (!button) return back(R, "Button text is empty", true);
+  const yt = str(f, "youtube_url", 300);
+  if (yt && !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/\S+$/i.test(yt)) return back(R, "The YouTube link must start with https://www.youtube.com/ or https://youtu.be/", true);
   const { error } = await userClient().from("settings").update({
     whatsapp, message_template: template, order_button_text: button,
     show_prices: f.get("show_prices") === "on", enquiry_only: f.get("enquiry_only") === "on", floating_whatsapp: f.get("floating_whatsapp") === "on",
-    announcement: str(f, "announcement", 200) || null, updated_by: me.id,
+    announcement: str(f, "announcement", 200) || null, youtube_url: yt || null, updated_by: me.id,
   }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
@@ -472,7 +474,7 @@ export async function syncNow() {
 export async function saveSections(f: FormData) {
   const me = await requireAdmin({ owner: true });
   const R = "/admin/settings";
-  const { error } = await userClient().from("settings").update({ show_reels: f.get("show_reels") === "on", show_reviews: f.get("show_reviews") === "on", show_follow: f.get("show_follow") === "on", show_how: f.get("show_how") === "on", show_ticker: f.get("show_ticker") === "on", show_offers: f.get("show_offers") === "on", updated_by: me.id }).eq("id", 1);
+  const { error } = await userClient().from("settings").update({ show_reels: f.get("show_reels") === "on", show_reviews: f.get("show_reviews") === "on", show_follow: f.get("show_follow") === "on", show_how: f.get("show_how") === "on", show_ticker: f.get("show_ticker") === "on", show_offers: f.get("show_offers") === "on", show_blog: f.get("show_blog") === "on", updated_by: me.id }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
   return back(R, "Saved. The website updates within a minute.");
@@ -635,4 +637,68 @@ export async function saveTheme(raw: unknown): Promise<{ ok: boolean; error?: st
   if (error) return { ok: false, error: "Could not save" };
   revalidatePath("/");
   return { ok: true };
+}
+
+// ---- Blog ----
+const cleanTags = (v: string) => Array.from(new Set(v.split(",").map((t) => t.trim().toLowerCase().slice(0, 30)).filter(Boolean))).slice(0, 12);
+export async function savePost(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), R = "/admin/blog";
+  const title = str(f, "title", 140), body = String(f.get("body") ?? "").replace(/\r/g, "").trim().slice(0, 60000);
+  if (title.length < 3) return back(id ? `${R}/${id}` : `${R}/new`, "Give the post a title", true);
+  const intent = str(f, "intent", 10); // draft | publish
+  const status = intent === "publish" ? "published" : "draft";
+  if (status === "published" && body.length < 20) return back(id ? `${R}/${id}` : `${R}/new`, "Write the post text before publishing", true);
+  const cover = str(f, "cover_path", 120);
+  const dateRaw = str(f, "published_at", 40);
+  const d = dateRaw ? new Date(dateRaw + "T00:00:00+05:30") : null;
+  const published_at = d && !isNaN(d.getTime()) ? d.toISOString() : null;
+  const row: Record<string, unknown> = {
+    title, excerpt: str(f, "excerpt", 300), body, cover_path: /^blog-[a-f0-9]{32}\.webp$/.test(cover) ? cover : null,
+    category: str(f, "category", 40), tags: cleanTags(String(f.get("tags") ?? "")), status,
+    published_at: status === "published" ? (published_at ?? new Date().toISOString()) : published_at,
+    seo_title: str(f, "seo_title", 70), seo_description: str(f, "seo_description", 170), updated_at: new Date().toISOString(),
+  };
+  const sb = userClient();
+  let slug = "";
+  if (id) {
+    const { data: cur } = await sb.from("posts").select("slug,cover_path").eq("id", id).maybeSingle();
+    if (!cur) return back(R, "Post not found", true);
+    slug = cur.slug;
+    const { error } = await sb.from("posts").update(row).eq("id", id);
+    if (error) return back(`${R}/${id}`, "Could not save the post", true);
+    if (cur.cover_path && cur.cover_path !== row.cover_path) await sb.storage.from("offer-images").remove([cur.cover_path]);
+  } else {
+    const base = slugify(title).slice(0, 70).replace(/-+$/, "") || "post";
+    slug = base;
+    for (let i = 2; i < 30; i++) { const { data: ex } = await sb.from("posts").select("id").eq("slug", slug).maybeSingle(); if (!ex) break; slug = `${base}-${i}`; }
+    const { data, error } = await sb.from("posts").insert({ ...row, slug }).select("id").single();
+    if (error || !data) return back(`${R}/new`, "Could not save the post", true);
+    revalidatePath("/"); revalidatePath("/blog"); revalidatePath("/sitemap.xml");
+    return back(`${R}/${data.id}`, status === "published" ? "Published. It is on the website now." : "Saved as a draft. Visitors cannot see it.");
+  }
+  revalidatePath("/"); revalidatePath("/blog"); revalidatePath(`/blog/${slug}`); revalidatePath("/sitemap.xml");
+  return back(`${R}/${id}`, status === "published" ? "Published. It is on the website now." : "Saved as a draft. Visitors cannot see it.");
+}
+export async function setPostStatus(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), to = str(f, "to", 10) === "publish" ? "published" : "draft";
+  const sb = userClient();
+  const { data: cur } = await sb.from("posts").select("slug,published_at,body").eq("id", id).maybeSingle();
+  if (!cur) return back("/admin/blog", "Post not found", true);
+  if (to === "published" && (cur.body ?? "").length < 20) return back("/admin/blog", "Write the post text before publishing", true);
+  const { error } = await sb.from("posts").update({ status: to, published_at: to === "published" ? (cur.published_at ?? new Date().toISOString()) : cur.published_at, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) return back("/admin/blog", "Could not change the post", true);
+  revalidatePath("/"); revalidatePath("/blog"); revalidatePath(`/blog/${cur.slug}`); revalidatePath("/sitemap.xml");
+  return back("/admin/blog", to === "published" ? "Published" : "Unpublished. It is now a draft.");
+}
+export async function deletePost(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), sb = userClient();
+  const { data: cur } = await sb.from("posts").select("slug,cover_path").eq("id", id).maybeSingle();
+  const { error } = await sb.from("posts").delete().eq("id", id);
+  if (error) return back("/admin/blog", "Could not delete the post", true);
+  if (cur?.cover_path) await sb.storage.from("offer-images").remove([cur.cover_path]);
+  revalidatePath("/"); revalidatePath("/blog"); if (cur) revalidatePath(`/blog/${cur.slug}`); revalidatePath("/sitemap.xml");
+  return back("/admin/blog", "Post deleted");
 }

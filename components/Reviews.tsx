@@ -87,7 +87,6 @@ function WriteReview({ onClose }: { onClose: () => void }) {
                 {vid && <li>🎬 {vid.name.slice(0, 28)} <button type="button" onClick={() => setVid(null)} aria-label="Remove the video">×</button></li>}
               </ul>
             )}
-            <p className="rw-note">Photos and videos are checked by the owner before they show. Please do not add links or phone numbers.</p>
             {msg && <p className="rw-msg" role="status">{msg}</p>}
             <button type="submit" className="btn btn-main" disabled={busy}>{busy ? "Please wait…" : "Send review"}</button>
           </form>

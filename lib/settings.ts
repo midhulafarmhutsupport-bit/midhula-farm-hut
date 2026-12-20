@@ -9,7 +9,7 @@ export type Settings = {
   template: string; // {product} and {price} are replaced
   buttonText: string;
   announcement: string | null;
-  showReels: boolean; showReviews: boolean; showFollow: boolean; showHow: boolean; showTicker: boolean; showOffers: boolean; tickerStyle: TickerStyle; theme: Theme; // on/off for whole website sections
+  showReels: boolean; showReviews: boolean; showFollow: boolean; showHow: boolean; showTicker: boolean; showOffers: boolean; tickerStyle: TickerStyle; theme: Theme; youtubeUrl: string | null; showBlog: boolean; // on/off for whole website sections
 };
 export const SETTINGS: Settings = {
   showPrices: true,
@@ -19,5 +19,5 @@ export const SETTINGS: Settings = {
   template: "Hi Midhula Farm Hut, I'm interested in: {product}{price}. Is it available?",
   buttonText: "Order on WhatsApp",
   announcement: null,
-  showReels: true, showReviews: true, showFollow: true, showHow: true, showTicker: true, showOffers: true, tickerStyle: TICKER_DEFAULT, theme: THEME_DEFAULT,
+  showReels: true, showReviews: true, showFollow: true, showHow: true, showTicker: true, showOffers: true, tickerStyle: TICKER_DEFAULT, theme: THEME_DEFAULT, youtubeUrl: null, showBlog: true,
 };

@@ -20,6 +20,8 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
           <input id="b" name="order_button_text" defaultValue={s.order_button_text} required maxLength={30} />
           <label htmlFor="a">Announcement bar (leave empty for none)</label>
           <input id="a" name="announcement" defaultValue={s.announcement ?? ""} maxLength={200} style={{ width: "100%" }} />
+          <label htmlFor="yt">YouTube channel link (shown on the Subscribe button; leave empty to hide the button)</label>
+          <input id="yt" name="youtube_url" defaultValue={s.youtube_url ?? ""} maxLength={300} placeholder="https://www.youtube.com/@yourchannel" style={{ width: "100%" }} />
           <p>
             <label className="inl"><input type="checkbox" name="show_prices" defaultChecked={s.show_prices} />Show prices</label>
             <label className="inl"><input type="checkbox" name="enquiry_only" defaultChecked={s.enquiry_only} />Enquiry only (hides all prices)</label>
@@ -39,6 +41,7 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
             <label className="inl"><input type="checkbox" name="show_how" defaultChecked={s.show_how} />How to order</label>
             <label className="inl"><input type="checkbox" name="show_ticker" defaultChecked={s.show_ticker} />Moving news bar</label>
             <label className="inl"><input type="checkbox" name="show_offers" defaultChecked={s.show_offers} />Offers section</label>
+            <label className="inl"><input type="checkbox" name="show_blog" defaultChecked={s.show_blog} />Blog section</label>
           </p>
           <button type="submit">Save sections</button>
         </form>

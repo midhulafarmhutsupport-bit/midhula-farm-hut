@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 import { publicPages } from "@/lib/pages";
+import { publicPosts } from "@/lib/blog";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://midhula-farm-hut-cyan.vercel.app";
   const pages = (await publicPages()).map((p) => ({ url: `${site}/p/${p.slug}`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.4 }));
-  return [{ url: site, lastModified: new Date(), changeFrequency: "weekly", priority: 1 }, ...pages];
+  const posts = (await publicPosts()).map((p) => ({ url: `${site}/blog/${p.slug}`, lastModified: new Date(p.updated_at), changeFrequency: "monthly" as const, priority: 0.5 }));
+  return [{ url: site, lastModified: new Date(), changeFrequency: "weekly", priority: 1 }, { url: `${site}/blog`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 }, ...pages, ...posts];
 }
