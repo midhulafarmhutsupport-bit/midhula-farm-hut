@@ -4,8 +4,10 @@ export type Theme = {
   fontHead: keyof typeof HEAD_FONTS; fontBody: keyof typeof BODY_FONTS; mode: "dark" | "light" | "auto";
 };
 export const HEAD_FONTS = {
+  manrope: { label: "Manrope (default)", css: '"Manrope"', g: "Manrope:wght@500;600;700;800", fb: "system-ui, sans-serif" },
+  jakarta: { label: "Plus Jakarta Sans", css: '"Plus Jakarta Sans"', g: "Plus+Jakarta+Sans:wght@500;600;700;800", fb: "system-ui, sans-serif" },
   bricolage: { label: "Bricolage Grotesque", css: '"Bricolage Grotesque"', g: "Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800", fb: '"Trebuchet MS", system-ui, sans-serif' },
-  poppins: { label: "Poppins (default)", css: '"Poppins"', g: "Poppins:wght@500;600;700", fb: "system-ui, sans-serif" },
+  poppins: { label: "Poppins", css: '"Poppins"', g: "Poppins:wght@500;600;700", fb: "system-ui, sans-serif" },
   montserrat: { label: "Montserrat (clean, wide)", css: '"Montserrat"', g: "Montserrat:wght@500;700;800", fb: "system-ui, sans-serif" },
   outfit: { label: "Outfit (modern)", css: '"Outfit"', g: "Outfit:wght@500;700;800", fb: "system-ui, sans-serif" },
   space: { label: "Space Grotesk (techy)", css: '"Space Grotesk"', g: "Space+Grotesk:wght@500;700", fb: "system-ui, sans-serif" },
@@ -15,16 +17,17 @@ export const HEAD_FONTS = {
 } as const;
 export const BODY_FONTS = {
   dm: { label: "DM Sans", css: '"DM Sans"', g: "DM+Sans:wght@400;500;700", fb: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
-  inter: { label: "Inter (neutral)", css: '"Inter"', g: "Inter:wght@400;500;700", fb: "system-ui, sans-serif" },
+  inter: { label: "Inter (default)", css: '"Inter"', g: "Inter:wght@400;500;600;700", fb: "system-ui, sans-serif" },
   nunito: { label: "Nunito (soft)", css: '"Nunito"', g: "Nunito:wght@400;500;700", fb: "system-ui, sans-serif" },
   mulish: { label: "Mulish (clear)", css: '"Mulish"', g: "Mulish:wght@400;500;700", fb: "system-ui, sans-serif" },
-  poppins: { label: "Poppins (default)", css: '"Poppins"', g: "Poppins:wght@400;500;600;700", fb: "system-ui, sans-serif" },
+  jakarta: { label: "Plus Jakarta Sans", css: '"Plus Jakarta Sans"', g: "Plus+Jakarta+Sans:wght@400;500;600;700", fb: "system-ui, sans-serif" },
+  poppins: { label: "Poppins", css: '"Poppins"', g: "Poppins:wght@400;500;600;700", fb: "system-ui, sans-serif" },
   lora: { label: "Lora (serif)", css: '"Lora"', g: "Lora:wght@400;500;700", fb: "Georgia, serif" },
 } as const;
-export const THEME_DEFAULT: Theme = { accent: "#d52a91", accent2: "#bf2680", bg: "#1a1a1e", panel: "#25252a", text: "#f7f8fa", fontHead: "poppins", fontBody: "poppins", mode: "light" };
+export const THEME_DEFAULT: Theme = { accent: "#d92383", accent2: "#c01e73", bg: "#16181c", panel: "#202329", text: "#f2f5f2", fontHead: "manrope", fontBody: "inter", mode: "light" };
 export const THEME_PRESETS: { name: string; t: Partial<Theme> }[] = [
-  { name: "Midhula brand (default)", t: { accent: "#d52a91", accent2: "#bf2680", bg: "#1a1a1e", panel: "#25252a", text: "#f7f8fa" } },
-  { name: "Premium green", t: { accent: "#28a653", accent2: "#1e8a43", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef" } },
+  { name: "Midhula brand (default)", t: { accent: "#d92383", accent2: "#c01e73", bg: "#16181c", panel: "#202329", text: "#f2f5f2" } },
+  { name: "Aquarium green", t: { accent: "#159b58", accent2: "#087443", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef" } },
   { name: "Ocean blue", t: { accent: "#0ea5e9", accent2: "#0369a1", bg: "#07111c", panel: "#0e1c2c", text: "#eef6ff" } },
   { name: "Teal", t: { accent: "#14b8a6", accent2: "#0f766e", bg: "#08130f", panel: "#0f1f1a", text: "#effaf6" } },
   { name: "Sunset orange", t: { accent: "#f97316", accent2: "#c2410c", bg: "#120b09", panel: "#1e1411", text: "#fff3ec" } },
@@ -48,7 +51,7 @@ export const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = 
 export function fontHref(t: Theme): string | null {
   const fam: string[] = [];
   if (t.fontHead !== THEME_DEFAULT.fontHead) fam.push(HEAD_FONTS[t.fontHead].g);
-  if (t.fontBody !== THEME_DEFAULT.fontBody && !(t.fontBody === "poppins" && t.fontHead === "poppins")) fam.push(BODY_FONTS[t.fontBody].g);
+  if (t.fontBody !== THEME_DEFAULT.fontBody) fam.push(BODY_FONTS[t.fontBody].g);
   return fam.length ? `https://fonts.googleapis.com/css2?${fam.map((f) => "family=" + f).join("&")}&display=swap` : null;
 }
 /** CSS variables for the theme. Same names the site stylesheet already uses. */

@@ -25,23 +25,35 @@ social | Watch us before you buy | 28.7K follow us on Instagram and 75K on YouTu
 - Add a little tank water to the bag every 10 minutes, then gently release the fish. Do not pour the bag water into your tank.
 - Keep new fish in a separate tub for a few days if you can, and feed lightly on the first day.
 - If something is wrong, send a photo or video on WhatsApp the same day. See our [refund and replacement policy](/p/refund-return-policy).`,
-  faq: `Q: Are the pictures real?
-A: No. The pictures on this website are AI-generated illustrations. Ask us on WhatsApp for a real photo or video of the fish in stock.
+  faq: `Q: Are the fish photos real, and can I see the actual fish?
+A: The pictures on this website are AI-generated illustrations, not photos of the exact fish. Ask us on WhatsApp for a real photo or video of the fish in stock.
 
-Q: How do I order?
+Q: How can I place an order?
 A: Tap Order on any fish. WhatsApp opens with the fish name already typed. We reply with stock, size, price and delivery.
 
-Q: Why is there no price on some fish?
+Q: Why do some fish have prices listed as 'Ask on WhatsApp'?
 A: Prices change with size and batch, so we tell you the current price when you message us.
 
-Q: Can I visit the farm?
+Q: Can I visit Midhula Farm Hut in person?
 A: Message us on WhatsApp first so we can tell you the best time to come. We are at Nooluvally, Chembuchira post, Thrissur.
 
-Q: Do you deliver to my place?
+Q: Do you deliver ornamental fish to my location?
 A: Send us your town and pin code on WhatsApp and we will tell you how the fish can reach you.
 
-Q: What if a fish arrives sick or dead?
-A: Tell us on WhatsApp the same day with a photo or video. We handle it as written in our [refund and replacement policy](/p/refund-return-policy).`,
+Q: How are fish packed for safe delivery?
+A: Tell us your place on WhatsApp. We confirm the packing, delivery and the charge for your area before anything is sent.
+
+Q: What should I do when my fish arrive?
+A: Open the bag soon and float it in your tank for about 20 to 30 minutes so the water temperature matches. Add a little tank water to the bag every 10 minutes, then gently release the fish. Do not pour the bag water into your tank.
+
+Q: What happens if a fish arrives in poor condition?
+A: Tell us on WhatsApp the same day with a photo or video. We handle it as written in our [refund and replacement policy](/p/refund-return-policy).
+
+Q: Can you help me choose compatible fish for my aquarium?
+A: Yes. Tell us your tank size and what fish you already keep, and we will tell you what mixes well.
+
+Q: How can I check fish availability before ordering?
+A: Message us on WhatsApp for today's stock and price. Tap Order on any fish and the fish name is already typed for you.`,
 };
 
 const lines = (t: string) => t.replace(/\r/g, "").split("\n");

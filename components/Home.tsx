@@ -113,7 +113,15 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
   const found = useMemo(() => (query.trim() ? PRODUCTS.map((p) => [p, searchScore(query, p.name, labelOf(p.cat))] as const).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p) : []), [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const [sOpen, setSOpen] = useState(false);
-  const [menu, setMenu] = useState(false), [active, setActive] = useState("");
+  const [menu, setMenu] = useState(false), [active, setActive] = useState(""), [scrolled, setScrolled] = useState(false), [faqOpen, setFaqOpen] = useState(0);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>("main > section:not(.hero), footer .foot"));
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => { if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("rv"); io.observe(el); } });
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 8); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
   // Phone menu: closes with Escape or when the screen gets wide. The link of the section on screen gets the green underline.
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); }, wide = () => { if (window.innerWidth > 980) setMenu(false); };
@@ -165,7 +173,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   // Bring the whole aquarium into view, just under the sticky header (so the header never covers the top of the tank).
   const showStage = () => {
     const el = stage.current; if (!el) return;
-    const head = document.querySelector<HTMLElement>("header.nav")?.getBoundingClientRect().height ?? 0;
+    const head = document.querySelector<HTMLElement>(".sticky-top")?.getBoundingClientRect().height ?? 0;
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 10), behavior: "smooth" });
   };
   const pick = (p: Product, scroll?: boolean) => { setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
@@ -176,6 +184,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   return (
     <>
       <SiteTheme theme={settings.theme} />
+      <div className={"sticky-top" + (scrolled ? " scrolled" : "")}>
       {settings.showTicker && (() => {
         const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
         return <Ticker items={items} look={settings.tickerStyle} />;
@@ -192,9 +201,15 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
         <div className="wrap topsearch" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSOpen(false); }}>
           <label className="ts-box"><span className="sr">Search fish, plants and food</span>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4" /></svg>
-            <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSOpen(true); }} onFocus={() => setSOpen(true)} onKeyDown={(e) => { if (e.key === "Escape") setSOpen(false); }} placeholder="Search fish, plants or food" enterKeyHint="search" autoComplete="off" />
+            <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setSOpen(true); }} onFocus={() => setSOpen(true)} onKeyDown={(e) => { if (e.key === "Escape") setSOpen(false); }} placeholder="Search fish, plants or food..." enterKeyHint="search" autoComplete="off" />
             {query && <button type="button" className="ts-x" aria-label="Clear search" onClick={() => { setQuery(""); setSOpen(false); }}>&times;</button>}
           </label>
+          {sOpen && !query.trim() && (
+            <div className="ts-res ts-sug" role="group" aria-label="Browse by category">
+              <p>Browse</p>
+              <div>{CATEGORIES.slice(0, 8).map((c) => <a key={c.key} href="#shop" onMouseDown={(e) => e.preventDefault()} onClick={() => { setShopCat(c.key); setSOpen(false); }}>{c.label}</a>)}</div>
+            </div>
+          )}
           {sOpen && query.trim() && (
             <div className="ts-res" role="listbox" aria-label="Search results">
               {found.slice(0, 7).map((p) => (
@@ -209,6 +224,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
           )}
         </div>
       </header>
+      </div>
 
       <main id="top">
         <section className="hero" id="aquarium" ref={stage as any}>
@@ -382,8 +398,15 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
 
         {blocks.faq.length > 0 && (
         <section className="faq wrap" id="faq" aria-labelledby="faq-h">
-          <h2 id="faq-h">Questions people ask</h2>
-          {blocks.faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p><Inline text={f.a} /></p></details>)}
+          <div className="faq-head"><h2 id="faq-h">Everything You Need to Know</h2><p>Helpful answers before choosing your next aquarium fish.</p></div>
+          <div className="faq-list">
+            {blocks.faq.map((f, i) => (
+              <div key={f.q} className={"faq-item" + (faqOpen === i ? " open" : "")}>
+                <h3><button type="button" id={`faq-b${i}`} aria-expanded={faqOpen === i} aria-controls={`faq-p${i}`} onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}><span>{f.q}</span><i aria-hidden="true" /></button></h3>
+                <div className="faq-a" id={`faq-p${i}`} role="region" aria-labelledby={`faq-b${i}`}><div><p><Inline text={f.a} /></p></div></div>
+              </div>
+            ))}
+          </div>
         </section>
         )}
       </main>
@@ -391,11 +414,12 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
       <footer id="contact">
         <div className="wrap foot">
-          <div><div className="brand"><img src={logo} alt="" width={42} height={42} loading="lazy" /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Guppies, platies, swordtails, cichlids, shrimp, plants and food.</p></div>
-          <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li>midhulafarmhut@gmail.com</li><li><a href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
-          <div><h4>Follow</h4><ul><li><a href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">Instagram</a></li><li>YouTube, 75K subscribers</li></ul></div>
+          <div className="f-brand"><div className="brand"><img src={logo} alt="" width={42} height={42} loading="lazy" /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Your trusted destination for ornamental fish, aquatic plants and aquarium essentials.</p></div>
+          <nav aria-label="Quick links"><h4>Quick Links</h4><ul>{([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"]] as string[][]).map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}</ul></nav>
+          <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li><a href="mailto:midhulafarmhut@gmail.com">midhulafarmhut@gmail.com</a></li><li>Nooluvally, Chembuchira post, Thrissur</li><li><a className="f-wa" href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
+          <div><h4>Follow Us</h4><ul className="f-social"><li><a href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /></svg>Instagram</a></li><li><span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></svg>YouTube, 75K subscribers</span></li></ul></div>
         </div>
-        <div className="wrap legal">{pages.length > 0 && <nav className="foot-links" aria-label="Pages">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}<p>&copy; Midhula Farm Hut &middot; All pictures on this website are AI-generated illustrations, not photos of the exact fish in stock. Ask us on WhatsApp for a real photo or video before you order.</p></div>
+        <div className="wrap legal"><p>&copy; {new Date().getFullYear()} Midhula Farm Hut. All pictures on this website are AI-generated illustrations, not photos of the exact fish in stock. Ask us on WhatsApp for a real photo or video before you order.</p>{pages.length > 0 && <nav className="foot-links" aria-label="Policies">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}</div>
       </footer>
       {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" /></svg></a>}
     </>

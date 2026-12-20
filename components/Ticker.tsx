@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TICKER_DEFAULT, TICKER_FONTS, type TickerStyle } from "@/lib/tickerStyle";
 
 export type TickItem = { text: string; href: string; external?: boolean };
@@ -13,8 +13,9 @@ const ICON = {
 
 /** The moving news bar at the very top: offers and notices. Looks come from the admin (Offers → Moving bar style). Pauses on hover and with a button, and stands still for people who prefer less motion. */
 export default function Ticker({ items, look = TICKER_DEFAULT, preview = false }: { items: TickItem[]; look?: TickerStyle; preview?: boolean }) {
-  const [paused, setPaused] = useState(false);
-  if (!items.length) return null;
+  const [paused, setPaused] = useState(false), [closed, setClosed] = useState(false);
+  useEffect(() => { if (preview) return; try { if (sessionStorage.getItem("mfh-tk-closed") === "1") setClosed(true); } catch {} }, [preview]);
+  if (!items.length || closed) return null;
   const secs = Math.max(14, Math.round(items.reduce((n, i) => n + i.text.length, 0) * SPEED[look.speed]));
   const row = (hidden: boolean) => (
     <ul className="tk-list" aria-hidden={hidden || undefined}>
@@ -36,12 +37,14 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false }
   } as React.CSSProperties;
   return (
     <div className={`ticker dir-${look.dir} blink-${look.blink}` + (paused ? " paused" : "") + (preview ? " preview" : "")} style={style} role="region" aria-label="Offers and news">
+      <span className="tk-mega" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1zm13.5 2a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5zM14.5 4.3v2.1a7 7 0 0 1 0 11.2v2.1a9 9 0 0 0 0-15.4z" fill="currentColor" /></svg></span>
       <div className="tk-view">
         <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>
       </div>
       <button type="button" className="tk-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the moving news bar" : "Pause the moving news bar"} aria-pressed={paused}>
         {paused ? <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>}
       </button>
+      {!preview && <button type="button" className="tk-btn tk-x" onClick={() => { setClosed(true); try { sessionStorage.setItem("mfh-tk-closed", "1"); } catch {} }} aria-label="Close announcement"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
     </div>
   );
 }
