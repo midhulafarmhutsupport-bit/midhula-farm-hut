@@ -113,6 +113,25 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
   const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
   const found = useMemo(() => (query.trim() ? PRODUCTS.map((p) => [p, searchScore(query, p.name, labelOf(p.cat))] as const).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p) : []), [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const [sOpen, setSOpen] = useState(false);
+  const [menu, setMenu] = useState(false), [active, setActive] = useState("");
+  // Phone menu: closes with Escape or when the screen gets wide. The link of the section on screen gets the green underline.
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); }, wide = () => { if (window.innerWidth > 980) setMenu(false); };
+    window.addEventListener("keydown", esc); window.addEventListener("resize", wide);
+    return () => { window.removeEventListener("keydown", esc); window.removeEventListener("resize", wide); };
+  }, []);
+  useEffect(() => {
+    const ids = ["aquarium", "shop", "offers", "why", "reviews", "order", "contact"], seen = new Map<string, number>();
+    const els = ids.map((i) => document.getElementById(i)).filter((e): e is HTMLElement => !!e);
+    if (!els.length || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((ents) => {
+      ents.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+      let best = "", r = 0; seen.forEach((v, k) => { if (v > r) { r = v; best = k; } });
+      setActive(best);
+    }, { rootMargin: "-120px 0px -45% 0px", threshold: [0, .1, .25, .5, .75, 1] });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [settings.showOffers, settings.showReviews, offers.length]);
   const noTank = sel.cat === "Food"; // fish food is not shown inside the aquarium
 
   // Anonymous statistics for the owner: fish opened, liked, time spent, searches that found nothing. No names or phone numbers.
@@ -164,8 +183,11 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
       <header className="nav">
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
-          <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a>{settings.showOffers && offers.length > 0 && <a href="#offers" className="nav-offer">Offers</a>}<a href="#why">About</a>{settings.showReviews && <a href="#reviews">Reviews</a>}<a href="#order">How to order</a><a href="#contact">Contact</a></nav>
+          <nav id="main-nav" aria-label="Main" className={menu ? "open" : ""} onClick={() => setMenu(false)}>
+            {([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"], ["contact", "Contact"]] as string[][]).map(([id, label]) => <a key={id} href={"#" + id} aria-current={active === id ? "true" : undefined}>{label}</a>)}
+          </nav>
           <ThemeToggle />
+          <button type="button" className="nav-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu((m) => !m)}><span /></button>
         </div>
         <div className="wrap topsearch" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSOpen(false); }}>
           <label className="ts-box"><span className="sr">Search fish, plants and food</span>

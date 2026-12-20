@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./premium.css";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://midhula-farm-hut-cyan.vercel.app";
 
@@ -28,8 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" />
-        <script dangerouslySetInnerHTML={{ __html: 'try{var s=localStorage.getItem("mfh-theme");document.documentElement.setAttribute("data-theme",s==="light"?"light":"dark")}catch(e){}' }} />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
+        <script dangerouslySetInnerHTML={{ __html: 'try{var s=localStorage.getItem("mfh-theme");document.documentElement.setAttribute("data-theme",s==="dark"?"dark":"light")}catch(e){}' }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
       </head>
       <body>{children}</body>

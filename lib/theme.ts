@@ -4,8 +4,8 @@ export type Theme = {
   fontHead: keyof typeof HEAD_FONTS; fontBody: keyof typeof BODY_FONTS; mode: "dark" | "light" | "auto";
 };
 export const HEAD_FONTS = {
-  bricolage: { label: "Bricolage Grotesque (default)", css: '"Bricolage Grotesque"', g: "Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800", fb: '"Trebuchet MS", system-ui, sans-serif' },
-  poppins: { label: "Poppins (round, friendly)", css: '"Poppins"', g: "Poppins:wght@500;700;800", fb: "system-ui, sans-serif" },
+  bricolage: { label: "Bricolage Grotesque", css: '"Bricolage Grotesque"', g: "Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800", fb: '"Trebuchet MS", system-ui, sans-serif' },
+  poppins: { label: "Poppins (default)", css: '"Poppins"', g: "Poppins:wght@500;600;700", fb: "system-ui, sans-serif" },
   montserrat: { label: "Montserrat (clean, wide)", css: '"Montserrat"', g: "Montserrat:wght@500;700;800", fb: "system-ui, sans-serif" },
   outfit: { label: "Outfit (modern)", css: '"Outfit"', g: "Outfit:wght@500;700;800", fb: "system-ui, sans-serif" },
   space: { label: "Space Grotesk (techy)", css: '"Space Grotesk"', g: "Space+Grotesk:wght@500;700", fb: "system-ui, sans-serif" },
@@ -14,20 +14,20 @@ export const HEAD_FONTS = {
   baloo: { label: "Baloo 2 (playful)", css: '"Baloo 2"', g: "Baloo+2:wght@500;700;800", fb: "system-ui, sans-serif" },
 } as const;
 export const BODY_FONTS = {
-  dm: { label: "DM Sans (default)", css: '"DM Sans"', g: "DM+Sans:wght@400;500;700", fb: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
+  dm: { label: "DM Sans", css: '"DM Sans"', g: "DM+Sans:wght@400;500;700", fb: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
   inter: { label: "Inter (neutral)", css: '"Inter"', g: "Inter:wght@400;500;700", fb: "system-ui, sans-serif" },
   nunito: { label: "Nunito (soft)", css: '"Nunito"', g: "Nunito:wght@400;500;700", fb: "system-ui, sans-serif" },
   mulish: { label: "Mulish (clear)", css: '"Mulish"', g: "Mulish:wght@400;500;700", fb: "system-ui, sans-serif" },
-  poppins: { label: "Poppins", css: '"Poppins"', g: "Poppins:wght@400;500;700", fb: "system-ui, sans-serif" },
+  poppins: { label: "Poppins (default)", css: '"Poppins"', g: "Poppins:wght@400;500;600;700", fb: "system-ui, sans-serif" },
   lora: { label: "Lora (serif)", css: '"Lora"', g: "Lora:wght@400;500;700", fb: "Georgia, serif" },
 } as const;
-export const THEME_DEFAULT: Theme = { accent: "#ff4fb0", accent2: "#4a4fe6", bg: "#090c12", panel: "#121722", text: "#f3f4f8", fontHead: "bricolage", fontBody: "dm", mode: "dark" };
+export const THEME_DEFAULT: Theme = { accent: "#16a34a", accent2: "#15803d", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef", fontHead: "poppins", fontBody: "poppins", mode: "light" };
 export const THEME_PRESETS: { name: string; t: Partial<Theme> }[] = [
-  { name: "Midhula pink (default)", t: { accent: "#ff4fb0", accent2: "#4a4fe6", bg: "#090c12", panel: "#121722", text: "#f3f4f8" } },
-  { name: "Ocean blue", t: { accent: "#2bb7ff", accent2: "#3b4ce0", bg: "#07111c", panel: "#0e1c2c", text: "#eef6ff" } },
-  { name: "Forest green", t: { accent: "#35e07a", accent2: "#0f9d8a", bg: "#08120d", panel: "#0f1d16", text: "#effaf3" } },
-  { name: "Sunset orange", t: { accent: "#ff8a3d", accent2: "#e0245e", bg: "#120b09", panel: "#1e1411", text: "#fff3ec" } },
-  { name: "Royal purple", t: { accent: "#b47cff", accent2: "#5b4ce0", bg: "#0e0a18", panel: "#171126", text: "#f5f0ff" } },
+  { name: "Premium green (default)", t: { accent: "#16a34a", accent2: "#15803d", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef" } },
+  { name: "Ocean blue", t: { accent: "#0ea5e9", accent2: "#0369a1", bg: "#07111c", panel: "#0e1c2c", text: "#eef6ff" } },
+  { name: "Teal", t: { accent: "#14b8a6", accent2: "#0f766e", bg: "#08130f", panel: "#0f1f1a", text: "#effaf6" } },
+  { name: "Sunset orange", t: { accent: "#f97316", accent2: "#c2410c", bg: "#120b09", panel: "#1e1411", text: "#fff3ec" } },
+  { name: "Royal purple", t: { accent: "#8b5cf6", accent2: "#6d28d9", bg: "#0e0a18", panel: "#171126", text: "#f5f0ff" } },
 ];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const hex = (v: unknown, d: string) => (typeof v === "string" && HEX.test(v) ? v.toLowerCase() : d);
@@ -52,27 +52,26 @@ export function fontHref(t: Theme): string | null {
 }
 /** CSS variables for the theme. Same names the site stylesheet already uses. */
 export function themeVars(t: Theme): Record<string, string> {
-  const dark = mix(t.accent, "#000000", 0.22);
   return {
-    "--amber": t.accent, "--magenta": dark, "--blue": t.accent2,
-    "--grad": `linear-gradient(100deg, ${t.accent}, ${dark} 48%, ${t.accent2})`,
+    "--g": t.accent, "--g-btn": t.accent2, "--grad": t.accent2, "--blue": t.accent, "--leaf": t.accent,
     "--ink": t.bg, "--panel": t.panel, "--panel2": mix(t.panel, t.text, 0.05), "--line": mix(t.panel, t.text, 0.14),
-    "--fg": t.text, "--muted": mix(t.text, t.bg, 0.36), "--silver": mix(t.text, t.bg, 0.1),
+    "--fg": t.text, "--muted": mix(t.text, t.bg, 0.36), "--silver": mix(t.text, t.bg, 0.1), "--amber": t.accent, "--magenta": t.accent,
+    "--g-light": mix(t.panel, t.accent, 0.18),
     "--font-d": `${HEAD_FONTS[t.fontHead].css}, ${HEAD_FONTS[t.fontHead].fb}`, "--font-b": `${BODY_FONTS[t.fontBody].css}, ${BODY_FONTS[t.fontBody].fb}`,
   };
 }
 const css = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(";");
-/** Stylesheet text for the live site. Empty for the default theme. In light mode the neutrals are fixed and only the accent colours and fonts carry over. */
+const lightVars = (t: Theme): Record<string, string> => ({ "--g": t.accent, "--g-btn": t.accent2, "--grad": t.accent2, "--amber": t.accent2, "--magenta": t.accent2, "--g-light": mix("#ffffff", t.accent, 0.16) });
+/** Stylesheet text for the live site. Empty for the default theme. Light mode keeps white and soft grey; only the colours and fonts carry over. */
 export function themeCss(t: Theme): string {
   const D = THEME_DEFAULT;
   const same = (Object.keys(D) as (keyof Theme)[]).filter((k) => k !== "mode").every((k) => t[k] === D[k]);
   if (same) return "";
   const v = themeVars(t), fonts = { "--font-d": v["--font-d"], "--font-b": v["--font-b"] };
-  const light = { "--amber": mix(t.accent, "#000000", 0.32), "--magenta": mix(t.accent, "#000000", 0.4), "--blue": t.accent2, "--grad": v["--grad"], ...fonts };
-  return `:root{${css(v)}}:root[data-theme="light"]{${css(light)}}`;
+  return `:root[data-theme]{${css(fonts)}}:root[data-theme="dark"]{${css(v)}}:root[data-theme="light"]{${css(lightVars(t))}}`;
 }
-/** Variables for the live preview in the admin (light uses the fixed light neutrals). */
+/** Variables for the live preview in the admin. */
 export function previewVars(t: Theme, light: boolean): Record<string, string> {
   const v = themeVars(t);
-  return light ? { ...v, "--ink": "#f6f4f8", "--panel": "#ffffff", "--panel2": "#f0edf5", "--line": "#ddd6e8", "--fg": "#17131f", "--muted": "#5d566b", "--silver": "#3a3347", "--amber": mix(t.accent, "#000000", 0.32) } : v;
+  return light ? { ...v, "--ink": "#f8fafc", "--panel": "#ffffff", "--panel2": "#f1f5f9", "--line": "#e2e8f0", "--fg": "#1e293b", "--muted": "#64748b", "--silver": "#334155", ...lightVars(t) } : v;
 }
