@@ -156,7 +156,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
     <>
       {settings.showTicker && (() => {
         const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
-        return <Ticker items={items} />;
+        return <Ticker items={items} look={settings.tickerStyle} />;
       })()}
       <header className="nav">
         <div className="wrap nav-in">
@@ -260,7 +260,10 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
           </div>
         </section>
 
-        {settings.showOffers && <Offers offers={offers} label={settings.buttonText} onOrder={() => track(null, "card")} href={(o) => wa(`Hi Midhula Farm Hut, I'm interested in this offer: ${o.title}${o.price ? " (" + o.price + ")" : ""}.${o.waText ? " " + o.waText : ""} Is it available?`)} />}
+        {settings.showOffers && <Offers offers={offers} label={settings.buttonText} onOrder={() => track(null, "card")}
+          fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
+          onFish={(sl) => { const p = products.find((x) => (x.slug ?? slugify(x.name)) === sl); if (p) pick(p, true); }}
+          href={(o) => { const names = o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hi Midhula Farm Hut, I'm interested in this offer: ${o.title}${o.price ? " (" + o.price + ")" : ""}.${names.length ? " Fish: " + names.join(", ") + "." : ""}${o.waText ? " " + o.waText : ""} Post: ${origin}/#offers Is it available?`); }} />}
 
         <section className="cats wrap" aria-labelledby="cats-h">
           <h2 id="cats-h">Shop by type</h2>

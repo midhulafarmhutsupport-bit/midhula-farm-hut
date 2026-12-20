@@ -75,3 +75,14 @@
 .adm-login h1{text-align:center;margin-bottom:4px}
 .adm-logo{display:block;margin:0 auto 14px;border-radius:50%;box-shadow:0 0 0 3px var(--card),0 0 0 6px #d6188f55}
 @media (max-width:760px){.adm-user{margin-left:0;width:100%}.adm-who{max-width:60vw}.adm h1{font-size:22px}}
+.adm-bar{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;position:sticky;top:64px;z-index:5;background:var(--bg);padding:8px 0}
+.adm-chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.adm-chips button[aria-selected=true]{background:var(--grad)}
+.adm-row>summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}
+.adm-row>summary::-webkit-details-marker{display:none}
+.adm-row .adm-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.adm-sp{flex:1}
+.adm-ph{width:44px;height:44px;border-radius:8px;background:var(--sec);display:inline-block}
+.adm-row button.sm{margin-top:0}
+.adm .inl{display:inline-flex;gap:6px;align-items:center}
+.adm-tkgrid label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.adm-tkgrid select,.adm-tkgrid input{width:100%}

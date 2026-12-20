@@ -1,4 +1,5 @@
 "use server";
+import { cleanTicker } from "@/lib/tickerStyle";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -543,24 +544,29 @@ export async function addReview(f: FormData) {
 
 // ---------- Offers (moving news bar + offer posts) ----------
 const OFFER_IMG = /^[A-Za-z0-9._-]{5,100}\.(webp|jpg|jpeg|png)$/;
+const OFFER_VID = /^offers\/[0-9a-f]{32}\.(mp4|webm)$/;
+const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
 const dateOrNull = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 export async function saveOffer(f: FormData) {
   const me = await requireAdmin();
   const R = "/admin/offers", id = str(f, "id", 40);
   const title = str(f, "title", 80), body = str(f, "body", 300), price = str(f, "price_label", 30), badge = str(f, "badge", 24);
   const wa_text = str(f, "wa_text", 200), ticker_text = str(f, "ticker_text", 120);
-  const image = str(f, "image_path", 100), starts_on = dateOrNull(str(f, "starts_on", 10)), ends_on = dateOrNull(str(f, "ends_on", 10));
+  const image = str(f, "image_path", 100), video = str(f, "video_path", 100), starts_on = dateOrNull(str(f, "starts_on", 10)), ends_on = dateOrNull(str(f, "ends_on", 10));
+  const slugs = Array.from(new Set(str(f, "product_slugs", 700).split(",").map((x) => x.trim()).filter((x) => SLUG.test(x)))).slice(0, 6);
   if (title.length < 2) return back(R, "Please write a title for the offer", true);
   if (image && !OFFER_IMG.test(image)) return back(R, "That picture name is not valid. Upload it again.", true);
+  if (video && !OFFER_VID.test(video)) return back(R, "That video name is not valid. Upload it again.", true);
   if (starts_on && ends_on && ends_on < starts_on) return back(R, "The end date is before the start date", true);
-  const row = { title, body, price_label: price, badge, wa_text, ticker_text, image_path: image || null, starts_on, ends_on,
+  const row = { title, body, price_label: price, badge, wa_text, ticker_text, image_path: image || null, video_path: video || null, product_slugs: slugs, starts_on, ends_on,
     in_ticker: f.get("in_ticker") === "on", active: f.get("active") === "on", pinned: f.get("pinned") === "on", updated_by: me.id };
   const sb = userClient();
   if (id) {
-    const { data: old } = await sb.from("offers").select("image_path").eq("id", id).maybeSingle();
+    const { data: old } = await sb.from("offers").select("image_path,video_path").eq("id", id).maybeSingle();
     const { error } = await sb.from("offers").update(row).eq("id", id);
     if (error) return back(R, "Could not save the offer", true);
     if (old?.image_path && old.image_path !== row.image_path) await sb.storage.from("offer-images").remove([old.image_path]);
+    if (old?.video_path && old.video_path !== row.video_path) await sb.storage.from("reel-videos").remove([old.video_path]);
   } else {
     const { error } = await sb.from("offers").insert(row);
     if (error) return back(R, "Could not save the offer", true);
@@ -568,19 +574,35 @@ export async function saveOffer(f: FormData) {
   revalidatePath("/");
   return back(R, id ? "Offer saved." : "Offer added.");
 }
-export async function toggleOffer(f: FormData) {
+// Fast actions for the offers list: they answer straight away (no page reload), the screen updates itself.
+const UUID = /^[0-9a-f-]{36}$/;
+export async function setOffersActive(ids: string[], on: boolean): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
-  const id = str(f, "id", 40), on = f.get("active") === "1";
-  await userClient().from("offers").update({ active: on }).eq("id", id);
+  const list = (Array.isArray(ids) ? ids : []).filter((x) => UUID.test(x)).slice(0, 200);
+  if (!list.length) return { ok: false, error: "Nothing selected" };
+  const { error } = await userClient().from("offers").update({ active: on }).in("id", list);
+  if (error) return { ok: false, error: "Could not save" };
   revalidatePath("/");
-  return back("/admin/offers", on ? "Offer is ON. It shows on the website." : "Offer is OFF. It is hidden.");
+  return { ok: true };
 }
-export async function deleteOffer(f: FormData) {
+export async function deleteOffers(ids: string[]): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
-  const id = str(f, "id", 40), sb = userClient();
-  const { data: old } = await sb.from("offers").select("image_path").eq("id", id).maybeSingle();
-  await sb.from("offers").delete().eq("id", id);
-  if (old?.image_path) await sb.storage.from("offer-images").remove([old.image_path]);
+  const list = (Array.isArray(ids) ? ids : []).filter((x) => UUID.test(x)).slice(0, 200);
+  if (!list.length) return { ok: false, error: "Nothing selected" };
+  const sb = userClient();
+  const { data: old } = await sb.from("offers").select("image_path,video_path").in("id", list);
+  const { error } = await sb.from("offers").delete().in("id", list);
+  if (error) return { ok: false, error: "Could not delete" };
+  const imgs = (old ?? []).map((o) => o.image_path).filter(Boolean) as string[], vids = (old ?? []).map((o) => o.video_path).filter(Boolean) as string[];
+  if (imgs.length) await sb.storage.from("offer-images").remove(imgs);
+  if (vids.length) await sb.storage.from("reel-videos").remove(vids);
   revalidatePath("/");
-  return back("/admin/offers", "Offer deleted.");
+  return { ok: true };
+}
+export async function saveTickerStyle(raw: unknown): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const { error } = await userClient().from("settings").update({ ticker_style: cleanTicker(raw) }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
 }

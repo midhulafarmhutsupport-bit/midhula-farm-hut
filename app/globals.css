@@ -335,18 +335,26 @@ html, body { overflow-x: clip; max-width: 100%; }
 .rev-src { color: var(--muted); font-size: 12px; }
 
 /* ---- Moving news bar ---- */
-.ticker { position: relative; display: flex; align-items: center; background: linear-gradient(90deg, rgba(214,24,143,.28), rgba(59,76,224,.28)), #0d1018; border-bottom: 1px solid rgba(255,79,176,.25);
+.ticker { position: relative; display: flex; align-items: center; background: #0d1018;
   margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+.ticker.preview { margin: 0; border-radius: 12px; overflow: hidden; }
 .tk-view { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .tk-track { display: flex; width: max-content; animation: tk-move linear infinite; will-change: transform; }
+.ticker.dir-ltr .tk-track { animation-direction: reverse; } /* left to right */
 .ticker:hover .tk-track, .ticker:focus-within .tk-track, .ticker.paused .tk-track { animation-play-state: paused; }
 @keyframes tk-move { to { transform: translateX(-50%); } }
 .tk-list { display: flex; margin: 0; padding: 0; list-style: none; flex: none; }
-.tk-list li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 28px; white-space: nowrap; font-weight: 600; font-size: 14px; }
-.tk-list li svg { color: #ff8ccb; flex: none; } .tk-list a { color: #fff; text-decoration: none; } .tk-list a:hover { text-decoration: underline; }
-.tk-btn { flex: none; width: 34px; height: 34px; margin: 0 8px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.3); color: #fff; display: grid; place-items: center; cursor: pointer; }
-.tk-btn:hover { border-color: rgba(255,79,176,.7); }
-@media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } .tk-view { overflow-x: auto; } .tk-btn { display: none; } }
+.tk-list li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 28px; white-space: nowrap; }
+.tk-list li svg { color: var(--tk-border, #ff8ccb); flex: none; } .tk-list a { color: inherit; text-decoration: none; } .tk-list a:hover { text-decoration: underline; }
+.tk-btn { flex: none; width: 34px; height: 34px; margin: 0 8px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.28); color: inherit; display: grid; place-items: center; cursor: pointer; }
+.tk-btn:hover { border-color: var(--tk-border, #ff4fb0); }
+.blink-soft .tk-list a { animation: tk-soft 1.8s ease-in-out infinite; }
+.blink-flash .tk-list a { animation: tk-flash 1s steps(2, jump-none) infinite; }
+.blink-glow .tk-list a { animation: tk-glow 1.6s ease-in-out infinite; }
+@keyframes tk-soft { 50% { opacity: .45; } }
+@keyframes tk-flash { 50% { opacity: .15; } }
+@keyframes tk-glow { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 10px var(--tk-text), 0 0 22px var(--tk-border); } }
+@media (prefers-reduced-motion: reduce) { .tk-list a { animation: none !important; } }
 
 /* ---- Offer posts ---- */
 .offers { margin-top: 36px; } .offers .eyebrow { display: inline-flex; align-items: center; gap: 8px; }
@@ -417,3 +425,10 @@ html, body { overflow-x: clip; max-width: 100%; }
 /* Change tank: a small round icon button so it does not cover the aquarium */
 .tank-change { width: 38px; height: 38px; padding: 0 !important; justify-content: center; top: 10px; right: 10px; border-radius: 50% !important; }
 @media (max-width: 760px) { .tank-hint { max-width: calc(100% - 72px); } }
+@media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } .tk-view { overflow-x: auto; } .tk-btn { display: none; } }
+.offer-img video { display: block; width: 100%; max-height: 560px; object-fit: cover; background: #000; }
+.offers.one .offer-img video { height: 100%; max-height: none; min-height: 320px; }
+.offer-lb video { max-width: min(96vw, 720px); max-height: 78vh; border-radius: 16px; background: #000; }
+.offer-fish { display: flex; gap: 6px; flex-wrap: wrap; }
+.offer-fish button { font: inherit; font-size: 13px; font-weight: 600; color: var(--silver); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.offer-fish button:hover { border-color: var(--amber); color: #fff; }
