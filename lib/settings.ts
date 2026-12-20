@@ -1,4 +1,5 @@
 import { TICKER_DEFAULT, type TickerStyle } from "./tickerStyle";
+import { THEME_DEFAULT, type Theme } from "./theme";
 // Site-wide switches. The admin panel (Supabase) overrides these; these values are the safe defaults when it is not connected.
 export type Settings = {
   showPrices: boolean; // false hides every price and replaces it with an enquiry button
@@ -8,7 +9,7 @@ export type Settings = {
   template: string; // {product} and {price} are replaced
   buttonText: string;
   announcement: string | null;
-  showReels: boolean; showReviews: boolean; showFollow: boolean; showHow: boolean; showTicker: boolean; showOffers: boolean; tickerStyle: TickerStyle; // on/off for whole website sections
+  showReels: boolean; showReviews: boolean; showFollow: boolean; showHow: boolean; showTicker: boolean; showOffers: boolean; tickerStyle: TickerStyle; theme: Theme; // on/off for whole website sections
 };
 export const SETTINGS: Settings = {
   showPrices: true,
@@ -18,5 +19,5 @@ export const SETTINGS: Settings = {
   template: "Hi Midhula Farm Hut, I'm interested in: {product}{price}. Is it available?",
   buttonText: "Order on WhatsApp",
   announcement: null,
-  showReels: true, showReviews: true, showFollow: true, showHow: true, showTicker: true, showOffers: true, tickerStyle: TICKER_DEFAULT,
+  showReels: true, showReviews: true, showFollow: true, showHow: true, showTicker: true, showOffers: true, tickerStyle: TICKER_DEFAULT, theme: THEME_DEFAULT,
 };

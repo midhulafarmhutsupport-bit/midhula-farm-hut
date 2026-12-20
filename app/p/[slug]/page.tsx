@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPage, publicPages } from "@/lib/pages";
+import { getPage, publicPages, siteTheme } from "@/lib/pages";
+import SiteTheme from "@/components/SiteTheme";
 import RichText from "@/components/RichText";
 
 export const revalidate = 60;
@@ -14,10 +15,11 @@ export async function generateMetadata(props: P): Promise<Metadata> {
 
 export default async function Page(props: P) {
   const { slug } = await props.params;
-  const [p, all] = await Promise.all([getPage(slug), publicPages()]);
+  const [p, all, theme] = await Promise.all([getPage(slug), publicPages(), siteTheme()]);
   if (!p) notFound();
   return (
     <div className="page-doc">
+      <SiteTheme theme={theme} />
       <header className="pd-head wrap"><a className="pd-back" href="/">&larr; Midhula Farm Hut</a></header>
       <main className="wrap pd-main">
         <h1>{p.title}</h1>

@@ -432,3 +432,35 @@ html, body { overflow-x: clip; max-width: 100%; }
 .offer-fish { display: flex; gap: 6px; flex-wrap: wrap; }
 .offer-fish button { font: inherit; font-size: 13px; font-weight: 600; color: var(--silver); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
 .offer-fish button:hover { border-color: var(--amber); color: #fff; }
+
+/* ---- Light (white) screen. The visitor's toggle or the admin default sets data-theme="light" on <html>. ---- */
+:root[data-theme="light"] { color-scheme: light; --ink: #f6f4f8; --panel: #ffffff; --panel2: #f0edf5; --line: #ddd6e8; --fg: #17131f; --muted: #5d566b; --silver: #3a3347; --amber: #b3126f; --magenta: #9a0f60; }
+[data-theme="light"] .nav { background: rgba(255,255,255,.9); box-shadow: 0 1px 0 rgba(179,18,111,.15), 0 10px 30px -18px rgba(154,15,96,.35); }
+[data-theme="light"] .brand b, [data-theme="light"] .why-lay h2, [data-theme="light"] .why-list b, [data-theme="light"] .pd-back:hover, [data-theme="light"] .pd-foot a[aria-current="page"],
+[data-theme="light"] .seg .tool:hover, [data-theme="light"] .offer-fish button:hover { color: var(--fg); }
+[data-theme="light"] .brand img { box-shadow: 0 0 0 1.5px rgba(23,19,31,.18), 0 0 18px rgba(154,15,96,.25); }
+[data-theme="light"] .tool:not(.on), [data-theme="light"] .tank-change { background: rgba(255,255,255,.92) !important; border-color: var(--line) !important; color: var(--fg); }
+[data-theme="light"] .tool.on { color: #fff; }
+[data-theme="light"] .seg { background: rgba(255,255,255,.92); border-color: var(--line); box-shadow: 0 10px 30px -18px rgba(23,19,31,.4); }
+[data-theme="light"] .seg .tool.on { color: #fff; }
+[data-theme="light"] .tank-change { background: rgba(255,255,255,.92); }
+[data-theme="light"] .cat-art, [data-theme="light"] .card-art { background: radial-gradient(90% 90% at 50% 10%, #ffffff, #e6e2f1); }
+[data-theme="light"] .ts-res { background: #fff; box-shadow: 0 18px 40px -18px rgba(23,19,31,.35); }
+[data-theme="light"] .ts-row:hover, [data-theme="light"] .ts-row:focus-visible { background: rgba(23,19,31,.06); }
+[data-theme="light"] .ts-pic, [data-theme="light"] .offer-fish button { background: rgba(23,19,31,.05); }
+[data-theme="light"] .food-show { background: radial-gradient(120% 90% at 50% 0%, rgba(138,53,224,.14), #ffffff 70%); }
+[data-theme="light"] .rev-form input:not([type=search]), [data-theme="light"] .rev-form textarea { background: #fff; }
+[data-theme="light"] .star, [data-theme="light"] .rw-stars button { color: #cfc8da; } [data-theme="light"] .star.on, [data-theme="light"] .rw-stars button.on { color: #e59a00; }
+[data-theme="light"] .pd-foot { border-top-color: var(--line); }
+[data-theme="light"] .reel-card { background: var(--panel); }
+[data-theme="light"] .offer-end.hot, [data-theme="light"] .rw-msg { color: #b0136d; border-color: rgba(176,19,109,.5); }
+[data-theme="light"] .card, [data-theme="light"] .follow, [data-theme="light"] .how li { box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 28px -22px rgba(23,19,31,.35); }
+[data-theme="light"] .hero { background: radial-gradient(70% 60% at 85% 0%, rgba(214,24,143,.1), transparent 60%), radial-gradient(60% 50% at 0% 10%, rgba(59,76,224,.08), transparent 60%); }
+[data-theme="light"] .why-list .why-n { color: var(--amber); }
+[data-theme="light"] .lvl.moderate { border-color: rgba(23,19,31,.3); }
+[data-theme="light"] .lvl.experienced, [data-theme="light"] .pn-b:hover { background: rgba(179,18,111,.07); }
+
+/* theme toggle (sun / moon) */
+.th-btn { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--fg); display: grid; place-items: center; cursor: pointer; transition: border-color .2s, transform .15s; }
+.th-btn:hover { border-color: var(--amber); transform: translateY(-1px); }
+.th-btn .sun { display: none; } [data-theme="light"] .th-btn .sun { display: block; } [data-theme="light"] .th-btn .moon { display: none; }

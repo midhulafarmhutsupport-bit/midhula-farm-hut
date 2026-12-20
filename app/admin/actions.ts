@@ -1,5 +1,6 @@
 "use server";
 import { cleanTicker } from "@/lib/tickerStyle";
+import { cleanTheme } from "@/lib/theme";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -602,6 +603,35 @@ export async function deleteOffers(ids: string[]): Promise<{ ok: boolean; error?
 export async function saveTickerStyle(raw: unknown): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
   const { error } = await userClient().from("settings").update({ ticker_style: cleanTicker(raw) }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+// Fast review actions: answer straight away (no page reload); the review card updates itself.
+export async function reviewStatusFast(id: string, status: string): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (!/^[0-9a-f-]{36}$/.test(id) || !["approved", "hidden", "pending"].includes(status)) return { ok: false, error: "Bad request" };
+  const { error } = await userClient().from("reviews").update({ status }).eq("id", id);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}
+export async function reviewDeleteFast(id: string): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Bad request" };
+  const sb = userClient();
+  const { data: old } = await sb.from("reviews").select("media").eq("id", id).maybeSingle();
+  const { error } = await sb.from("reviews").delete().eq("id", id);
+  if (error) return { ok: false, error: "Could not delete" };
+  const files = ((old?.media ?? []) as { p: string }[]).map((m) => m.p).filter((p) => /^(p|a)\/[0-9a-f]{32}\.[a-z0-9]{3,4}$/.test(p));
+  if (files.length) await sb.storage.from("review-media").remove(files);
+  revalidatePath("/");
+  return { ok: true };
+}
+export async function saveTheme(raw: unknown): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const { error } = await userClient().from("settings").update({ theme: cleanTheme(raw) }).eq("id", 1);
   if (error) return { ok: false, error: "Could not save" };
   revalidatePath("/");
   return { ok: true };

@@ -10,6 +10,8 @@ import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
 import Reviews from "./Reviews";
 import Inline from "./Inline";
+import SiteTheme from "./SiteTheme";
+import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
 import Offers from "./Offers";
 import type { Offer } from "@/lib/offers";
@@ -154,6 +156,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
 
   return (
     <>
+      <SiteTheme theme={settings.theme} />
       {settings.showTicker && (() => {
         const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
         return <Ticker items={items} look={settings.tickerStyle} />;
@@ -162,6 +165,7 @@ export default function Home({ offers = [], blocks, reels = [], rank = {}, produ
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
           <nav aria-label="Main"><a href="#aquarium">Aquarium</a><a href="#shop">Catalogue</a>{settings.showOffers && offers.length > 0 && <a href="#offers" className="nav-offer">Offers</a>}<a href="#why">About</a>{settings.showReviews && <a href="#reviews">Reviews</a>}<a href="#order">How to order</a><a href="#contact">Contact</a></nav>
+          <ThemeToggle />
         </div>
         <div className="wrap topsearch" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSOpen(false); }}>
           <label className="ts-box"><span className="sr">Search fish, plants and food</span>

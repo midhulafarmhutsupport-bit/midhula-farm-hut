@@ -104,3 +104,13 @@ export async function allPages(): Promise<SitePage[]> {
 }
 export const publicPages = async () => (await allPages()).filter((p) => p.published);
 export const getPage = async (slug: string) => (await publicPages()).find((p) => p.slug === slug) ?? null;
+
+/** Just the site theme (colours, fonts, default mode) for pages that do not load the whole catalogue. */
+export async function siteTheme() {
+  const { cleanTheme } = await import("./theme");
+  try {
+    const db = serviceClient(); if (!db) return cleanTheme(null);
+    const { data } = await db.from("settings").select("theme").eq("id", 1).maybeSingle();
+    return cleanTheme(data?.theme);
+  } catch { return cleanTheme(null); }
+}
