@@ -22,10 +22,10 @@ export default async function Reviews(props: { searchParams: Promise<{ ok?: stri
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Reviews</h1>
-      <p style={{ color: "#5b6b7f" }}>Visitors can write reviews on the website, with photos or one short video. A review shows only after you press Approve. If someone writes a fake or rude review, press Hide (you can bring it back) or Delete for ever (photos and video are deleted too). You can approve or hide a review, but you cannot change what the customer wrote, so every review on the site is a real customer&apos;s own words. Please approve only reviews from people who really bought from or visited Midhula Farm Hut.</p>
+      <p style={{ color: "var(--muted)" }}>Visitors can write reviews on the website, with photos or one short video. A review shows only after you press Approve. If someone writes a fake or rude review, press Hide (you can bring it back) or Delete for ever (photos and video are deleted too). You can approve or hide a review, but you cannot change what the customer wrote, so every review on the site is a real customer&apos;s own words. Please approve only reviews from people who really bought from or visited Midhula Farm Hut.</p>
       <h2 style={{ marginTop: 20 }}>Add a customer's review</h2>
       <form action={addReview} className="adm-card" style={{ display: "grid", gap: 10 }}>
-        <p style={{ margin: 0, color: "#5b6b7f" }}>Use this only for a review a real customer sent you (for example on WhatsApp or Instagram) and who agreed to show it on your website. Copy their words exactly. Never write or change a review yourself.</p>
+        <p style={{ margin: 0, color: "var(--muted)" }}>Use this only for a review a real customer sent you (for example on WhatsApp or Instagram) and who agreed to show it on your website. Copy their words exactly. Never write or change a review yourself.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <label style={{ flex: "1 1 200px" }}>Customer name<input name="name" required minLength={2} maxLength={40} /></label>
           <label style={{ flex: "1 1 200px" }}>Town (optional)<input name="place" maxLength={40} /></label>
@@ -41,7 +41,7 @@ export default async function Reviews(props: { searchParams: Promise<{ ok?: stri
       {groups.map(([key, title, list]) => (
         <section key={key}>
           <h2 style={{ marginTop: 24 }}>{title} ({list.length})</h2>
-          {!list.length && <p style={{ color: "#5b6b7f" }}>{key === "pending" ? "No new reviews waiting." : "None."}</p>}
+          {!list.length && <p style={{ color: "var(--muted)" }}>{key === "pending" ? "No new reviews waiting." : "None."}</p>}
           {list.map((r) => (
             <ReviewCard key={r.id} id={r.id} status={r.status}>
               <b>{r.name}</b>{r.place ? ", " + r.place : ""} <span className="adm-pill" aria-label={r.rating + " stars"}>{stars(r.rating)}</span> <small>{when(r.created_at)}</small>

@@ -18,11 +18,11 @@ export default async function Blocks(props: { searchParams: Promise<{ ok?: strin
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Home page text</h1>
-      <p style={{ color: "#5b6b7f" }}>Change the three text sections that appear near the bottom of the home page. Only write what is true for your farm (delivery, payment, replacement). To add a link write <code>[words](/p/about-us)</code> or <code>[words](https://…)</code>. Nothing here is ever treated as code.</p>
+      <p style={{ color: "var(--muted)" }}>Change the three text sections that appear near the bottom of the home page. Only write what is true for your farm (delivery, payment, replacement). To add a link write <code>[words](/p/about-us)</code> or <code>[words](https://…)</code>. Nothing here is ever treated as code.</p>
       {SECTIONS.map((s) => (
         <details key={s.key} className="adm-card" open={s.key === "faq"}>
           <summary><b>{s.title}</b> {t.edited[s.key] ? <span className="adm-pill">Edited</span> : <small>(original text)</small>}</summary>
-          <p style={{ color: "#5b6b7f" }}>{s.how}</p>
+          <p style={{ color: "var(--muted)" }}>{s.how}</p>
           <form action={saveBlock} style={{ display: "grid", gap: 10 }}>
             <input type="hidden" name="key" value={s.key} />
             <textarea name="body" defaultValue={t[s.key]} rows={s.key === "why" ? 10 : 18} maxLength={8000} required style={{ fontFamily: "inherit", width: "100%" }} aria-label={s.title} />

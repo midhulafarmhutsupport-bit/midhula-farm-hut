@@ -17,7 +17,7 @@ export default async function Leads(props: { searchParams: Promise<{ status?: st
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Leads</h1>
-      <p style={{ color: "#5b6b7f" }}>Each row is a tap on an Order or WhatsApp button. WhatsApp chats are private, so we cannot see the messages. After you chat with the customer, set the status and add their name or number here.</p>
+      <p style={{ color: "var(--muted)" }}>Each row is a tap on an Order or WhatsApp button. WhatsApp chats are private, so we cannot see the messages. After you chat with the customer, set the status and add their name or number here.</p>
       <div className="adm-filters">
         {["", "new", "contacted", "won", "lost"].map((s) => <a key={s} className={"btn " + (s === status ? "" : "sec")} href={s ? "?status=" + s : "?"}>{s || "All"}</a>)}
         <a className="btn sec" href="/admin/export/leads">Export CSV</a>

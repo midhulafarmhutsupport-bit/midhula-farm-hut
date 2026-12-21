@@ -29,7 +29,7 @@ export default function AdminReviewMedia() {
       <input type="hidden" name="media" value={paths.join(",")} />
       <label>WhatsApp screenshots or photos from the customer (up to 4)<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy || paths.length >= 4} onChange={(e) => { pick(e.target.files); e.target.value = ""; }} /></label>
       {paths.length > 0 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>{paths.map((p) => (/* eslint-disable-next-line @next/next/no-img-element */ <span key={p} style={{ position: "relative" }}><img src={`${base}/storage/v1/object/public/review-media/${p}`} alt="" width={80} height={80} style={{ objectFit: "cover", borderRadius: 8 }} /><button type="button" onClick={() => setPaths((x) => x.filter((y) => y !== p))} aria-label="Remove this picture" style={{ position: "absolute", top: -6, right: -6 }}>×</button></span>))}</div>}
-      <small role="status" style={{ color: "#5b6b7f" }}>{msg}</small>
+      <small role="status" style={{ color: "var(--muted)" }}>{msg}</small>
     </div>
   );
 }

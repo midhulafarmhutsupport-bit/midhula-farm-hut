@@ -19,8 +19,8 @@ export default async function Insights(props: { searchParams: Promise<{ days?: s
   const fish = d?.fish ?? [];
   const top = (title: string, hint: string, list: Fish[], val: (f: Fish) => string) => (
     <div className="adm-card">
-      <h3 style={{ margin: "0 0 4px" }}>{title}</h3><small style={{ color: "#5b6b7f" }}>{hint}</small>
-      <ol style={{ margin: "10px 0 0", paddingLeft: 22, display: "grid", gap: 4 }}>{list.slice(0, 8).map((f) => <li key={f.slug}><b>{nm(f.slug)}</b> <span style={{ color: "#5b6b7f" }}>{val(f)}</span></li>)}{!list.length && <li style={{ listStyle: "none", marginLeft: -22 }}>Nothing yet.</li>}</ol>
+      <h3 style={{ margin: "0 0 4px" }}>{title}</h3><small style={{ color: "var(--muted)" }}>{hint}</small>
+      <ol style={{ margin: "10px 0 0", paddingLeft: 22, display: "grid", gap: 4 }}>{list.slice(0, 8).map((f) => <li key={f.slug}><b>{nm(f.slug)}</b> <span style={{ color: "var(--muted)" }}>{val(f)}</span></li>)}{!list.length && <li style={{ listStyle: "none", marginLeft: -22 }}>Nothing yet.</li>}</ol>
     </div>
   );
   const maxDay = Math.max(1, ...(d?.daily ?? []).map((x) => x.visitors));
@@ -29,7 +29,7 @@ export default async function Insights(props: { searchParams: Promise<{ days?: s
       <h1>Insights</h1>
       <div className="adm-filters">{[7, 30, 90].map((n) => <a key={n} className={"btn " + (n === days ? "" : "sec")} href={"?days=" + n}>Last {n} days</a>)}</div>
       {error && <p className="adm-err">Insights are not ready yet: {error.message}</p>}
-      <p style={{ color: "#5b6b7f" }}>Counted without names, phone numbers or IP addresses. A &ldquo;visitor&rdquo; is one phone or computer on one day, so the same person on two days counts twice. Numbers start from the day this feature went live.</p>
+      <p style={{ color: "var(--muted)" }}>Counted without names, phone numbers or IP addresses. A &ldquo;visitor&rdquo; is one phone or computer on one day, so the same person on two days counts twice. Numbers start from the day this feature went live.</p>
       <div className="adm-grid">
         <div className="adm-stat"><b>{d?.visitors ?? 0}</b><span>Visitors</span></div>
         <div className="adm-stat"><b>{d?.views ?? 0}</b><span>Fish opened</span></div>
@@ -44,7 +44,7 @@ export default async function Insights(props: { searchParams: Promise<{ days?: s
         {top("Most orders", "Order button taps", Object.entries(d?.orders_by_fish ?? {}).sort((a, b) => b[1] - a[1]).map(([slug, n]) => ({ slug, views: 0, visitors: 0, likes: 0, seconds: 0, avg_seconds: 0, n }) as Fish & { n: number }), (f) => (f as Fish & { n: number }).n + " taps")}
       </div>
       <div className="adm-card">
-        <h3 style={{ margin: "0 0 4px" }}>Searched but not found</h3><small style={{ color: "#5b6b7f" }}>Customers looked for these and we do not list them. Good ideas for new fish.</small>
+        <h3 style={{ margin: "0 0 4px" }}>Searched but not found</h3><small style={{ color: "var(--muted)" }}>Customers looked for these and we do not list them. Good ideas for new fish.</small>
         <p style={{ margin: "10px 0 0" }}>{(d?.missed ?? []).length ? (d!.missed).map((m) => <span key={m.term} className="adm-pill" style={{ marginRight: 6, display: "inline-block", marginBottom: 6 }}>{m.term} &times;{m.n}</span>) : "Nothing yet."}</p>
       </div>
       <div className="adm-card">

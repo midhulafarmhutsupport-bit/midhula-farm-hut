@@ -20,22 +20,22 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
   const when = st?.ig_last_sync ? new Date(st.ig_last_sync).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "never";
   const fish = products.filter((p) => p.cat !== "Food").map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name })).sort((a, b) => a.name.localeCompare(b.name));
   const Pick = ({ sel, names = [] }: { sel: string[]; names?: string[] }) => (
-    <label>Fish in this video <small style={{ color: "#5b6b7f" }}>(hold Ctrl or press and hold to pick several. Customers get an Order button for each)</small>
+    <label>Fish in this video <small style={{ color: "var(--muted)" }}>(hold Ctrl or press and hold to pick several. Customers get an Order button for each)</small>
       <select name="fish" multiple size={8} defaultValue={sel} style={{ width: "100%" }}>
         {fish.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
       </select>
-      <span style={{ display: "block", marginTop: 10 }}>Other fish names to order <small style={{ color: "#5b6b7f" }}>(optional, separate with commas. For a fish that is not in your list. Each gets its own Order button)</small></span>
+      <span style={{ display: "block", marginTop: 10 }}>Other fish names to order <small style={{ color: "var(--muted)" }}>(optional, separate with commas. For a fish that is not in your list. Each gets its own Order button)</small></span>
       <input name="names" defaultValue={names.join(", ")} maxLength={300} placeholder="For example Blue discus, Red parrot" style={{ width: "100%" }} />
     </label>
   );
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Reels</h1>
-      <p style={{ color: "#5b6b7f" }}>Add your latest Instagram reels here. For each reel, upload its video file so it plays right on your website (without sending visitors to Instagram). A reel shows on the website only after its video file is uploaded. They show on the website under “Latest reels”, newest first, and the fish you tag get an Order button under the video. In Instagram open the reel, tap the three dots, choose Copy link, and paste it below.</p>
+      <p style={{ color: "var(--muted)" }}>Add your latest Instagram reels here. For each reel, upload its video file so it plays right on your website (without sending visitors to Instagram). A reel shows on the website only after its video file is uploaded. They show on the website under “Latest reels”, newest first, and the fish you tag get an Order button under the video. In Instagram open the reel, tap the three dots, choose Copy link, and paste it below.</p>
       <h2>Automatic from Instagram</h2>
       <div className="adm-card" style={{ display: "grid", gap: 10 }}>
         <p style={{ margin: 0 }}>Connection: <span className="adm-pill">{conn ? "Keys found" : "Not connected yet"}</span> &nbsp; Last check: <b>{when}</b></p>
-        {st?.ig_last_status && <p style={{ margin: 0, color: "#5b6b7f" }}>{st.ig_last_status}</p>}
+        {st?.ig_last_status && <p style={{ margin: 0, color: "var(--muted)" }}>{st.ig_last_status}</p>}
         <form action={saveInstagram} style={{ display: "grid", gap: 10 }}>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
             <label><input type="checkbox" name="ig_sync" defaultChecked={!!st?.ig_sync} /> Automatically add my new Instagram reels</label>
@@ -55,7 +55,7 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
             <li>In Vercel, open the project, Settings, Environment Variables, and add <b>IG_USER_ID</b> (the account ID) and <b>IG_ACCESS_TOKEN</b> (the Page token). Add <b>CRON_SECRET</b> with any long random text. Then Redeploy. Never paste these keys into chat or into the website code.</li>
             <li>Come back here, switch on automatic adding and press <b>Check Instagram now</b>. New reels are added by themselves about every 20 minutes when someone visits the site, and once a day for sure.</li>
           </ol>
-          <p style={{ color: "#5b6b7f" }}>Fish names written in the caption of a reel are tagged for you automatically. You can change the tags on any reel below. Until you set this up, you can still paste links by hand.</p>
+          <p style={{ color: "var(--muted)" }}>Fish names written in the caption of a reel are tagged for you automatically. You can change the tags on any reel below. Until you set this up, you can still paste links by hand.</p>
         </details>
       </div>
 
@@ -67,7 +67,7 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
         <div><button type="submit">Add reel</button></div>
       </form>
       <h2 style={{ marginTop: 28 }}>Your reels ({reels.length})</h2>
-      {reels.length === 0 && <p style={{ color: "#5b6b7f" }}>No reels yet.</p>}
+      {reels.length === 0 && <p style={{ color: "var(--muted)" }}>No reels yet.</p>}
       {reels.map((r) => (
         <details key={r.id} className="adm-card">
           <summary><b>{r.title || "Reel " + r.code}</b> <span className="adm-pill">{!r.video ? "Hidden: upload its video" : r.published ? "On the website" : "Hidden"}</span> {r.pinned && <span className="adm-pill">Pinned first</span>} <small>{r.slugs.length} fish tagged{r.source === "instagram" ? " · from Instagram" : ""}</small></summary>

@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
+import AppearanceForm from "@/components/admin/AppearanceForm";
 import { saveSettings, saveSections } from "../actions";
 
 export default async function Settings(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
@@ -10,42 +11,83 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Settings</h1>
+      <p className="adm-muted" style={{ margin: "0 0 18px" }}>Everything that controls how the shop talks to customers, in one place.</p>
       {!s ? <p>Settings row missing. Run supabase/admin.sql again.</p> : (
         <form action={saveSettings} className="adm-card">
-          <label htmlFor="w">WhatsApp number (digits with country code, no + or spaces)</label>
-          <input id="w" name="whatsapp" defaultValue={s.whatsapp} required inputMode="numeric" />
-          <label htmlFor="m">Order message ({"{product}"} = fish name, {"{price}"} = price in brackets)</label>
-          <textarea id="m" name="message_template" defaultValue={s.message_template} required maxLength={500} />
-          <label htmlFor="b">Order button text</label>
-          <input id="b" name="order_button_text" defaultValue={s.order_button_text} required maxLength={30} />
-          <label htmlFor="a">Announcement bar (leave empty for none)</label>
-          <input id="a" name="announcement" defaultValue={s.announcement ?? ""} maxLength={200} style={{ width: "100%" }} />
-          <label htmlFor="yt">YouTube channel link (shown on the Subscribe button; leave empty to hide the button)</label>
-          <input id="yt" name="youtube_url" defaultValue={s.youtube_url ?? ""} maxLength={300} placeholder="https://www.youtube.com/@yourchannel" style={{ width: "100%" }} />
-          <p>
-            <label className="inl"><input type="checkbox" name="show_prices" defaultChecked={s.show_prices} />Show prices</label>
-            <label className="inl"><input type="checkbox" name="enquiry_only" defaultChecked={s.enquiry_only} />Enquiry only (hides all prices)</label>
-            <label className="inl"><input type="checkbox" name="floating_whatsapp" defaultChecked={s.floating_whatsapp} />Floating WhatsApp button</label>
-          </p>
-          <button type="submit">Save settings</button>
+          <div className="adm-set">
+            <div><h2>WhatsApp and orders</h2><p>The number and the message customers send when they tap Order.</p></div>
+            <div>
+              <label htmlFor="w">WhatsApp number (digits with country code, no + or spaces)</label>
+              <input id="w" name="whatsapp" defaultValue={s.whatsapp} required inputMode="numeric" />
+              <label htmlFor="m">Order message ({"{product}"} = fish name, {"{price}"} = price in brackets)</label>
+              <textarea id="m" name="message_template" defaultValue={s.message_template} required maxLength={500} />
+              <label htmlFor="b">Order button text</label>
+              <input id="b" name="order_button_text" defaultValue={s.order_button_text} required maxLength={30} />
+              <p style={{ margin: "12px 0 0" }}>
+                <label className="inl"><input type="checkbox" name="floating_whatsapp" defaultChecked={s.floating_whatsapp} />Floating WhatsApp button</label>
+              </p>
+              <div className="adm-set-save"><button type="submit">Save settings</button></div>
+            </div>
+          </div>
+          <div className="adm-set">
+            <div><h2>Prices</h2><p>Choose whether visitors see prices.</p></div>
+            <div>
+              <p style={{ margin: 0 }}>
+                <label className="inl"><input type="checkbox" name="show_prices" defaultChecked={s.show_prices} />Show prices</label>
+                <label className="inl"><input type="checkbox" name="enquiry_only" defaultChecked={s.enquiry_only} />Enquiry only (hides all prices)</label>
+              </p>
+              <div className="adm-set-save"><button type="submit">Save settings</button></div>
+            </div>
+          </div>
+          <div className="adm-set">
+            <div><h2>Announcement bar</h2><p>The line shown first in the moving bar at the top of the website.</p></div>
+            <div>
+              <label htmlFor="a">Announcement (leave empty for none)</label>
+              <input id="a" name="announcement" defaultValue={s.announcement ?? ""} maxLength={200} style={{ width: "100%" }} />
+              <p className="adm-muted" style={{ marginTop: 8 }}>Colours, speed and font of the bar are in Offers, under Moving bar style.</p>
+              <div className="adm-set-save"><button type="submit">Save settings</button></div>
+            </div>
+          </div>
+          <div className="adm-set">
+            <div><h2>Social media</h2><p>Links used by the Follow and Subscribe buttons.</p></div>
+            <div>
+              <label htmlFor="yt">YouTube channel link (leave empty to use the farm&apos;s own channel)</label>
+              <input id="yt" name="youtube_url" defaultValue={s.youtube_url ?? ""} maxLength={300} placeholder="https://www.youtube.com/@yourchannel" style={{ width: "100%" }} />
+              <div className="adm-set-save"><button type="submit">Save settings</button></div>
+            </div>
+          </div>
         </form>
       )}
       {s && (
-        <form action={saveSections} className="adm-card" style={{ marginTop: 16 }}>
-          <h2 style={{ marginTop: 0 }}>Website sections (on / off)</h2>
-          <p style={{ color: "#5b6b7f" }}>Switch a whole section of the website off and on. Switching off only hides it; nothing is deleted.</p>
-          <p>
-            <label className="inl"><input type="checkbox" name="show_reels" defaultChecked={s.show_reels} />Latest reels</label>
-            <label className="inl"><input type="checkbox" name="show_reviews" defaultChecked={s.show_reviews} />Customer reviews</label>
-            <label className="inl"><input type="checkbox" name="show_follow" defaultChecked={s.show_follow} />Instagram and YouTube box</label>
-            <label className="inl"><input type="checkbox" name="show_how" defaultChecked={s.show_how} />How to order</label>
-            <label className="inl"><input type="checkbox" name="show_ticker" defaultChecked={s.show_ticker} />Moving news bar</label>
-            <label className="inl"><input type="checkbox" name="show_offers" defaultChecked={s.show_offers} />Offers section</label>
-            <label className="inl"><input type="checkbox" name="show_blog" defaultChecked={s.show_blog} />Blog section</label>
-          </p>
-          <button type="submit">Save sections</button>
+        <form action={saveSections} className="adm-card">
+          <div className="adm-set">
+            <div><h2>Website sections</h2><p>Switch a whole section on or off. Switching off only hides it; nothing is deleted.</p></div>
+            <div>
+              <p style={{ margin: 0 }}>
+                <label className="inl"><input type="checkbox" name="show_reels" defaultChecked={s.show_reels} />Latest reels</label>
+                <label className="inl"><input type="checkbox" name="show_reviews" defaultChecked={s.show_reviews} />Customer reviews</label>
+                <label className="inl"><input type="checkbox" name="show_follow" defaultChecked={s.show_follow} />Instagram and YouTube box</label>
+                <label className="inl"><input type="checkbox" name="show_how" defaultChecked={s.show_how} />How to order</label>
+                <label className="inl"><input type="checkbox" name="show_ticker" defaultChecked={s.show_ticker} />Moving news bar</label>
+                <label className="inl"><input type="checkbox" name="show_offers" defaultChecked={s.show_offers} />Offers section</label>
+                <label className="inl"><input type="checkbox" name="show_blog" defaultChecked={s.show_blog} />Blog section</label>
+              </p>
+              <div className="adm-set-save"><button type="submit">Save sections</button></div>
+            </div>
+          </div>
         </form>
       )}
+      <AppearanceForm />
+      <section className="adm-card">
+        <div className="adm-set">
+          <div><h2>Security and account</h2><p>Your own sign-in details and who else can open the admin.</p></div>
+          <div className="adm-row" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <a className="btn sec" href="/admin/account">Password and sign-in</a>
+            <a className="btn sec" href="/admin/team">Team and permissions</a>
+            <a className="btn sec" href="/admin/theme">Website look (public theme)</a>
+          </div>
+        </div>
+      </section>
     </AdminShell>
   );
 }

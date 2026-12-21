@@ -30,7 +30,7 @@ export default function OfferImage({ initial }: { initial?: string | null }) {
       {path && base && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`${base}/storage/v1/object/public/offer-images/${path}`} alt="Offer poster preview" style={{ maxWidth: 180, borderRadius: 10, display: "block", marginBottom: 8 }} />}
       <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} aria-label="Choose the offer picture" />
       {path && <button type="button" className="sec" onClick={() => { setPath(""); setMsg("Picture removed. Save the offer to keep this."); }}>Remove picture</button>}
-      <small role="status" style={{ display: "block", color: "#5b6b7f" }}>{msg || "The poster you post on Instagram works well. Tall or square pictures look best."}</small>
+      <small role="status" style={{ display: "block", color: "var(--muted)" }}>{msg || "The poster you post on Instagram works well. Tall or square pictures look best."}</small>
     </div>
   );
 }

@@ -25,7 +25,7 @@ export default async function Blog(props: { searchParams: Promise<{ ok?: string;
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="btn sec" href={`/admin/blog/${p.id}`}>Edit</a>
             <form action={setPostStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="to" value={p.status === "published" ? "draft" : "publish"} /><button type="submit" className="sec">{p.status === "published" ? "Unpublish" : "Publish"}</button></form>
-            <form action={deletePost}><input type="hidden" name="id" value={p.id} /><button type="submit" className="sec" style={{ color: "#c0262d" }}>Delete</button></form>
+            <form action={deletePost}><input type="hidden" name="id" value={p.id} /><button type="submit" className="sec" >Delete</button></form>
           </div>
         </div>
       ))}

@@ -12,7 +12,7 @@ export default async function Pages(props: { searchParams: Promise<{ ok?: string
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Pages</h1>
-      <p style={{ color: "#5b6b7f" }}>These are the pages linked at the bottom of the website: About us, Privacy policy, Refund and return policy and Terms. Change the text any time. A blank line starts a new paragraph, a line starting with <code>## </code> is a heading, and lines starting with <code>- </code> make a list. Please read every page and change anything that is not how you really work.</p>
+      <p style={{ color: "var(--muted)" }}>These are the pages linked at the bottom of the website: About us, Privacy policy, Refund and return policy and Terms. Change the text any time. A blank line starts a new paragraph, a line starting with <code>## </code> is a heading, and lines starting with <code>- </code> make a list. Please read every page and change anything that is not how you really work.</p>
       {pages.map((p) => (
         <details key={p.slug} className="adm-card">
           <summary><b>{p.title}</b> <span className="adm-pill">{p.published ? "On the website" : "Hidden"}</span> {!p.custom && !p.edited && <small>(original text)</small>} <small>/p/{p.slug}</small></summary>
