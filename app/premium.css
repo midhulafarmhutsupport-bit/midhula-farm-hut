@@ -249,7 +249,7 @@ footer { padding-bottom: 84px; }
 footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
 
 /* ---- Category-based buttons and the product preview ---- */
-.btn-fish { background: #12874d; color: #fff; } .btn-fish:hover { background: #0e6f3f; }
+.btn-fish { background: var(--panel); color: var(--fg); border: 1px solid var(--line); } .btn-fish:hover { border-color: var(--g); background: var(--g-light); }
 .btn-plant { background: var(--g); color: #fff; } .btn-plant:hover { background: var(--g-hover); }
 .btn-food, .btn-gear { background: #202329; color: #fff; } .btn-food:hover, .btn-gear:hover { background: #343941; }
 :root[data-theme="dark"] .btn-food, :root[data-theme="dark"] .btn-gear { background: #3a3f48; } 
@@ -276,7 +276,9 @@ footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
 .card .btn.btn-fish, .card .btn.btn-plant, .card .btn.btn-food, .card .btn.btn-gear { flex: 1; }
 
 /* Follow Us column: logo tiles and labels share one centre line */
-.f-social { display: grid; gap: 8px; } .f-social li { display: block; }
-.f-social a, .f-social span { display: flex; align-items: center; gap: 12px; min-height: 40px; line-height: 1.2; }
+.f-social { display: grid; gap: 4px; } .f-social li { display: block; }
+.f-social a, .f-social span { display: flex; align-items: center; gap: 10px; min-height: 30px; line-height: 1.2; }
 .f-social .soc-tile { border-radius: 10px; }
 .card-act .btn { white-space: nowrap; padding-inline: 6px; font-size: 12.5px; }
+
+.f-social .soc-tile { width: 28px !important; height: 28px !important; border-radius: 8px; } .f-social .soc-tile svg { width: 16px; height: 16px; }
