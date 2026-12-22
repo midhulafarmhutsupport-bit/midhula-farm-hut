@@ -4,7 +4,7 @@ import { PRODUCTS, slugify } from "@/lib/data";
 import { serviceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
-const SOURCES = new Set(["card", "info", "floating", "nav", "footer", "reel", "preview", "offer"]);
+const SOURCES = new Set(["card", "info", "floating", "nav", "footer", "reel", "preview", "offer", "update"]);
 const MAX_PER_10_MIN = 30;
 const MAX_ALL_10_MIN = 300;
 const CATS = new Map(PRODUCTS.map((p) => [slugify(p.name), p.cat]));

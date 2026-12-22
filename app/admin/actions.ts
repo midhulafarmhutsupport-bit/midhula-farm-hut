@@ -749,3 +749,88 @@ export async function saveLiveStyle(raw: unknown): Promise<{ ok: boolean; error?
   revalidatePath("/");
   return { ok: true };
 }
+
+// ---------- Updates (normal posts and video posts) ----------
+const UPD_PLACES = ["bar", "banner", "home", "updates", "popup", "product"];
+const istDate = (v: string) => { if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return null; const d = new Date(v + ":00+05:30"); return isNaN(d.getTime()) ? null : d.toISOString(); };
+export async function saveUpdate(f: FormData) {
+  const me = await requireAdmin();
+  const id = str(f, "id", 40), R = "/admin/updates", E = id ? `${R}/${id}` : `${R}/new`;
+  const title = str(f, "title", 120), excerpt = str(f, "excerpt", 300), body = String(f.get("body") ?? "").replace(/\r/g, "").trim().slice(0, 20000);
+  if (title.length < 3) return back(E, "Give the post a title", true);
+  const images = str(f, "images", 1200).split(",").map((x) => x.trim()).filter((x) => /^upd-[0-9a-f]{32}\.webp$/.test(x)).slice(0, 10);
+  const video = str(f, "video_path", 100), kind = str(f, "kind", 6) === "video" ? "video" : "post";
+  if (video && !/^updates\/[0-9a-f]{32}\.(mp4|webm)$/.test(video)) return back(E, "That video name is not valid. Upload it again.", true);
+  const product = str(f, "product_slug", 90), place = f.getAll("placements").map(String).filter((x) => UPD_PLACES.includes(x));
+  if (product && !SLUG.test(product)) return back(E, "Bad product", true);
+  const linkKind = ["none", "whatsapp", "url"].includes(str(f, "link_kind", 10)) ? str(f, "link_kind", 10) : "whatsapp";
+  const linkUrl = str(f, "link_url", 300);
+  if (linkKind === "url" && !/^https:\/\/[^\s]+$/.test(linkUrl)) return back(E, "The link must start with https://", true);
+  let publish_at = istDate(str(f, "publish_at", 20)); const expires_at = istDate(str(f, "expires_at", 20));
+  const intent = str(f, "intent", 10);
+  if (intent !== "draft" && !(excerpt || body || images.length || video)) return back(E, "Add some text, a picture or a video before publishing", true);
+  if (intent === "schedule" && (!publish_at || Date.parse(publish_at) <= Date.now())) return back(E, "Pick a future date and time to schedule", true);
+  if (intent === "publish" && !publish_at) publish_at = new Date().toISOString();
+  if (publish_at && expires_at && Date.parse(expires_at) <= Date.parse(publish_at)) return back(E, "The expiry is before the start", true);
+  const pr = Number(str(f, "priority", 4));
+  const row: Record<string, unknown> = {
+    kind, title, excerpt, body, images, video_path: video || null, product_slug: product || null,
+    status: intent === "draft" ? "draft" : "published", publish_at, expires_at, priority: Number.isFinite(pr) ? Math.max(0, Math.min(999, Math.round(pr))) : 0,
+    featured: f.get("featured") === "on", placements: place.length ? place : ["updates"], show_desktop: f.get("show_desktop") === "on", show_mobile: f.get("show_mobile") === "on",
+    link_kind: linkKind, link_url: linkKind === "url" ? linkUrl : null, link_label: str(f, "link_label", 30), updated_at: new Date().toISOString(), updated_by: me.id,
+  };
+  const sb = userClient();
+  let rid = id;
+  if (id) {
+    const { data: old } = await sb.from("updates").select("images,video_path").eq("id", id).maybeSingle();
+    if (!old) return back(R, "Post not found", true);
+    const { error } = await sb.from("updates").update(row).eq("id", id);
+    if (error) return back(E, "Could not save the post", true);
+    const gone = (old.images ?? []).filter((x: string) => !images.includes(x));
+    if (gone.length) await sb.storage.from("offer-images").remove(gone);
+    if (old.video_path && old.video_path !== row.video_path) await sb.storage.from("reel-videos").remove([old.video_path]);
+  } else {
+    const base = slugify(title).slice(0, 70).replace(/-+$/, "") || "update";
+    let slug = base;
+    for (let i = 2; i < 30; i++) { const { data: ex } = await sb.from("updates").select("id").eq("slug", slug).maybeSingle(); if (!ex) break; slug = `${base}-${i}`; }
+    const { data, error } = await sb.from("updates").insert({ ...row, slug }).select("id").single();
+    if (error || !data) return back(E, "Could not save the post", true);
+    rid = data.id;
+  }
+  revalidatePath("/"); revalidatePath("/updates");
+  return back(`${R}/${rid}`, intent === "draft" ? "Draft saved." : intent === "schedule" ? "Scheduled. It goes live at the chosen time." : "Published.");
+}
+export async function setUpdateStatus(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), to = str(f, "to", 12);
+  if (!UUID.test(id) || !["published", "unpublished"].includes(to)) return back("/admin/updates", "Bad request", true);
+  const sb = userClient();
+  const patch: Record<string, unknown> = { status: to, updated_at: new Date().toISOString() };
+  if (to === "published") { const { data: c } = await sb.from("updates").select("publish_at,expires_at").eq("id", id).maybeSingle(); if (!c?.publish_at) patch.publish_at = new Date().toISOString(); if (c?.expires_at && Date.parse(c.expires_at) <= Date.now()) patch.expires_at = null; }
+  const { error } = await sb.from("updates").update(patch).eq("id", id);
+  if (error) return back("/admin/updates", "Could not change the status", true);
+  revalidatePath("/"); revalidatePath("/updates");
+  return back("/admin/updates", to === "published" ? "Published." : "Unpublished.");
+}
+export async function duplicateUpdate(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), sb = userClient();
+  const { data: c } = await sb.from("updates").select("*").eq("id", id).maybeSingle();
+  if (!c) return back("/admin/updates", "Post not found", true);
+  // The copy is a draft with its own slug. Media is not shared, because deleting one post would remove it from the other.
+  const slug = (slugify(c.title).slice(0, 60) || "update") + "-copy-" + randomBytes(2).toString("hex");
+  const { data: n, error } = await sb.from("updates").insert({ kind: c.kind, title: c.title + " (copy)", excerpt: c.excerpt, body: c.body, product_slug: c.product_slug, placements: c.placements, show_desktop: c.show_desktop, show_mobile: c.show_mobile, link_kind: c.link_kind, link_url: c.link_url, link_label: c.link_label, priority: c.priority, slug, status: "draft" }).select("id").single();
+  if (error || !n) return back("/admin/updates", "Could not duplicate", true);
+  return back("/admin/updates/" + n.id, "Duplicated as a draft. Add pictures and edit it.");
+}
+export async function deleteUpdate(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), sb = userClient();
+  const { data: c } = await sb.from("updates").select("images,video_path").eq("id", id).maybeSingle();
+  const { error } = await sb.from("updates").delete().eq("id", id);
+  if (error) return back("/admin/updates", "Could not delete the post", true);
+  if (c?.images?.length) await sb.storage.from("offer-images").remove(c.images);
+  if (c?.video_path) await sb.storage.from("reel-videos").remove([c.video_path]);
+  revalidatePath("/"); revalidatePath("/updates");
+  return back("/admin/updates", "Post deleted");
+}

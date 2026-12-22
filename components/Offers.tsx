@@ -77,7 +77,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
                 {end && <span className={"offer-end" + (daysLeft(o.endsOn)! <= 1 ? " hot" : "")}>{end}</span>}
                 <div className="offer-act">
                   <a className="btn btn-wa" target="_blank" rel="noreferrer" href={href(o)} onClick={() => onOrder(o)}>{sold ? "Ask when back" : label}</a>
-                  <button type="button" className="btn sec sm" onClick={() => setBig(o)}>Details</button>
+                  <a className="btn sec sm" href={`/offers/${o.id}`}>Open page</a>
                 </div>
               </div>
             </article>

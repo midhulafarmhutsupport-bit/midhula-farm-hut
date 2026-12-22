@@ -8,7 +8,7 @@ import { applyPrefs, readPrefs, savePrefs, type AdmMode } from "@/lib/admPrefs";
 type Item = [href: string, label: string, icon: string, ownerOnly?: boolean];
 const GROUPS: { title: string; items: Item[] }[] = [
   { title: "Management", items: [["/admin", "Dashboard", "dash"], ["/admin/products", "Products", "box"], ["/admin/leads", "Leads", "leads"], ["/admin/reviews", "Reviews", "star"]] },
-  { title: "Marketing", items: [["/admin/offers", "Offers", "tag"], ["/admin/reels", "Reels", "film"], ["/admin/blog", "Blog", "pen"], ["/admin/insights", "Insights", "chart"]] },
+  { title: "Marketing", items: [["/admin/offers", "Offers", "tag"], ["/admin/reels", "Reels", "film"], ["/admin/updates", "Updates", "doc"], ["/admin/blog", "Blog", "pen"], ["/admin/insights", "Insights", "chart"]] },
   { title: "Website", items: [["/admin/pages", "Pages", "doc"], ["/admin/blocks", "Home text", "type"], ["/admin/theme", "Theme", "palette"]] },
   { title: "Administration", items: [["/admin/team", "Team", "team", true], ["/admin/settings", "Settings", "cog", true], ["/admin/account", "Account", "user"]] },
 ];

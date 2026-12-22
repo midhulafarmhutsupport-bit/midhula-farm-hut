@@ -8,11 +8,12 @@ import { reelVideoUrl } from "@/lib/supabase/env";
 import { publicBlocks } from "@/lib/blocks.server";
 import { liveOffers } from "@/lib/offers";
 import { publicReels } from "@/lib/reels";
+import { publicUpdates } from "@/lib/updates";
 import { publicPosts, coverUrl, postDate, readMins } from "@/lib/blog";
 
 export const revalidate = 60; // admin edits show on the public site within about a minute
 
 export default async function Page() {
-  const [{ products, settings, categories }, reviews, pg, rank, reels, blocks, off, posts] = await Promise.all([getContent(), getReviews(), publicPages(), popularity(), publicReels(), publicBlocks(), liveOffers(), publicPosts(3)]);
-  return <Home posts={posts.map((x) => ({ slug: x.slug, title: x.title, excerpt: x.excerpt, cover: coverUrl(x.cover_path), category: x.category, date: postDate(x.published_at), mins: readMins(x.body) }))} offers={off.offers} blocks={blocks} reels={reels.map((r) => ({ id: r.id, code: r.code, kind: r.kind, title: r.title, slugs: r.slugs, names: r.names, video: reelVideoUrl(r.video) ?? null }))} rank={rank} products={products} categories={categories} photos={loadPhotos()} bg={loadBackdrop()} gallery={loadGallery()} settings={settings} reviews={reviews} pages={pg.filter((x) => x.in_footer).map(({ slug, title }) => ({ slug, title }))} />;
+  const [{ products, settings, categories }, reviews, pg, rank, reels, blocks, off, posts, updates] = await Promise.all([getContent(), getReviews(), publicPages(), popularity(), publicReels(), publicBlocks(), liveOffers(), publicPosts(3), publicUpdates(12)]);
+  return <Home updates={updates} posts={posts.map((x) => ({ slug: x.slug, title: x.title, excerpt: x.excerpt, cover: coverUrl(x.cover_path), category: x.category, date: postDate(x.published_at), mins: readMins(x.body) }))} offers={off.offers} blocks={blocks} reels={reels.map((r) => ({ id: r.id, code: r.code, kind: r.kind, title: r.title, slugs: r.slugs, names: r.names, video: reelVideoUrl(r.video) ?? null }))} rank={rank} products={products} categories={categories} photos={loadPhotos()} bg={loadBackdrop()} gallery={loadGallery()} settings={settings} reviews={reviews} pages={pg.filter((x) => x.in_footer).map(({ slug, title }) => ({ slug, title }))} />;
 }
