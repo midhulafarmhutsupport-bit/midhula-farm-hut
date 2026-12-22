@@ -120,7 +120,10 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const orderLabel = (p: Product, short = false) => p.avail === "out_of_stock" ? "Ask when back" : p.avail === "coming_soon" ? "Ask about it" : short ? "Order" : settings.buttonText;
   // Record the tap so the owner sees it in the admin panel. sendBeacon never delays opening WhatsApp.
   const track = (p: Product | null, source: string, offer?: Offer) => { try { navigator.sendBeacon("/api/lead", new Blob([JSON.stringify({ offer: offer?.id ?? null, slug: p ? (p.slug ?? slugify(p.name)) : null, source, variant: p ? varOf(p)?.name ?? null : null, page: window.location.pathname })], { type: "application/json" })); } catch {} };
-  const openGal = (p: Product, i = 0) => { const g = gal(p); if (g && g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
+  const openGal = (p: Product, i = 0) => { const g = cardImgs(p); if (g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
+  /** Every picture of a product, the main one first, no repeats. */
+  const mainSrc = (p: Product) => p.img ?? (photos[slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined))?.src;
+  const cardImgs = (p: Product): string[] => { const m = mainSrc(p); return [...new Set([...(m ? [m] : []), ...(gal(p) ?? [])])]; };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const [cat, setCat] = useState("Guppy");
   const [origin, setOrigin] = useState(process.env.NEXT_PUBLIC_SITE_URL || "https://midhula-farm-hut-cyan.vercel.app");
@@ -133,6 +136,9 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const [single, setSingle] = useState(true);
   const [query, setQuery] = useState("");
   const [shopCat, setShopCat] = useState("All");
+  const [sort, setSort] = useState<"new" | "name" | "low" | "high">("new"), [view, setView] = useState<"grid" | "list">("grid"), [page, setPage] = useState(1), [cimg, setCimg] = useState<Record<string, number>>({});
+  const PAGE = 12;
+  useEffect(() => setPage(1), [query]);
   const stage = useRef<HTMLElement>(null);
 
   const inCat = useMemo(() => PRODUCTS.filter((p) => isFish(p) && p.cat === cat), [cat]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,7 +155,11 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const tankItems = single ? (mixItems ?? [sel]) : ranked.slice(wpage * perView, wpage * perView + perView);
   const labelOf = (k: string) => (CATEGORIES.find((c) => c.key === k)?.label ?? k).toLowerCase();
   const matches = (p: Product) => searchScore(query, p.name, labelOf(p.cat)) > 0;
-  const shop = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shopAll = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const priceKey = (p: Product) => (p.mode === "fixed" && p.price ? (p.offer && p.offer < p.price ? p.offer : p.price) : p.mode === "variants" ? Math.min(...(p.variants ?? []).map((v) => v.price ?? Infinity)) : Infinity);
+  const shop = useMemo(() => { const l = [...shopAll]; if (sort === "name") l.sort((a, b) => a.name.localeCompare(b.name)); if (sort === "low") l.sort((a, b) => priceKey(a) - priceKey(b)); if (sort === "high") l.sort((a, b) => (priceKey(b) === Infinity ? -1 : priceKey(a) === Infinity ? 1 : priceKey(b) - priceKey(a))); return l; }, [shopAll, sort]);
+  const shopPages = Math.max(1, Math.ceil(shop.length / PAGE)), pg = Math.min(page, shopPages), shown = shop.slice((pg - 1) * PAGE, pg * PAGE);
+  const goPage = (n: number) => { setPage(n); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); };
   const found = useMemo(() => (query.trim() ? PRODUCTS.map((p) => [p, searchScore(query, p.name, labelOf(p.cat))] as const).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p) : []), [query]); // eslint-disable-line react-hooks/exhaustive-deps
   const [sOpen, setSOpen] = useState(false);
   const [menu, setMenu] = useState(false), [active, setActive] = useState(""), [scrolled, setScrolled] = useState(false), [faqOpen, setFaqOpen] = useState(0);
@@ -355,30 +365,58 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
 
         <section className="shop wrap" id="shop" aria-labelledby="shop-h">
           <div className="sec-head">
-            <div><h2 id="shop-h">Full catalogue</h2><p>{shop.length} items. Names and prices follow our WhatsApp catalogue.</p></div>
+            <div><h2 id="shop-h">Full catalogue</h2><p>{shop.length} {shop.length === 1 ? "item" : "items"}. Names and prices follow our WhatsApp catalogue.</p></div>
           </div>
-          <div className="chips">
-            {["All", ...CATEGORIES.map((c) => c.key)].map((k) => <button key={k} type="button" className={"chip" + (shopCat === k ? " on" : "")} onClick={() => setShopCat(k)}>{k === "All" ? "All" : CATEGORIES.find((c) => c.key === k).label}</button>)}
+          <div className="shop-bar">
+            <label className="sel"><span className="sr">Category</span>
+              <select value={shopCat} onChange={(e) => { setShopCat(e.target.value); setPage(1); }}><option value="All">All Categories</option>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
+            <label className="sel"><span className="sr">Sort</span>
+              <select value={sort} onChange={(e) => { setSort(e.target.value as typeof sort); setPage(1); }}><option value="new">Sort: Newest</option><option value="name">Name: A to Z</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></label>
+            <div className="vw" role="group" aria-label="Layout">
+              <button type="button" className={view === "grid" ? "on" : ""} aria-pressed={view === "grid"} onClick={() => setView("grid")} aria-label="Grid view"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg></button>
+              <button type="button" className={view === "list" ? "on" : ""} aria-pressed={view === "list"} onClick={() => setView("list")} aria-label="List view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+            </div>
           </div>
-          <div className="grid">
-            {shop.map((p) => (
+          <div className={"grid" + (view === "list" ? " list" : "")}>
+            {shown.map((p) => {
+              const imgs = cardImgs(p), ai = Math.min(cimg[p.name] ?? 0, Math.max(0, imgs.length - 1)), multi = imgs.length > 1;
+              return (
               <article className="card" key={p.name}>
                 <div className={"card-media" + (darkPic(p) ? " dark" : "")}>
-                  <button type="button" className="card-art" onClick={() => (gal(p) ? openGal(p) : pick(p, true))} aria-label={gal(p) ? `Open ${gal(p)!.length} photos of ${p.name}` : `${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}><Pic p={p} photos={photos} /></button>
-                  {gal(p) && <span className="card-count" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 11 4-5 3 4 2-2.5 5 6.5H5zM8.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="currentColor" /></svg>{gal(p)!.length} photos</span>}
+                  <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}>
+                    {ai === 0 || !multi ? <Pic p={p} photos={photos} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
+                  </button>
                 </div>
+                {multi && (
+                  <div className="card-thumbs" role="group" aria-label={`Photos of ${p.name}`}>
+                    {imgs.slice(0, 4).map((src, k) => (
+                      <button key={src} type="button" className={k === ai ? "on" : ""} aria-pressed={k === ai} aria-label={`Show photo ${k + 1} of ${p.name}`} onClick={() => setCimg((m) => ({ ...m, [p.name]: k }))} onDoubleClick={() => openGal(p, k)}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" loading="lazy" decoding="async" />
+                        {k === 3 && imgs.length > 4 && <em onClick={(e) => { e.stopPropagation(); openGal(p, 3); }}>+{imgs.length - 4}</em>}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="card-body">
                   <h3 title={p.name}>{p.name}</h3>
                   <div className="card-price"><Price p={p} show={showP} /></div>
                   <div className="card-act">
-                    <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{VIEW_LABEL[kindOf(p.cat)]}</button>
-                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}>{orderLabel(p, true)}</a>
+                    <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{kindOf(p.cat) === "fish" && <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15L19 12z" fill="currentColor" /></svg>}{VIEW_LABEL[kindOf(p.cat)]}</button>
+                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.3z" /></svg>{orderLabel(p, true)}</a>
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
             {!shop.length && <p className="empty">Nothing matches that search. Try another word.</p>}
           </div>
+          {shopPages > 1 && (
+            <nav className="pager" aria-label="Catalogue pages">
+              <button type="button" onClick={() => goPage(pg - 1)} disabled={pg === 1} aria-label="Previous page">&lsaquo;</button>
+              {Array.from({ length: shopPages }, (_, k) => k + 1).filter((n) => n === 1 || n === shopPages || Math.abs(n - pg) <= 1).flatMap((n, k, arr) => (k && n - arr[k - 1] > 1 ? [<span key={"g" + n} aria-hidden="true">&hellip;</span>] : []).concat(<button key={n} type="button" className={n === pg ? "on" : ""} aria-current={n === pg ? "page" : undefined} onClick={() => goPage(n)}>{n}</button>))}
+              <button type="button" onClick={() => goPage(pg + 1)} disabled={pg === shopPages} aria-label="Next page">&rsaquo;</button>
+            </nav>
+          )}
         </section>
 
         {settings.showReviews && <Reviews reviews={reviews} />}
