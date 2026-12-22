@@ -56,6 +56,8 @@ function VariantPicker({ p, value, onChange }: { p: Product; value?: Variant; on
     </div>
   );
 }
+/** Packshots of food and accessories have a black background, so their frame is black too instead of a dark box in a light card. */
+const darkPic = (p: Product) => /^\/(food|accessories)\//.test(p.img ?? "");
 function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
   const ph = photos[slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
   // eslint-disable-next-line @next/next/no-img-element
@@ -337,8 +339,8 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
               if (!rep) return null;
               return (
                 <button key={c.key} type="button" className="cat-card" onClick={() => { setShopCat(c.key); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>
-                  <div className="cat-art"><Pic p={rep} photos={photos} /></div>
-                  <b>{c.label}</b><small>{c.blurb} &middot; {counts[c.key]} items</small>
+                  <div className={"cat-art" + (darkPic(rep) ? " dark" : "")}><Pic p={rep} photos={photos} /></div>
+                  <b>{c.label}</b><small>{c.blurb} &middot; {counts[c.key]} {counts[c.key] === 1 ? "item" : "items"}</small>
                 </button>
               );
             })}
@@ -357,11 +359,13 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
           <div className="grid">
             {shop.map((p) => (
               <article className="card" key={p.name}>
-                <button type="button" className="card-art" onClick={() => pick(p, true)} aria-label={`${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}><Pic p={p} photos={photos} /></button>
-                {gal(p) && <button type="button" className="card-stack" onClick={() => openGal(p)} aria-label={`Open ${gal(p)!.length} photos of ${p.name}`}>{gal(p)!.slice(0, 3).map((src, k) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={src} src={src} alt="" loading="lazy" decoding="async" style={{ zIndex: 3 - k }} />)}{gal(p)!.length > 3 && <em>+{gal(p)!.length - 3}</em>}</button>}
+                <div className={"card-media" + (darkPic(p) ? " dark" : "")}>
+                  <button type="button" className="card-art" onClick={() => (gal(p) ? openGal(p) : pick(p, true))} aria-label={gal(p) ? `Open ${gal(p)!.length} photos of ${p.name}` : `${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}><Pic p={p} photos={photos} /></button>
+                  {gal(p) && <span className="card-count" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 11 4-5 3 4 2-2.5 5 6.5H5zM8.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="currentColor" /></svg>{gal(p)!.length} photos</span>}
+                </div>
                 <div className="card-body">
-                  <h3>{p.name}</h3>
-                  <Price p={p} show={showP} />
+                  <h3 title={p.name}>{p.name}</h3>
+                  <div className="card-price"><Price p={p} show={showP} /></div>
                   <div className="card-act">
                     <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{VIEW_LABEL[kindOf(p.cat)]}</button>
                     <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}>{orderLabel(p, true)}</a>
