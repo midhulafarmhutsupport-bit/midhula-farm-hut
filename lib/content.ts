@@ -1,5 +1,5 @@
 import "server-only";
-import { CATEGORIES, PRODUCTS, slugify, type Avail, type Category, type Product } from "./data";
+import { CATEGORIES, PRODUCTS, slugify, type Avail, type Category, type Product, type Variant } from "./data";
 import { SETTINGS, type Settings } from "./settings";
 import { cleanTicker } from "./tickerStyle";
 import { cleanTheme } from "./theme";
@@ -8,7 +8,7 @@ import { imageUrl } from "./supabase/env";
 
 type Row = {
   slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null;
-  show_price: boolean | null; stock: number | null; availability: Avail; published: boolean; description: string | null;
+  show_price: boolean | null; pricing_mode?: string | null; variants?: unknown; stock: number | null; availability: Avail; published: boolean; description: string | null;
   image_path: string | null; sort_order: number; brand?: string | null; pack_size?: string | null; specs?: string | null;
 };
 type SRow = { ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean; youtube_url?: string | null; show_blog?: boolean };
@@ -60,14 +60,28 @@ export async function getContent(): Promise<Content> {
   }
 }
 
+export function cleanVariants(v: unknown): Variant[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 12).flatMap((x) => {
+    const o = x as { name?: unknown; price?: unknown; avail?: unknown };
+    const name = typeof o?.name === "string" ? o.name.trim().slice(0, 40) : "";
+    if (!name) return [];
+    const pr = Number(o.price);
+    return [{ name, price: o.price != null && o.price !== "" && Number.isFinite(pr) && pr > 0 ? pr : undefined, avail: o.avail === "out_of_stock" ? "out_of_stock" as const : "in_stock" as const }];
+  });
+}
 let VALID_CATS = new Set<string>();
 function apply(p: Product, r: Row): Product {
-  const price = num(r.price) ?? p.price;
+  const mode = r.pricing_mode === "fixed" || r.pricing_mode === "variants" ? r.pricing_mode : "ask";
+  const variants = mode === "variants" ? cleanVariants(r.variants) : [];
+  const price = mode === "fixed" ? num(r.price) : undefined;
   const hide = r.show_price === false;
   return {
     ...p,
+    mode: mode === "variants" && !variants.length ? "ask" : mode,
+    variants: hide ? [] : variants,
     price: hide ? undefined : price,
-    offer: hide ? undefined : num(r.offer_price),
+    offer: hide || mode !== "fixed" ? undefined : num(r.offer_price),
     avail: r.availability,
     left: r.availability === "few_left" && r.stock && r.stock > 0 ? r.stock : undefined,
     desc: r.description || undefined,

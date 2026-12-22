@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import Tank from "./Tank";
 import { TANKS } from "../lib/tanks";
 import FishArt from "./FishArt";
-import { slugify, type Category, type Product } from "@/lib/data";
+import { slugify, type Category, type Product, type Variant } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
 import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
@@ -28,13 +28,33 @@ const SETTINGS_FALLBACK = "Hi Midhula Farm Hut, I'm interested in: {product}{pri
 const rupee = (n: number) => "₹" + n.toLocaleString("en-IN");
 
 const AVAIL_TXT: Record<string, string> = { in_stock: "", few_left: "Few left", out_of_stock: "Sold out", coming_soon: "Coming soon" };
-function Price({ p, show }: { p: Product; show: boolean }) {
-  const tag = p.avail && p.avail !== "in_stock" ? <span className={"avail avail-" + p.avail}>{p.avail === "few_left" && p.left ? `Only ${p.left} left` : AVAIL_TXT[p.avail]}</span> : null;
-  if (show && p.price) {
+function Price({ p, show, v }: { p: Product; show: boolean; v?: Variant }) {
+  const out = v?.avail === "out_of_stock";
+  const tag = out ? <span className="avail avail-out_of_stock">Out of stock</span> : p.avail && p.avail !== "in_stock" ? <span className={"avail avail-" + p.avail}>{p.avail === "few_left" && p.left ? `Only ${p.left} left` : AVAIL_TXT[p.avail]}</span> : null;
+  if (!show) return <span className="price ask">Price on enquiry{tag}</span>;
+  if (p.mode === "variants" && p.variants?.length) {
+    const prices = p.variants.map((x) => x.price).filter((x): x is number => !!x);
+    if (v) return v.price ? <span className="price">{rupee(v.price)}{tag}</span> : <span className="price ask">Ask price on WhatsApp{tag}</span>;
+    return prices.length ? <span className="price">From {rupee(Math.min(...prices))}{tag}</span> : <span className="price ask">Ask price on WhatsApp{tag}</span>;
+  }
+  if (p.mode === "fixed" && p.price) {
     if (p.offer && p.offer < p.price) return <span className="price"><s className="was">{rupee(p.price)}</s> {rupee(p.offer)}{tag}</span>;
     return <span className="price">{rupee(p.price)}{tag}</span>;
   }
-  return <span className="price ask">{show ? "Ask price on WhatsApp" : "Price on enquiry"}{tag}</span>;
+  return <span className="price ask">Ask price on WhatsApp{tag}</span>;
+}
+/** Male / Female / Pair style choice. Only shown when the owner set options for this product. */
+function VariantPicker({ p, value, onChange }: { p: Product; value?: Variant; onChange: (name: string) => void }) {
+  if (p.mode !== "variants" || !p.variants?.length) return null;
+  return (
+    <div className="vp" role="radiogroup" aria-label={`Choose an option for ${p.name}`}>
+      {p.variants.map((x) => (
+        <button key={x.name} type="button" role="radio" aria-checked={value?.name === x.name} className={"vp-o" + (value?.name === x.name ? " on" : "") + (x.avail === "out_of_stock" ? " out" : "")} onClick={() => onChange(x.name)}>
+          <b>{x.name}</b><small>{x.avail === "out_of_stock" ? "Out of stock" : x.price ? rupee(x.price) : "Ask price"}</small>
+        </button>
+      ))}
+    </div>
+  );
 }
 function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
   const ph = photos[slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
@@ -77,16 +97,20 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
   // WhatsApp links cannot attach a file, so the message carries a link to the product photo; WhatsApp shows it as a preview.
   const photoUrl = (p: Product) => { const k = slugify(p.name); const src = p.img ?? gallery[k]?.[0] ?? photos[k]?.src; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
   const priceTxt = (p: Product) => (showP && (p.offer || p.price) ? " (" + rupee(p.offer && p.price && p.offer < p.price ? p.offer : p.price!) + ")" : "");
+  const [vsel, setVsel] = useState<Record<string, string>>({});
+  const varOf = (p: Product): Variant | undefined => p.mode === "variants" && p.variants?.length ? (p.variants.find((x) => x.name === vsel[p.name]) ?? p.variants.find((x) => x.avail !== "out_of_stock") ?? p.variants[0]) : undefined;
   const waItem = (p: Product) => {
+    const v = varOf(p);
     const photo = photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : "";
     if (p.avail === "out_of_stock") return wa(`Hi Midhula Farm Hut, when will ${p.name} be back in stock?` + photo);
     if (p.avail === "coming_soon") return wa(`Hi Midhula Farm Hut, please tell me when ${p.name} is available.` + photo);
+    if (v) return v.avail === "out_of_stock" ? wa(`Hello, I am interested in ${p.name} – ${v.name}. When will it be available?` + photo) : wa(`Hello, I am interested in ${p.name} – ${v.name}. Please share availability and price.` + photo);
     const t = settings.template.includes("{product}") ? settings.template : SETTINGS_FALLBACK;
     return wa(t.replace("{product}", p.name).replace("{price}", priceTxt(p)) + photo);
   };
   const orderLabel = (p: Product, short = false) => p.avail === "out_of_stock" ? "Ask when back" : p.avail === "coming_soon" ? "Ask about it" : short ? "Order" : settings.buttonText;
   // Record the tap so the owner sees it in the admin panel. sendBeacon never delays opening WhatsApp.
-  const track = (p: Product | null, source: string) => { try { navigator.sendBeacon("/api/lead", new Blob([JSON.stringify({ slug: p?.slug ?? null, source })], { type: "application/json" })); } catch {} };
+  const track = (p: Product | null, source: string) => { try { navigator.sendBeacon("/api/lead", new Blob([JSON.stringify({ slug: p ? (p.slug ?? slugify(p.name)) : null, source, variant: p ? varOf(p)?.name ?? null : null, page: window.location.pathname })], { type: "application/json" })); } catch {} };
   const openGal = (p: Product, i = 0) => { const g = gal(p); if (g && g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const [cat, setCat] = useState("Guppy");
@@ -250,7 +274,8 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
                 </div>
                 <div className="info-main">
                 <h2>{sel.name}</h2>
-                <Price p={sel} show={showP} />
+                <Price p={sel} show={showP} v={varOf(sel)} />
+                <VariantPicker p={sel} value={varOf(sel)} onChange={(n) => setVsel((m) => ({ ...m, [sel.name]: n }))} />
                 {gal(sel) && (
                   <div className="gal" aria-label={`${sel.name} photos`}>
                     {gal(sel).map((src, i) => (
@@ -425,7 +450,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
       </main>
 
       {prev && (() => { const k = slugify(prev.name), imgs = Array.from(new Set([...(prev.imgs ?? []), ...(prev.img ? [prev.img] : []), ...(gallery[k] ?? []), ...(photos[k] ? [photos[k].src] : [])])); const c = careFor(prev);
-        return <ProductPreview p={prev} images={imgs} price={<Price p={prev} show={showP} />} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? c.facts.slice(0, 5) as [string, string][] : []} />; })()}
+        return <ProductPreview p={prev} images={imgs} price={<><Price p={prev} show={showP} v={varOf(prev)} /><VariantPicker p={prev} value={varOf(prev)} onChange={(n) => setVsel((m) => ({ ...m, [prev.name]: n }))} /></>} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? c.facts.slice(0, 5) as [string, string][] : []} />; })()}
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
       <footer id="contact">
         <div className="wrap foot">

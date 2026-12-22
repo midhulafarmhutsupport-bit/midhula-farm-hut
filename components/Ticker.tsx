@@ -36,14 +36,13 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false }
     boxShadow: look.borderStyle === "glow" ? `0 0 14px -2px ${look.border}, 0 6px 18px -10px ${look.border}` : undefined,
   } as React.CSSProperties;
   return (
-    <div className={`ticker dir-${look.dir} blink-${look.blink}` + (paused ? " paused" : "") + (preview ? " preview" : "")} style={style} role="region" aria-label="Offers and news">
-      <span className="tk-mega" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1zm13.5 2a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5zM14.5 4.3v2.1a7 7 0 0 1 0 11.2v2.1a9 9 0 0 0 0-15.4z" fill="currentColor" /></svg></span>
+    <div className={`ticker dir-${look.dir} blink-${look.blink}` + (paused ? " paused" : "") + (look.pauseHover ? "" : " nohover") + (look.mode === "static" ? " is-static" : "") + (!preview && !look.onMobile ? " hide-m" : "") + (!preview && !look.onDesktop ? " hide-d" : "") + (preview ? " preview" : "")} style={style} role="region" aria-label="Offers and news">
       <div className="tk-view">
-        <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>
+        {look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>}
       </div>
-      <button type="button" className="tk-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the moving news bar" : "Pause the moving news bar"} aria-pressed={paused}>
+      {look.mode !== "static" && <button type="button" className="tk-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the moving news bar" : "Pause the moving news bar"} aria-pressed={paused}>
         {paused ? <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>}
-      </button>
+      </button>}
       {!preview && <button type="button" className="tk-btn tk-x" onClick={() => { setClosed(true); try { sessionStorage.setItem("mfh-tk-closed", "1"); } catch {} }} aria-label="Close announcement"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
     </div>
   );

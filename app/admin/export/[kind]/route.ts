@@ -19,7 +19,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ kind: string }> }
   let body = "", name = "";
   if (params.kind === "leads") {
     const { data } = await sb.from("leads").select("*").order("created_at", { ascending: false }).limit(10000);
-    body = csv(["created_at", "product_name", "source", "device", "status", "contact_name", "contact_phone", "follow_up", "note"], data ?? []); name = "leads";
+    body = csv(["created_at", "last_enquiry_at", "product_name", "variant", "category", "enquiries", "page", "source", "device", "status", "contact_name", "contact_phone", "follow_up", "note"], data ?? []); name = "leads";
   } else if (params.kind === "products") {
     const { data } = await sb.from("products").select("*").order("slug");
     body = csv(["slug", "name", "cat", "price", "offer_price", "stock", "availability", "published", "show_price", "is_custom", "updated_at"], data ?? []); name = "products";

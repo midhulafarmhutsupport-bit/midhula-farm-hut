@@ -13,6 +13,11 @@ export const HEAD_FONTS = {
   space: { label: "Space Grotesk (techy)", css: '"Space Grotesk"', g: "Space+Grotesk:wght@500;700", fb: "system-ui, sans-serif" },
   playfair: { label: "Playfair Display (elegant serif)", css: '"Playfair Display"', g: "Playfair+Display:wght@500;700;800", fb: "Georgia, serif" },
   fraunces: { label: "Fraunces (soft serif)", css: '"Fraunces"', g: "Fraunces:wght@500;700;800", fb: "Georgia, serif" },
+  inter: { label: "Inter", css: '"Inter"', g: "Inter:wght@500;600;700;800", fb: "system-ui, sans-serif" },
+  dm: { label: "DM Sans", css: '"DM Sans"', g: "DM+Sans:wght@500;700", fb: "system-ui, sans-serif" },
+  nunitosans: { label: "Nunito Sans", css: '"Nunito Sans"', g: "Nunito+Sans:wght@600;700;800", fb: "system-ui, sans-serif" },
+  roboto: { label: "Roboto", css: '"Roboto"', g: "Roboto:wght@500;700", fb: "system-ui, sans-serif" },
+  opensans: { label: "Open Sans", css: '"Open Sans"', g: "Open+Sans:wght@600;700;800", fb: "system-ui, sans-serif" },
   baloo: { label: "Baloo 2 (playful)", css: '"Baloo 2"', g: "Baloo+2:wght@500;700;800", fb: "system-ui, sans-serif" },
 } as const;
 export const BODY_FONTS = {
@@ -22,6 +27,11 @@ export const BODY_FONTS = {
   mulish: { label: "Mulish (clear)", css: '"Mulish"', g: "Mulish:wght@400;500;700", fb: "system-ui, sans-serif" },
   jakarta: { label: "Plus Jakarta Sans", css: '"Plus Jakarta Sans"', g: "Plus+Jakarta+Sans:wght@400;500;600;700", fb: "system-ui, sans-serif" },
   poppins: { label: "Poppins", css: '"Poppins"', g: "Poppins:wght@400;500;600;700", fb: "system-ui, sans-serif" },
+  nunitosans: { label: "Nunito Sans", css: '"Nunito Sans"', g: "Nunito+Sans:wght@400;600;700", fb: "system-ui, sans-serif" },
+  montserrat: { label: "Montserrat", css: '"Montserrat"', g: "Montserrat:wght@400;500;600", fb: "system-ui, sans-serif" },
+  outfit: { label: "Outfit", css: '"Outfit"', g: "Outfit:wght@400;500;600", fb: "system-ui, sans-serif" },
+  roboto: { label: "Roboto", css: '"Roboto"', g: "Roboto:wght@400;500;700", fb: "system-ui, sans-serif" },
+  opensans: { label: "Open Sans", css: '"Open Sans"', g: "Open+Sans:wght@400;600;700", fb: "system-ui, sans-serif" },
   lora: { label: "Lora (serif)", css: '"Lora"', g: "Lora:wght@400;500;700", fb: "Georgia, serif" },
 } as const;
 export const THEME_DEFAULT: Theme = { accent: "#d92383", accent2: "#c01e73", bg: "#16181c", panel: "#202329", text: "#f2f5f2", fontHead: "manrope", fontBody: "inter", mode: "light" };
@@ -29,6 +39,10 @@ export const THEME_PRESETS: { name: string; t: Partial<Theme> }[] = [
   { name: "Midhula brand (default)", t: { accent: "#d92383", accent2: "#c01e73", bg: "#16181c", panel: "#202329", text: "#f2f5f2" } },
   { name: "Aquarium green", t: { accent: "#159b58", accent2: "#087443", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef" } },
   { name: "Ocean blue", t: { accent: "#0ea5e9", accent2: "#0369a1", bg: "#07111c", panel: "#0e1c2c", text: "#eef6ff" } },
+  { name: "Deep teal", t: { accent: "#0f766e", accent2: "#115e59", bg: "#071513", panel: "#0d211e", text: "#ecf8f6" } },
+  { name: "Natural freshwater", t: { accent: "#4d8f3a", accent2: "#33691e", bg: "#0e140c", panel: "#161f13", text: "#f0f6ec" } },
+  { name: "Premium dark", t: { accent: "#e0b24a", accent2: "#b88a22", bg: "#0b0b0d", panel: "#141417", text: "#f5f3ee" } },
+  { name: "Clean minimal", t: { accent: "#25252a", accent2: "#000000", bg: "#18181b", panel: "#222226", text: "#f4f4f5" } },
   { name: "Teal", t: { accent: "#14b8a6", accent2: "#0f766e", bg: "#08130f", panel: "#0f1f1a", text: "#effaf6" } },
   { name: "Sunset orange", t: { accent: "#f97316", accent2: "#c2410c", bg: "#120b09", panel: "#1e1411", text: "#fff3ec" } },
   { name: "Royal purple", t: { accent: "#8b5cf6", accent2: "#6d28d9", bg: "#0e0a18", panel: "#171126", text: "#f5f0ff" } },

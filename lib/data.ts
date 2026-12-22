@@ -5,7 +5,9 @@ export const WHATSAPP = "918129120437";
 export type Art = { t: string; a: string; b: string; c: string; p: string };
 export type Avail = "in_stock" | "few_left" | "out_of_stock" | "coming_soon";
 // Optional fields below only come from the admin panel database.
-export type Product = { name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; brand?: string; pack?: string; specs?: string; img?: string; imgs?: string[]; mix?: string[] };
+export type Variant = { name: string; price?: number; avail?: "in_stock" | "out_of_stock" };
+export type PricingMode = "ask" | "fixed" | "variants";
+export type Product = { mode?: PricingMode; variants?: Variant[]; name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; brand?: string; pack?: string; specs?: string; img?: string; imgs?: string[]; mix?: string[] };
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export type Category = { key: string; label: string; blurb: string };
@@ -32,7 +34,7 @@ const sh = (name: string, a: string, c: string, t = "shrimp", price?: number): P
 const pt = (name: string, a: string, c: string, p: string, price?: number, imgs?: string[]): Product => ({ name, cat: "Plant", price, art: { t: "plant", a, b: a, c, p }, ...(imgs ? { img: "/plants/" + imgs[0] + ".webp", imgs: imgs.map((i) => "/plants/" + i + ".webp") } : {}) });
 const fd = (name: string, a: string, price?: number, img?: string): Product => ({ name, cat: "Food", price, art: { t: "food", a, b: a, c: "#fff", p: "solid" }, ...(img ? { img } : {}) });
 
-export const PRODUCTS: Product[] = [
+const CATALOGUE: Product[] = [
   g("Red tuxedo", "#2a2f4a", "#e8341c", "#ff8a65", "tux"),
   g("AFR", "#f4e9e0", "#ff3b2f", "#ffd7c9", "solid"),
   g("Red grass", "#e9d7c8", "#e8643a", "#ffb48f", "speckle"),
@@ -242,3 +244,5 @@ export const PRODUCTS: Product[] = [
   fd("Red pellet food", "#b0451f", undefined, "/food/pellet-food-red.webp"),
   { name: "Moina net", cat: "Accessory", art: { t: "food", a: "#4aa3c8", b: "#4aa3c8", c: "#fff", p: "solid" }, img: "/accessories/moina-net.webp" },
 ];
+// The catalogue prices were placeholders. Every product starts as "Ask price on WhatsApp"; real prices are set in Admin > Products.
+export const PRODUCTS: Product[] = CATALOGUE.map((p) => ({ ...p, price: undefined }));

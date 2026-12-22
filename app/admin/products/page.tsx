@@ -10,7 +10,7 @@ import { loadGalleryAll, loadPhotos } from "@/lib/photos";
 import { allCategories } from "@/lib/admin/categories";
 import { addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
-type Row = { slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
+type Row = { slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
@@ -33,6 +33,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const onSite = (r: Row | undefined, base?: number) => {
     if (r && !r.published) return <span className="adm-pill adm-off">Hidden</span>;
     if (r?.show_price === false) return <span className="adm-muted">Price hidden (ask on WhatsApp)</span>;
+    if ((r?.pricing_mode ?? "ask") === "ask") return <span className="adm-muted">Ask price on WhatsApp</span>;
+    if (r?.pricing_mode === "variants") return <span><b>{(r.variants ?? []).length} options</b><br /><small className="adm-muted">{(r.variants ?? []).map((v) => v.name + " " + (v.price ? rupee(v.price) : "ask")).join(" · ")}</small></span>;
     const price = r?.price != null ? Number(r.price) : base;
     const offer = r?.offer_price != null ? Number(r.offer_price) : undefined;
     if (!price) return <span className="adm-muted">Ask price on WhatsApp</span>;
@@ -73,17 +75,17 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
         <form action={addProduct}>
           <label>Name</label><input name="name" required maxLength={80} />
           <ProductAddFields cats={CATEGORIES.map((c) => ({ key: c.key, label: c.label }))} />
-          <label>Price (₹)</label><input className="num" name="price" inputMode="decimal" />
+          <label>Price (₹), leave empty to Ask price on WhatsApp</label><input className="num" name="price" inputMode="decimal" />
           <label>Stock (number)</label><input className="num" name="stock" inputMode="numeric" />
           <label>Description (optional)</label><textarea name="description" maxLength={1000} />
           <p className="adm-muted">After adding, upload its photos from the list below (the Photos column).</p>
           <p><button type="submit">Add product</button></p>
         </form>
       </details>
-      <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Leave Price empty to use the catalogue price. Untick Visible to hide a product.</p>
+      <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Pricing decides what visitors see: Ask price (no number), Fixed price (uses Price/Offer) or Options (Male/Female/Pair with their own prices). Untick Visible to hide a product.</p>
       <div className="adm-scroll">
         <table className="adm-tbl">
-          <thead><tr><th>Product</th><th>Photos</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th>On website</th><th></th></tr></thead>
+          <thead><tr><th>Product</th><th>Photos</th><th>Pricing</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th>On website</th><th></th></tr></thead>
           <tbody>
             {list.map((p) => {
               const r = rows.get(p.slug); const fid = "f-" + p.slug;
@@ -94,6 +96,9 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                   <td><b>{p.name}</b><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
                     <details><summary>Type and details</summary>
                       <label>Type</label><select form={fid} name="cat" defaultValue={r?.cat ?? p.cat}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+                      <label>Options (Male, Female, Pair...)</label>
+                      <textarea form={fid} name="variants_text" rows={4} maxLength={800} placeholder={"Male | 150\nFemale | 120\nPair\nSingle | 90 | out"} defaultValue={(r?.variants ?? []).map((v) => [v.name, v.price ?? "", v.avail === "out_of_stock" ? "out" : ""].filter((x, i) => x !== "" || i === 0).join(" | ")).join("\n")} />
+                      <small className="adm-muted">One per line: name | price | out. Leave the price empty to ask on WhatsApp. Used when Pricing is &ldquo;Options&rdquo;.</small>
                       <label>Description</label><textarea form={fid} name="description" defaultValue={r?.description ?? ""} maxLength={1000} rows={3} />
                       {kindOf(r?.cat ?? p.cat) === "food" && <><label>Brand</label><input form={fid} name="brand" defaultValue={r?.brand ?? ""} maxLength={60} /><label>Pack size</label><input form={fid} name="pack_size" defaultValue={r?.pack_size ?? ""} maxLength={40} /></>}
                       {kindOf(r?.cat ?? p.cat) === "gear" && <><label>Specifications (one per line)</label><textarea form={fid} name="specs" defaultValue={r?.specs ?? ""} maxLength={800} rows={3} /></>}
@@ -121,6 +126,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       <PhotoUploader slug={p.slug} room={6 - mine.length} />
                     </details>
                   </td>
+                  <td><select form={fid} name="pricing_mode" defaultValue={r?.pricing_mode ?? "ask"} aria-label={`${p.name} pricing mode`}><option value="ask">Ask price</option><option value="fixed">Fixed price</option><option value="variants">Options</option></select></td>
                   <td><input form={fid} className="num" name="price" inputMode="decimal" defaultValue={r?.price ?? ""} placeholder={p.base ? String(p.base) : "ask"} aria-label={`${p.name} price`} /></td>
                   <td><input form={fid} className="num" name="offer_price" inputMode="decimal" defaultValue={r?.offer_price ?? ""} aria-label={`${p.name} offer price`} /></td>
                   <td><input form={fid} className="num" name="stock" inputMode="numeric" defaultValue={r?.stock ?? ""} aria-label={`${p.name} stock`} /></td>

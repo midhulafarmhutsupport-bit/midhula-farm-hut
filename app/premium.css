@@ -164,7 +164,6 @@ footer a { text-decoration: none; color: var(--fg); transition: color .2s; } foo
 .sticky-top .nav { position: relative; top: auto; background: color-mix(in srgb, var(--panel) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .25s, box-shadow .25s; }
 .sticky-top.scrolled .nav { border-bottom-color: var(--line); box-shadow: 0 1px 0 rgba(32, 35, 41, .03); }
 .ticker { background: #0a6fa3; }
-.tk-mega { flex: none; display: grid; place-items: center; margin-left: 12px; color: #fff; width: 26px; height: 26px; border-radius: 50%; background: var(--g); }
 .tk-list li { padding: 7px 26px; }
 .tk-x { width: 28px; height: 28px; margin: 0 8px 0 0; border: 0; background: rgba(255, 255, 255, .12); } .tk-x:hover { background: rgba(255, 255, 255, .24); }
 @media (prefers-reduced-motion: reduce) { .tk-btn.tk-x { display: grid; } }
@@ -282,3 +281,11 @@ footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
 .card-act .btn { white-space: nowrap; padding-inline: 6px; font-size: 12.5px; }
 
 .f-social .soc-tile { width: 28px !important; height: 28px !important; border-radius: 8px; } .f-social .soc-tile svg { width: 16px; height: 16px; }
+
+/* Product options (Male / Female / Pair) */
+.vp { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.vp-o { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 14px; min-width: 88px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--fg); cursor: pointer; font: inherit; text-align: left; }
+.vp-o b { font-size: 14px; font-weight: 600; } .vp-o small { font-size: 12px; opacity: .7; }
+.vp-o:hover { border-color: var(--accent); }
+.vp-o.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.vp-o.out { opacity: .55; }

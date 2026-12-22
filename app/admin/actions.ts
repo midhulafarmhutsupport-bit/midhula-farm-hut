@@ -13,6 +13,15 @@ import { hasAuthEnv, SUPABASE_ANON, SUPABASE_URL } from "@/lib/supabase/env";
 import { CATEGORIES, PRODUCTS, slugify } from "@/lib/data";
 import { allCategories } from "@/lib/admin/categories";
 
+/** "Male | 150" per line; price optional (blank = ask), "| out" marks it unavailable. */
+function parseVariants(t: string) {
+  return t.split(/\n+/).slice(0, 12).flatMap((l) => {
+    const [n, pr, st] = l.split("|").map((x) => x.trim());
+    if (!n) return [];
+    const price = pr ? Number(pr.replace(/[₹,\s]/g, "")) : NaN;
+    return [{ name: n.slice(0, 40), price: Number.isFinite(price) && price > 0 ? price : null, avail: /out|sold/i.test(st ?? "") ? "out_of_stock" : "in_stock" }];
+  });
+}
 const AVAIL = ["in_stock", "few_left", "out_of_stock", "coming_soon"];
 const STATIC = new Set(PRODUCTS.map((p) => slugify(p.name)));
 const str = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -60,8 +69,15 @@ export async function saveProduct(f: FormData) {
   if (!AVAIL.includes(availability)) return back(back_, "Bad availability", true);
   const cat = str(f, "cat", 30);
   if (cat && !(await allCategories()).some((c) => c.key === cat)) return back(back_, "Unknown type", true);
+  const mode = f.has("pricing_mode") ? str(f, "pricing_mode", 10) : null;
+  if (mode && !["ask", "fixed", "variants"].includes(mode)) return back(back_, "Bad pricing mode", true);
+  const variants = f.has("variants_text") ? parseVariants(str(f, "variants_text", 800)) : null;
+  if (mode === "fixed" && price === null) return back(back_, "Fixed price needs a price", true);
+  if (mode === "variants" && !(variants?.length)) return back(back_, "Add at least one option, e.g. Male | 150", true);
   const row = {
     slug, price, offer_price: offer, stock, availability,
+    ...(mode ? { pricing_mode: mode } : {}),
+    ...(variants ? { variants } : {}),
     ...(cat ? { cat } : {}),
     ...(f.has("description") ? { description: str(f, "description", 1000) || null } : {}),
     ...(f.has("brand") ? { brand: str(f, "brand", 60) || null } : {}),
@@ -102,7 +118,7 @@ export async function addProduct(f: FormData) {
   const price = money(f, "price"), stock = whole(f, "stock");
   if ([price, stock].some((v) => typeof v === "number" && Number.isNaN(v))) return back(R, "Enter valid numbers", true);
   const { error } = await userClient().from("products").insert({
-    slug, is_custom: true, name, cat, price, stock, description: str(f, "description", 1000) || null, brand: str(f, "brand", 60) || null, pack_size: str(f, "pack_size", 40) || null, specs: str(f, "specs", 800) || null,
+    slug, is_custom: true, name, cat, price, pricing_mode: price ? "fixed" : "ask", stock, description: str(f, "description", 1000) || null, brand: str(f, "brand", 60) || null, pack_size: str(f, "pack_size", 40) || null, specs: str(f, "specs", 800) || null,
     availability: "in_stock", published: true, updated_by: me.id,
   });
   if (error) return back(R, error.code === "23505" ? "That product already exists" : "Could not add", true);
@@ -698,6 +714,17 @@ export async function setPostStatus(f: FormData) {
   if (error) return back("/admin/blog", "Could not change the post", true);
   revalidatePath("/"); revalidatePath("/blog"); revalidatePath(`/blog/${cur.slug}`); revalidatePath("/sitemap.xml");
   return back("/admin/blog", to === "published" ? "Published" : "Unpublished. It is now a draft.");
+}
+export async function duplicatePost(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), sb = userClient();
+  const { data: c } = await sb.from("posts").select("title,excerpt,body,category,tags,seo_title,seo_description").eq("id", id).maybeSingle();
+  if (!c) return back("/admin/blog", "Post not found", true);
+  // The copy is a private draft with its own slug. The cover is not shared, because deleting one post would remove it from the other.
+  const slug = (slugify(c.title).slice(0, 60) || "post") + "-copy-" + randomBytes(2).toString("hex");
+  const { data: n, error } = await sb.from("posts").insert({ ...c, title: c.title + " (copy)", slug, status: "draft", published_at: null }).select("id").single();
+  if (error || !n) return back("/admin/blog", "Could not duplicate", true);
+  return back("/admin/blog/" + n.id, "Duplicated as a draft. Add a cover image and edit it.");
 }
 export async function deletePost(f: FormData) {
   await requireAdmin();

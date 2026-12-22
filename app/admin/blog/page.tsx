@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
-import { setPostStatus, deletePost } from "../actions";
+import { setPostStatus, deletePost, duplicatePost } from "../actions";
 import { postDate, type Post } from "@/lib/blog";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,7 @@ export default async function Blog(props: { searchParams: Promise<{ ok?: string;
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <a className="btn sec" href={`/admin/blog/${p.id}`}>Edit</a>
             <form action={setPostStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="to" value={p.status === "published" ? "draft" : "publish"} /><button type="submit" className="sec">{p.status === "published" ? "Unpublish" : "Publish"}</button></form>
+            <form action={duplicatePost}><input type="hidden" name="id" value={p.id} /><button type="submit" className="sec">Duplicate</button></form>
             <form action={deletePost}><input type="hidden" name="id" value={p.id} /><button type="submit" className="sec" >Delete</button></form>
           </div>
         </div>

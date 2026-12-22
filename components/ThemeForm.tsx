@@ -42,6 +42,12 @@ export default function ThemeForm({ initial }: { initial: Theme }) {
         <label>Body font<select value={t.fontBody} onChange={(e) => set("fontBody", e.target.value as Theme["fontBody"])}>{Object.entries(BODY_FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select></label>
         <label>Screen when a visitor first opens<select value={t.mode} onChange={(e) => set("mode", e.target.value as Theme["mode"])}><option value="dark">Dark</option><option value="light">Light (white)</option><option value="auto">Same as their phone</option></select><small>Visitors can switch with the sun / moon button.</small></label>
       </div>
+      <div className="adm-card" style={{ marginTop: 12 }}>
+        <small style={{ color: "var(--muted)" }}>Font preview (real fonts)</small>
+        <h3 style={{ fontFamily: `${HEAD_FONTS[t.fontHead].css}, ${HEAD_FONTS[t.fontHead].fb}`, margin: "6px 0" }}>Find Your Perfect Aquarium Fish</h3>
+        <p style={{ fontFamily: `${BODY_FONTS[t.fontBody].css}, ${BODY_FONTS[t.fontBody].fb}`, margin: 0 }}>Discover beautiful aquarium fish at Midhula Farm Hut.</p>
+        <small style={{ color: "var(--muted)" }}>Recommended: Inter for body text and Manrope for headings. Pick the same font in both to use one font everywhere.</small>
+      </div>
       <p style={{ color: "var(--muted)", fontSize: 13 }}>The light screen always uses white and soft grey; your main and second colour and the fonts carry over to it.</p>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <button type="button" onClick={save} disabled={pending}>{pending ? "Saving…" : "Save theme"}</button>

@@ -22,6 +22,8 @@ export default function TickerStyleForm({ initial }: { initial: TickerStyle }) {
         {TICKER_PRESETS.map((p) => <button key={p.name} type="button" className="sec sm" onClick={() => { setS({ ...TICKER_DEFAULT, ...s, ...p.s }); setMsg(""); }}>{p.name}</button>)}
       </div>
       <div className="adm-tkgrid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
+        {sel("mode", "Mode", [["scroll", "Scrolling"], ["static", "Static (no movement)"]])}
+        {sel("align", "Text alignment (static)", [["center", "Centre"], ["left", "Left"]])}
         {sel("dir", "Moves", [["ltr", "Left to right"], ["rtl", "Right to left"]])}
         {sel("speed", "Speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]])}
         {sel("font", "Font", Object.entries(TICKER_FONTS).map(([k, v]) => [k, v.label] as [string, string]))}
@@ -33,6 +35,11 @@ export default function TickerStyleForm({ initial }: { initial: TickerStyle }) {
         {sel("borderW", "Border thickness", [["0", "No border"], ["1", "Thin"], ["2", "Medium"], ["3", "Thick"]])}
         {sel("borderStyle", "Border style", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["double", "Double"], ["glow", "Glowing"]])}
       </div>
+      <p style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+        <label className="inl"><input type="checkbox" checked={s.pauseHover} onChange={(e) => set("pauseHover", e.target.checked)} /> Pause on hover</label>
+        <label className="inl"><input type="checkbox" checked={s.onMobile} onChange={(e) => set("onMobile", e.target.checked)} /> Show on phones</label>
+        <label className="inl"><input type="checkbox" checked={s.onDesktop} onChange={(e) => set("onDesktop", e.target.checked)} /> Show on computers</label>
+      </p>
       <p><label className="inl"><input type="checkbox" checked={s.upper} onChange={(e) => set("upper", e.target.checked)} /> CAPITAL LETTERS</label></p>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <button type="button" onClick={save} disabled={pending}>{pending ? "Saving…" : "Save bar style"}</button>
