@@ -421,3 +421,20 @@ footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
 @media (max-width: 480px) { .grid:not(.list) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .card-act .btn svg { margin-right: 4px; } }
 @media (max-width: 339px) { .grid:not(.list) { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .card-act .btn svg { display: none; } .card-act .btn { overflow: hidden; } }
+
+/* Card buttons keep their icons on phones (play = pink, WhatsApp = white) */
+.card .btn-fish svg { color: var(--accent, #d92383); width: 13px; height: 13px; }
+@media (max-width: 480px) {
+  .card-act { grid-template-columns: 1.4fr 1fr; gap: 6px; }
+  .card-act .btn svg { display: inline-block; margin-right: 4px; }
+  .card .btn-fish svg { width: 10px; height: 10px; margin-right: 3px; }
+  .card .btn.btn-wa svg { width: 14px; height: 14px; }
+  .card-act .btn, .card .btn.btn-fish, .card .btn.btn-plant, .card .btn.btn-food, .card .btn.btn-gear, .card .btn.btn-wa { font-size: 11.5px; padding: 0 3px; overflow: visible; letter-spacing: -.1px; }
+}
+@media (max-width: 359px) { .card-act { grid-template-columns: 1fr; } }
+@media (max-width: 400px) {
+  .card-act { grid-template-columns: 1fr; gap: 6px; }
+  .card-act .btn, .card .btn.btn-fish, .card .btn.btn-plant, .card .btn.btn-food, .card .btn.btn-gear, .card .btn.btn-wa { font-size: 13px; height: 38px; padding: 0 8px; justify-content: center; }
+  .card .btn-fish svg { width: 12px; height: 12px; margin-right: 6px; } .card .btn.btn-wa svg { width: 16px; height: 16px; margin-right: 6px; }
+}
+@media (max-width: 420px) { .shop-bar .sel select { font-size: 13px; padding: 0 26px 0 10px; text-overflow: ellipsis; } }
