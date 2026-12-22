@@ -64,26 +64,31 @@ function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
 }
 
 function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]; start: number; onClose: () => void }) {
-  const [i, setI] = useState(start);
-  const go = (d: number) => setI((x) => (x + d + imgs.length) % imgs.length);
+  const [i, setI] = useState(start), [zoom, setZoom] = useState(false), tx = useRef<number | null>(null);
+  const go = (d: number) => { setZoom(false); setI((x) => (x + d + imgs.length) % imgs.length); };
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); };
-    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", k); return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
   }, []);
   return (
     <div className="lb" role="dialog" aria-modal="true" aria-label={`${name} photos`} onClick={onClose}>
-      <div className="lb-in" onClick={(e) => e.stopPropagation()}>
+      <div className="lb-in" onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => { tx.current = zoom ? null : e.touches[0].clientX; }}
+        onTouchEnd={(e) => { if (tx.current == null) return; const dx = e.changedTouches[0].clientX - tx.current; tx.current = null; if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1); }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imgs[i]} alt={`${name}, photo ${i + 1} of ${imgs.length}`} />
-        <div className="lb-bar"><b>{name}</b><span>{i + 1} / {imgs.length}</span></div>
+        <img className={zoom ? "zoomed" : ""} src={imgs[i]} alt={`${name}, photo ${i + 1} of ${imgs.length}`} onClick={() => setZoom((z) => !z)} />
+        <div className="lb-bar"><b>{name}</b><span>{i + 1} / {imgs.length} · tap the photo to zoom</span></div>
         <button type="button" className="lb-x" onClick={onClose} aria-label="Close">&times;</button>
-        <button type="button" className="lb-n lb-prev" onClick={() => go(-1)} aria-label="Previous photo">&lsaquo;</button>
-        <button type="button" className="lb-n lb-next" onClick={() => go(1)} aria-label="Next photo">&rsaquo;</button>
+        {imgs.length > 1 && <>
+          <button type="button" className="lb-n lb-prev" onClick={() => go(-1)} aria-label="Previous photo">&lsaquo;</button>
+          <button type="button" className="lb-n lb-next" onClick={() => go(1)} aria-label="Next photo">&rsaquo;</button>
+          <div className="lb-strip">{imgs.map((src, k) => <button key={src} type="button" className={k === i ? "on" : ""} onClick={() => { setZoom(false); setI(k); }} aria-label={`Photo ${k + 1}`}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" loading="lazy" /></button>)}</div>
+        </>}
       </div>
     </div>
   );
 }
-
 
 export default function Home({ posts = [], offers = [], blocks, reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { posts?: { slug: string; title: string; excerpt: string; cover: string | null; category: string; date: string; mins: number }[]; offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
@@ -110,7 +115,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
   };
   const orderLabel = (p: Product, short = false) => p.avail === "out_of_stock" ? "Ask when back" : p.avail === "coming_soon" ? "Ask about it" : short ? "Order" : settings.buttonText;
   // Record the tap so the owner sees it in the admin panel. sendBeacon never delays opening WhatsApp.
-  const track = (p: Product | null, source: string) => { try { navigator.sendBeacon("/api/lead", new Blob([JSON.stringify({ slug: p ? (p.slug ?? slugify(p.name)) : null, source, variant: p ? varOf(p)?.name ?? null : null, page: window.location.pathname })], { type: "application/json" })); } catch {} };
+  const track = (p: Product | null, source: string, offer?: Offer) => { try { navigator.sendBeacon("/api/lead", new Blob([JSON.stringify({ offer: offer?.id ?? null, slug: p ? (p.slug ?? slugify(p.name)) : null, source, variant: p ? varOf(p)?.name ?? null : null, page: window.location.pathname })], { type: "application/json" })); } catch {} };
   const openGal = (p: Product, i = 0) => { const g = gal(p); if (g && g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const [cat, setCat] = useState("Guppy");
@@ -216,7 +221,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
       <div className={"sticky-top" + (scrolled ? " scrolled" : "")}>
       {settings.showTicker && (() => {
         const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
-        return <Ticker items={items} look={settings.tickerStyle} />;
+        return <Ticker items={items} look={settings.tickerStyle} live={offers.some((o) => o.inTicker) && (settings.liveStyle.where === "bar" || settings.liveStyle.where === "both") ? settings.liveStyle : null} />;
       })()}
       <header className="nav">
         <div className="wrap nav-in">
@@ -281,7 +286,6 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
                     {gal(sel).map((src, i) => (
                       <button key={src} type="button" className="gal-t" onClick={() => openGal(sel, i)} aria-label={`Open photo ${i + 1} of ${sel.name}`}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" loading="lazy" /></button>
                     ))}
-                    <span className="gal-c">{gal(sel).length} photos</span>
                   </div>
                 )}
                 <div className="act-row"><a className="btn btn-wa" target="_blank" rel="noreferrer" href={waItem(sel)} onClick={() => track(sel, "info")}>{orderLabel(sel)}</a></div>
@@ -320,10 +324,10 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
           </div>
         </section>
 
-        {settings.showOffers && <Offers offers={offers} label={settings.buttonText} onOrder={() => track(null, "card")}
+        {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
           fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
           onFish={(sl) => { const p = products.find((x) => (x.slug ?? slugify(x.name)) === sl); if (p) pick(p, true); }}
-          href={(o) => { const names = o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hi Midhula Farm Hut, I'm interested in this offer: ${o.title}${o.price ? " (" + o.price + ")" : ""}.${names.length ? " Fish: " + names.join(", ") + "." : ""}${o.waText ? " " + o.waText : ""} Post: ${origin}/#offers Is it available?`); }} />}
+          href={(o) => { const names = o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hello Midhula Farm Hut, I am interested in the ${o.title}.${names.length ? " Products: " + names.join(", ") + "." : ""}${o.price ? " Offer price: " + o.price + "." : ""}${o.waText ? " " + o.waText : ""} Please confirm availability and delivery details. Offer link: ${origin}/#offers`); }} />}
 
         <section className="cats wrap" aria-labelledby="cats-h">
           <h2 id="cats-h">Shop by type</h2>
@@ -354,7 +358,7 @@ export default function Home({ posts = [], offers = [], blocks, reels = [], rank
             {shop.map((p) => (
               <article className="card" key={p.name}>
                 <button type="button" className="card-art" onClick={() => pick(p, true)} aria-label={`${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}><Pic p={p} photos={photos} /></button>
-                {gal(p) && <button type="button" className="card-photos" onClick={() => openGal(p)} aria-label={`View ${gal(p).length} photos of ${p.name}`}>{gal(p).length} photos</button>}
+                {gal(p) && <button type="button" className="card-stack" onClick={() => openGal(p)} aria-label={`Open ${gal(p)!.length} photos of ${p.name}`}>{gal(p)!.slice(0, 3).map((src, k) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={src} src={src} alt="" loading="lazy" decoding="async" style={{ zIndex: 3 - k }} />)}{gal(p)!.length > 3 && <em>+{gal(p)!.length - 3}</em>}</button>}
                 <div className="card-body">
                   <h3>{p.name}</h3>
                   <Price p={p} show={showP} />

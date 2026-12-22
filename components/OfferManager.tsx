@@ -6,8 +6,8 @@ import OfferForm from "./OfferForm";
 import type { FishOpt } from "./FishPicker";
 
 const today = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
-type St = "LIVE" | "OFF" | "ENDED" | "SOON";
-const stateOf = (o: OfferRow, d: string): St => (!o.active ? "OFF" : o.starts_on && o.starts_on > d ? "SOON" : o.ends_on && o.ends_on < d ? "ENDED" : "LIVE");
+type St = "LIVE" | "OFF" | "ENDED" | "SOON" | "DRAFT";
+const stateOf = (o: OfferRow, d: string): St => (o.draft ? "DRAFT" : !o.active ? "OFF" : o.starts_on && o.starts_on > d ? "SOON" : o.ends_on && o.ends_on < d ? "ENDED" : "LIVE");
 
 /** The offers list: tick several and delete / switch them in one tap. Changes show instantly; the server saves in the background. */
 export default function OfferManager({ initial, fish }: { initial: OfferRow[]; fish: FishOpt[] }) {
@@ -37,7 +37,7 @@ export default function OfferManager({ initial, fish }: { initial: OfferRow[]; f
     <div>
       <div className="adm-bar">
         <div className="adm-chips" role="tablist" aria-label="Filter offers">
-          {([["ALL", `All ${rows.length}`], ["LIVE", `Live ${count("LIVE")}`], ["ENDED", `Ended ${count("ENDED")}`], ["OFF", `Off ${count("OFF")}`]] as const).map(([k, l]) => (
+          {([["ALL", `All ${rows.length}`], ["LIVE", `Live ${count("LIVE")}`], ["SOON", `Scheduled ${count("SOON")}`], ["DRAFT", `Draft ${count("DRAFT")}`], ["OFF", `Paused ${count("OFF")}`], ["ENDED", `Expired ${count("ENDED")}`]] as const).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? "" : "sec"} onClick={() => { setFilter(k as "ALL" | St); setSel(new Set()); }}>{l}</button>
           ))}
         </div>
@@ -50,7 +50,7 @@ export default function OfferManager({ initial, fish }: { initial: OfferRow[]; f
             <button type="button" className="danger" onClick={() => remove(ids)}>Delete selected</button>
           </div>
         )}
-        {ids.length === 0 && count("ENDED") > 0 && <button type="button" className="sec" onClick={() => remove(rows.filter((o) => stateOf(o, d) === "ENDED").map((o) => o.id))}>Delete all ended</button>}
+        {ids.length === 0 && count("ENDED") > 0 && <button type="button" className="sec" onClick={() => remove(rows.filter((o) => stateOf(o, d) === "ENDED").map((o) => o.id))}>Delete all expired</button>}
       </div>
       <p className="adm-muted" role="status" style={{ minHeight: 20 }}>{msg}</p>
       {!shown.length && <p className="adm-muted">No offers here.</p>}
@@ -62,10 +62,10 @@ export default function OfferManager({ initial, fish }: { initial: OfferRow[]; f
               <input type="checkbox" checked={sel.has(o.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(o.id)} aria-label={`Select ${o.title}`} />
               {img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={img} alt="" width={44} height={44} style={{ objectFit: "cover", borderRadius: 8 }} /> : <span className="adm-ph" aria-hidden="true" />}
               <b className="adm-t">{o.title}</b>
-              <span className={"adm-pill" + (st === "LIVE" ? "" : " adm-off")}>{st === "SOON" ? "Starts " + o.starts_on : st}</span>
+              <span className={"adm-pill" + (st === "LIVE" ? "" : " adm-off")}>{st === "SOON" ? "Scheduled · starts " + o.starts_on : st === "OFF" ? "Paused" : st === "ENDED" ? "Expired" : st === "DRAFT" ? "Draft" : "Live"}</span>
               {o.price_label && <small>{o.price_label}</small>}
               <span className="adm-sp" />
-              <button type="button" className="sec sm" onClick={(e) => { e.preventDefault(); turn([o.id], !o.active); }}>{o.active ? "Turn OFF" : "Turn ON"}</button>
+              <button type="button" className="sec sm" onClick={(e) => { e.preventDefault(); turn([o.id], !o.active); }}>{o.active ? "Pause" : "Resume"}</button>
               <button type="button" className="danger sm" onClick={(e) => { e.preventDefault(); remove([o.id]); }}>Delete</button>
             </summary>
             <div style={{ marginTop: 12 }}><OfferForm o={o} fish={fish} /></div>

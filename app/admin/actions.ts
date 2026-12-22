@@ -1,4 +1,5 @@
 "use server";
+import { cleanLive } from "@/lib/liveStyle";
 import { cleanTicker } from "@/lib/tickerStyle";
 import { cleanTheme } from "@/lib/theme";
 import { randomBytes } from "node:crypto";
@@ -584,7 +585,11 @@ export async function saveOffer(f: FormData) {
   if (image && !OFFER_IMG.test(image)) return back(R, "That picture name is not valid. Upload it again.", true);
   if (video && !OFFER_VID.test(video)) return back(R, "That video name is not valid. Upload it again.", true);
   if (starts_on && ends_on && ends_on < starts_on) return back(R, "The end date is before the start date", true);
-  const row = { title, body, price_label: price, badge, wa_text, ticker_text, image_path: image || null, video_path: video || null, product_slugs: slugs, starts_on, ends_on,
+  const layout = str(f, "layout", 10), availability = str(f, "availability", 10), so = Number(str(f, "sort_order", 4));
+  if (!["auto", "featured", "grid", "banner"].includes(layout)) return back(R, "Bad layout", true);
+  if (!["", "few_left", "sold_out"].includes(availability)) return back(R, "Bad availability", true);
+  const row = { draft: f.get("draft") === "on", original_price_label: str(f, "original_price_label", 30), details: str(f, "details", 1500), layout, availability, sort_order: Number.isFinite(so) ? Math.max(0, Math.min(999, Math.round(so))) : 0,
+    title, body, price_label: price, badge, wa_text, ticker_text, image_path: image || null, video_path: video || null, product_slugs: slugs, starts_on, ends_on,
     in_ticker: f.get("in_ticker") === "on", active: f.get("active") === "on", pinned: f.get("pinned") === "on", updated_by: me.id };
   const sb = userClient();
   if (id) {
@@ -735,4 +740,12 @@ export async function deletePost(f: FormData) {
   if (cur?.cover_path) await sb.storage.from("offer-images").remove([cur.cover_path]);
   revalidatePath("/"); revalidatePath("/blog"); if (cur) revalidatePath(`/blog/${cur.slug}`); revalidatePath("/sitemap.xml");
   return back("/admin/blog", "Post deleted");
+}
+
+export async function saveLiveStyle(raw: unknown): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const { error } = await userClient().from("settings").update({ live_style: cleanLive(raw) }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
 }

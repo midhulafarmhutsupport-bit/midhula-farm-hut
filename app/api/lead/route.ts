@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const db = serviceClient();
   if (!db) return done();
 
-  let body: { slug?: unknown; source?: unknown; variant?: unknown; page?: unknown };
+  let body: { slug?: unknown; source?: unknown; variant?: unknown; page?: unknown; offer?: unknown };
   try {
     const raw = await req.text();
     if (raw.length > 400) return done(413);
@@ -51,16 +51,23 @@ export async function POST(req: Request) {
   const all = await db.from("leads").select("id", { count: "exact", head: true }).gte("created_at", since);
   if ((all.count ?? 0) >= MAX_ALL_10_MIN) return done(429); // overall ceiling, so a flood cannot bury real leads
 
+  // An offer enquiry: the offer is looked up on the server so the lead carries its real name, never text from the browser.
+  let offerId: string | null = null, offerName: string | null = null;
+  if (typeof body.offer === "string" && /^[0-9a-f-]{36}$/.test(body.offer)) {
+    const o = await db.from("offers").select("id,title").eq("id", body.offer).eq("active", true).eq("draft", false).maybeSingle();
+    if (o.data) { offerId = o.data.id; offerName = o.data.title; name = "Offer: " + o.data.title; category = "Offer"; }
+  }
   const variant = typeof body.variant === "string" && slug ? body.variant.replace(/[^\p{L}\p{N} +.&-]/gu, "").trim().slice(0, 40) || null : null;
   const page = typeof body.page === "string" && /^\/[\w\-/]{0,58}$/.test(body.page) ? body.page : null;
   // Same visitor tapping the same product + option again within 30 minutes is one enquiry, counted, not a new lead.
   const dupSince = new Date(Date.now() - 30 * 60 * 1000).toISOString();
   let dq = db.from("leads").select("id,enquiries").eq("ip_hash", ip_hash).eq("source", source).gte("created_at", dupSince).order("created_at", { ascending: false }).limit(1);
   dq = slug ? dq.eq("product_slug", slug) : dq.is("product_slug", null);
+  dq = offerId ? dq.eq("offer_id", offerId) : dq.is("offer_id", null);
   dq = variant ? dq.eq("variant", variant) : dq.is("variant", null);
   const dup = (await dq).data?.[0];
   if (dup) { await db.from("leads").update({ enquiries: (dup.enquiries ?? 1) + 1, last_enquiry_at: new Date().toISOString() }).eq("id", dup.id); return done(); }
   const device = /mobile|android|iphone/i.test(req.headers.get("user-agent") || "") ? "mobile" : "desktop";
-  await db.from("leads").insert({ product_slug: slug, product_name: name, category, variant, page, source, device, ip_hash });
+  await db.from("leads").insert({ offer_id: offerId, offer_name: offerName, product_slug: slug, product_name: name, category, variant, page, source, device, ip_hash });
   return done();
 }

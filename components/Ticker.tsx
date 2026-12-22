@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import LiveBadge from "./LiveBadge";
+import type { LiveStyle } from "@/lib/liveStyle";
 import { TICKER_DEFAULT, TICKER_FONTS, type TickerStyle } from "@/lib/tickerStyle";
 
 export type TickItem = { text: string; href: string; external?: boolean };
@@ -12,7 +14,7 @@ const ICON = {
 };
 
 /** The moving news bar at the very top: offers and notices. Looks come from the admin (Offers → Moving bar style). Pauses on hover and with a button, and stands still for people who prefer less motion. */
-export default function Ticker({ items, look = TICKER_DEFAULT, preview = false }: { items: TickItem[]; look?: TickerStyle; preview?: boolean }) {
+export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, live }: { items: TickItem[]; look?: TickerStyle; preview?: boolean; live?: LiveStyle | null }) {
   const [paused, setPaused] = useState(false), [closed, setClosed] = useState(false);
   useEffect(() => { if (preview) return; try { if (sessionStorage.getItem("mfh-tk-closed") === "1") setClosed(true); } catch {} }, [preview]);
   if (!items.length || closed) return null;
@@ -37,6 +39,7 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false }
   } as React.CSSProperties;
   return (
     <div className={`ticker dir-${look.dir} blink-${look.blink}` + (paused ? " paused" : "") + (look.pauseHover ? "" : " nohover") + (look.mode === "static" ? " is-static" : "") + (!preview && !look.onMobile ? " hide-m" : "") + (!preview && !look.onDesktop ? " hide-d" : "") + (preview ? " preview" : "")} style={style} role="region" aria-label="Offers and news">
+      {live && <LiveBadge look={live} />}
       <div className="tk-view">
         {look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>}
       </div>

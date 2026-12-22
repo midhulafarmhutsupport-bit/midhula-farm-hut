@@ -289,3 +289,55 @@ footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
 .vp-o:hover { border-color: var(--accent); }
 .vp-o.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 .vp-o.out { opacity: .55; }
+
+/* Live now badge */
+.live-badge { display: inline-flex; align-items: center; gap: 7px; font: 700 11.5px/1 var(--font-b); letter-spacing: .08em; text-transform: uppercase; color: var(--live, #159b58); }
+.live-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--live, #159b58); flex: none; }
+.live-badge.anim-pulse i { animation: lv-pulse 2s ease-out infinite; }
+.live-badge.anim-glow i { box-shadow: 0 0 8px 1px var(--live); animation: lv-glow 2.4s ease-in-out infinite; }
+@keyframes lv-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@keyframes lv-glow { 50% { box-shadow: 0 0 3px 0 var(--live); } }
+@media (prefers-reduced-motion: reduce) { .live-badge i { animation: none !important; } }
+.ticker .live-badge { color: inherit; margin: 0 4px 0 12px; flex: none; } .ticker .live-badge i { background: var(--live); }
+
+/* Poster-first offers: posters are shown whole, never cropped */
+.offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; align-items: start; padding-top: 14px; }
+.offer-grid .offer { flex: initial; min-width: 0; }
+.offer-grid .offer-img { cursor: pointer; background: var(--panel2); }
+.offer-grid .offer-img img, .offer-grid .offer-img video { width: 100%; height: auto; max-height: 620px; aspect-ratio: auto; object-fit: contain; display: block; }
+.offer-grid .offer-body { padding: 14px 16px 16px; gap: 8px; }
+.offer-grid .offer-body h3 { font-size: 17px; }
+.offer-txt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+.offer-meta { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0; } .offer-price { font-size: 24px; }
+.offer-was { color: var(--muted); font-size: 14px; } .offer-off { font: 700 11.5px var(--font-b); color: #fff; background: var(--green); padding: 3px 8px; border-radius: 999px; }
+.offer-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; } .offer-act .btn-wa { flex: 1 1 auto; text-align: center; }
+.offer-av { position: absolute; right: 10px; top: 10px; font: 700 11.5px var(--font-b); padding: 4px 10px; border-radius: 999px; background: #fff; color: #202329; box-shadow: 0 1px 6px rgba(0,0,0,.2); }
+.offer-av.flat { position: static; align-self: flex-start; } .offer-av.av-sold_out { background: #202329; color: #fff; }
+.offer.sold .offer-img img, .offer.sold .offer-img video { opacity: .6; }
+.offer.lay-featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.offer.lay-featured .offer-body { justify-content: center; padding: 24px; } .offer.lay-featured h3 { font-size: clamp(22px, 3vw, 30px); }
+.offer.lay-banner { grid-column: 1 / -1; display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; }
+.offer.lay-banner .offer-img img, .offer.lay-banner .offer-img video { max-height: 190px; }
+.offer.lay-banner .offer-body { padding: 12px 16px; }
+@media (max-width: 700px) { .offer.lay-featured { grid-template-columns: 1fr; } .offer.lay-banner { grid-template-columns: 96px minmax(0, 1fr); } .offer.lay-banner .offer-body { padding: 10px 12px; } .offer-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); } }
+.offer-lb { overflow-y: auto; align-items: center; justify-content: center; padding: 16px; }
+.offer-dt { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); width: min(960px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); color: var(--fg); border-radius: 18px; }
+.offer-dt:not(:has(.offer-dt-media)) { grid-template-columns: 1fr; max-width: 520px; }
+.offer-dt-media { background: #0d0f12; display: grid; place-items: center; } .offer-dt-media img, .offer-dt-media video { width: 100%; height: auto; max-height: 88vh; object-fit: contain; border-radius: 0; }
+.offer-dt-info { display: flex; flex-direction: column; gap: 10px; padding: 24px; align-items: flex-start; } .offer-dt-info h3 { font-size: 24px; margin: 0; } .offer-dt-info p { margin: 0; } .offer-details { white-space: pre-line; color: var(--muted); }
+.offer-dt .lb-x { position: absolute; right: 10px; top: 10px; z-index: 2; }
+@media (max-width: 760px) { .offer-dt { grid-template-columns: 1fr; } .offer-dt-info { padding: 18px; } }
+
+/* Product gallery: small overlapping photo stack instead of a "2 photos" label */
+.card-photos { display: none; }
+.card-stack { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: flex; align-items: center; padding: 4px 8px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.card-stack img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--panel); margin-left: -9px; position: relative; } .card-stack img:first-child { margin-left: 0; }
+.card-stack em { font: 700 11px var(--font-b); color: var(--fg); margin-left: 6px; font-style: normal; }
+.card-stack:hover { border-color: var(--g); }
+.lb-in img { transition: transform .2s ease; cursor: zoom-in; touch-action: pan-y; } .lb-in img.zoomed { transform: scale(1.9); cursor: zoom-out; }
+.lb-in { overflow: hidden; border-radius: 14px; }
+.lb-strip { display: flex; gap: 6px; overflow-x: auto; padding: 10px 4px 2px; justify-content: center; }
+.lb-strip button { flex: none; width: 54px; height: 40px; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: #000; opacity: .65; cursor: pointer; }
+.lb-strip button.on { border-color: var(--g); opacity: 1; } .lb-strip img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; box-shadow: none; max-height: none; cursor: pointer; transform: none; }
+@media (prefers-reduced-motion: reduce) { .lb-in img { transition: none; } }
+.offers .offer-meta { justify-content: flex-start; }

@@ -3,6 +3,8 @@ import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
 import OfferForm from "@/components/OfferForm";
 import OfferManager from "@/components/OfferManager";
+import LiveStyleForm from "@/components/LiveStyleForm";
+import { cleanLive } from "@/lib/liveStyle";
 import TickerStyleForm from "@/components/TickerStyleForm";
 import { getContent } from "@/lib/content";
 import { cleanTicker } from "@/lib/tickerStyle";
@@ -16,7 +18,7 @@ export default async function Offers(props: { searchParams: Promise<{ ok?: strin
   const me = await requireAdmin();
   const { data } = await userClient().from("offers").select("*").order("created_at", { ascending: false });
   const rows = (data ?? []) as OfferRow[];
-  const [{ products }, { data: st }] = await Promise.all([getContent(), userClient().from("settings").select("ticker_style").eq("id", 1).maybeSingle()]);
+  const [{ products }, { data: st }] = await Promise.all([getContent(), userClient().from("settings").select("ticker_style,live_style").eq("id", 1).maybeSingle()]);
   const fish = products.map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name, cat: p.cat }));
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
@@ -30,6 +32,9 @@ export default async function Offers(props: { searchParams: Promise<{ ok?: strin
 
       <h2 style={{ marginTop: 24 }}>Your offers</h2>
       <OfferManager initial={rows} fish={fish} />
+
+      <h2 style={{ marginTop: 28 }}>&ldquo;Live now&rdquo; badge</h2>
+      <LiveStyleForm initial={cleanLive((st as { live_style?: unknown } | null)?.live_style)} />
 
       <h2 style={{ marginTop: 28 }}>Moving bar style</h2>
       <TickerStyleForm initial={cleanTicker(st?.ticker_style)} />
