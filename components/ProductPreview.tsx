@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { WaGlyph } from "./SocialIcon";
 import type { Product } from "@/lib/data";
 import { kindOf, KIND_NAME } from "@/lib/kind";
 
@@ -41,7 +42,7 @@ export default function ProductPreview({ p, images, price, avail, orderHref, ord
           {rows.length > 0 && <dl className="pv-facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
           {kind === "gear" && p.specs && <div className="pv-specs"><h3>Specifications</h3><ul>{p.specs.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => <li key={l}>{l}</li>)}</ul></div>}
           {note && <p className="pv-note">{note}</p>}
-          <a className="btn btn-wa pv-order" href={orderHref} target="_blank" rel="noreferrer" onClick={onOrder}>{orderLabel}</a>
+          <a className="btn btn-wa pv-order" href={orderHref} target="_blank" rel="noreferrer" onClick={onOrder}><WaGlyph size={16} />{orderLabel}</a>
         </div>
       </div>
     </div>

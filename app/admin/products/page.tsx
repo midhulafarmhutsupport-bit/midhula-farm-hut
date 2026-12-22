@@ -3,6 +3,7 @@ import { userClient } from "@/lib/supabase/server";
 import { imageUrl } from "@/lib/supabase/env";
 import AdminShell from "@/components/AdminShell";
 import PhotoUploader from "@/components/PhotoUploader";
+import CutoutMaker from "@/components/CutoutMaker";
 import ProductAddFields from "@/components/ProductAddFields";
 import { kindOf } from "@/lib/kind";
 import { PRODUCTS, slugify } from "@/lib/data";
@@ -10,7 +11,7 @@ import { loadGalleryAll, loadPhotos } from "@/lib/photos";
 import { allCategories } from "@/lib/admin/categories";
 import { addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
-type Row = { slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
+type Row = { cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
@@ -124,6 +125,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                         ))}
                       </div>
                       <PhotoUploader slug={p.slug} room={6 - mine.length} />
+                      {kindOf(r?.cat ?? p.cat) === "fish" && <CutoutMaker slug={p.slug} current={imageUrl(r?.cutout_path)} bg="/tanks/day-planted.jpg" />}
                     </details>
                   </td>
                   <td><select form={fid} name="pricing_mode" defaultValue={r?.pricing_mode ?? "ask"} aria-label={`${p.name} pricing mode`}><option value="ask">Ask price</option><option value="fixed">Fixed price</option><option value="variants">Options</option></select></td>

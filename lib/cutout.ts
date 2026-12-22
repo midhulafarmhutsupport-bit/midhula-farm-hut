@@ -1,0 +1,51 @@
+// Automatic fish cut-out, done in the browser (nothing is sent anywhere until the owner presses Use).
+// Works on photos with a plain background (white, black, blue or green studio sheet). It finds the background colour at the
+// picture's edge, removes what is connected to it, keeps the biggest shape (the fish), fills holes and softens the edge.
+export type CutResult = { ok: true; blob: Blob; url: string; w: number; h: number; coverage: number } | { ok: false; reason: string };
+
+export async function autoCutout(file: File | Blob, strength = 50): Promise<CutResult> {
+  let bmp: ImageBitmap;
+  try { bmp = await createImageBitmap(file); } catch { return { ok: false, reason: "This browser cannot read that picture." }; }
+  const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const W = Math.max(8, Math.round(bmp.width * k)), H = Math.max(8, Math.round(bmp.height * k));
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true })!; g.drawImage(bmp, 0, 0, W, H);
+  const img = g.getImageData(0, 0, W, H), d = img.data;
+  // 1. background colour = median of the outer ring
+  const ring: number[][] = [], t = Math.max(2, Math.round(Math.min(W, H) * 0.02));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < t || y < t || x >= W - t || y >= H - t) { const i = (y * W + x) * 4; ring.push([d[i], d[i + 1], d[i + 2]]); }
+  const med = [0, 1, 2].map((ch) => { const a = ring.map((p) => p[ch]).sort((m, n) => m - n); return a[a.length >> 1]; });
+  const dist = (i: number) => Math.hypot(d[i] - med[0], d[i + 1] - med[1], d[i + 2] - med[2]);
+  let dev = 0; for (const p of ring) dev += Math.hypot(p[0] - med[0], p[1] - med[1], p[2] - med[2]); dev /= ring.length;
+  if (dev > 45) return { ok: false, reason: "The background is not plain enough. Use a photo against one plain colour, or ask us to make the cut-out." };
+  // 2. flood from the edge through pixels close to the background colour
+  const tol = 18 + strength * 0.9 + dev * 1.2; // strength 0..100
+  const bg = new Uint8Array(W * H), stack: number[] = [];
+  const push = (x: number, y: number) => { const p = y * W + x; if (!bg[p] && dist(p * 4) < tol) { bg[p] = 1; stack.push(p); } };
+  for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); } for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
+  while (stack.length) { const p = stack.pop()!, x = p % W, y = (p / W) | 0; if (x > 0) push(x - 1, y); if (x < W - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < H - 1) push(x, y + 1); }
+  // 3. biggest connected foreground shape (holes stay filled because only edge-connected background is removed)
+  const lab = new Int32Array(W * H); let best = 0, bestN = 0, n = 0;
+  for (let s = 0; s < W * H; s++) {
+    if (bg[s] || lab[s]) continue; n++; let cnt = 0; stack.push(s); lab[s] = n;
+    while (stack.length) { const p = stack.pop()!; cnt++; const x = p % W, y = (p / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (!bg[q] && !lab[q]) { lab[q] = n; stack.push(q); } } }
+    if (cnt > bestN) { bestN = cnt; best = n; }
+  }
+  const cov = bestN / (W * H);
+  if (!best || cov < 0.02) return { ok: false, reason: "No fish found. Try a stronger setting or a plainer background." };
+  if (cov > 0.85) return { ok: false, reason: "The whole picture was kept. Try a higher setting or a plainer background." };
+  // 4. alpha with a soft 1px edge, bounding box
+  const a = new Float32Array(W * H); let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let p = 0; p < W * H; p++) if (lab[p] === best) { a[p] = 1; const x = p % W, y = (p / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const soft = new Float32Array(W * H);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += a[(y + dy) * W + x + dx]; soft[y * W + x] = s / 9; }
+  for (let p = 0; p < W * H; p++) { const v = soft[p]; d[p * 4 + 3] = a[p] ? 255 : Math.round(Math.max(0, v - 0.1) * 255 * 0.9); if (!a[p] && v < 0.15) d[p * 4 + 3] = 0; }
+  g.putImageData(img, 0, 0);
+  const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04) + 2;
+  const sx = Math.max(0, x0 - pad), sy = Math.max(0, y0 - pad), sw = Math.min(W, x1 + pad) - sx, sh = Math.min(H, y1 + pad) - sy;
+  const out = document.createElement("canvas"); out.width = sw; out.height = sh; out.getContext("2d")!.drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh);
+  const blob: Blob | null = await new Promise((r) => out.toBlob(r, "image/webp", 0.9));
+  if (!blob || blob.type !== "image/webp") return { ok: false, reason: "This browser cannot save transparent pictures." };
+  return { ok: true, blob, url: URL.createObjectURL(blob), w: sw, h: sh, coverage: cov };
+}

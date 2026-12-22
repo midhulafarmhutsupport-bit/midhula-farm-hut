@@ -438,3 +438,60 @@ footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
   .card .btn-fish svg { width: 12px; height: 12px; margin-right: 6px; } .card .btn.btn-wa svg { width: 16px; height: 16px; margin-right: 6px; }
 }
 @media (max-width: 420px) { .shop-bar .sel select { font-size: 13px; padding: 0 26px 0 10px; text-overflow: ellipsis; } }
+
+/* Aquarium backdrop behind fish on catalogue cards (image set in Admin → Theme) */
+:root[data-theme] .card-media.tbg .card-art, .card-media.tbg .card-art { background: #0f3d2e var(--tbg) center / cover no-repeat; }
+.card-media.tbg { border-bottom-color: transparent; }
+
+/* ===== Live Offers (dark showcase) ===== */
+.lo { --lo-bg: #0c1a22; --lo-card: #11242e; --lo-line: rgba(255,255,255,.1); --lo-fg: #eaf4f1; --lo-mut: #9db4b0; --lo-g: #22c55e; }
+.lo-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.lo-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .lo-title h2 { margin: 0; }
+.lo-head p { margin: 6px 0 0; color: var(--muted); }
+.lo-all { border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 14px; color: var(--fg, inherit); text-decoration: none; white-space: nowrap; }
+.lo-all:hover { border-color: var(--g, #16a34a); }
+.lo-feat { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: var(--lo-bg); color: var(--lo-fg); border: 1px solid var(--lo-line); border-radius: 20px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(0,0,0,.55); }
+.lo-poster { position: relative; border: 0; padding: 14px; background: #08131a; cursor: zoom-in; display: flex; align-items: center; justify-content: center; min-height: 260px; }
+.lo-poster img, .lo-poster video { width: 100%; height: 100%; max-height: 460px; object-fit: contain; border-radius: 12px; display: block; }
+.lo-noimg { font-weight: 800; font-size: 22px; text-align: center; padding: 20px; color: var(--lo-mut); }
+.lo-info { padding: 24px 26px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lo-kicker { color: var(--lo-g); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.lo-info h3 { margin: 0; font-size: clamp(22px, 3vw, 32px); line-height: 1.15; color: #fff; text-wrap: balance; }
+.lo-body { margin: 0; color: var(--lo-mut); }
+.lo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lo-chips span, .lo-chips button { background: rgba(34,197,94,.12); color: #bff0cf; border: 1px solid rgba(34,197,94,.35); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; font: inherit; font-size: 13px; }
+.lo-chips button { cursor: pointer; }
+.lo-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.lo-stats div { background: var(--lo-card); border: 1px solid var(--lo-line); border-radius: 12px; padding: 10px 8px; text-align: center; min-width: 0; }
+.lo-stats b { display: block; font-size: 18px; color: #fff; overflow-wrap: anywhere; } .lo-stats span { font-size: 12px; color: var(--lo-mut); }
+.lo-buy { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lo-price { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lo-price em { font-style: normal; background: #e11d48; color: #fff; font-weight: 800; font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+.lo-price b { font-size: 32px; color: #fff; } .lo-price s { color: var(--lo-mut); margin-left: 8px; font-size: 16px; }
+.lo-count { text-align: right; } .lo-count span { display: block; font-size: 12px; color: var(--lo-mut); } .lo-count b { font-size: 18px; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lo-wa { display: flex; align-items: center; justify-content: center; gap: 10px; background: #16a34a; color: #fff; font-weight: 800; border-radius: 12px; padding: 14px 18px; text-decoration: none; font-size: 16px; }
+.lo-wa:hover { background: #15803d; }
+.lo-feat.sold { opacity: .8; }
+.lo-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.lo-card { background: var(--lo-bg); color: var(--lo-fg); border: 1px solid var(--lo-line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lo-card-in { display: flex; gap: 10px; justify-content: space-between; flex: 1; }
+.lo-card-txt { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lo-tag { align-self: flex-start; background: rgba(225,29,72,.18); color: #ffb3c4; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+.lo-card h4 { margin: 0; font-size: 15px; line-height: 1.25; color: #fff; overflow-wrap: anywhere; }
+.lo-card-price b { font-size: 18px; color: #fff; } .lo-card-price s { margin-left: 6px; color: var(--lo-mut); font-size: 13px; }
+.lo-thumb { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; border: 1px solid var(--lo-line); background: #08131a; padding: 0; cursor: pointer; display: grid; place-items: center; color: var(--lo-mut); font-weight: 800; }
+.lo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lo-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lo-card-chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.lo-card-chips span { font-size: 11px; color: var(--lo-mut); border: 1px solid var(--lo-line); border-radius: 999px; padding: 3px 8px; overflow-wrap: anywhere; }
+.lo-go { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #16a34a; color: #fff; font-size: 17px; cursor: pointer; }
+.lo-more { text-align: center; margin: 14px 0 0; } .lo-more a { font-weight: 700; }
+.offer-chip { background: rgba(34,197,94,.12); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+@media (max-width: 1000px) { .lo-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .lo-feat { grid-template-columns: 1fr; } .lo-info { padding: 18px; } .lo-poster { min-height: 0; }
+  .lo-stats { grid-template-columns: repeat(2, 1fr); } .lo-count { text-align: left; } .lo-buy { align-items: flex-start; }
+}
+@media (max-width: 480px) { .lo-row { grid-template-columns: 1fr; } .lo-price b { font-size: 26px; } }
+.lo-page .lo-row { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.lo-card a.lo-link { display: contents; color: inherit; text-decoration: none; }

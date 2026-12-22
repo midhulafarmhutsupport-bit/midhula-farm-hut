@@ -588,7 +588,9 @@ export async function saveOffer(f: FormData) {
   const layout = str(f, "layout", 10), availability = str(f, "availability", 10), so = Number(str(f, "sort_order", 4));
   if (!["auto", "featured", "grid", "banner"].includes(layout)) return back(R, "Bad layout", true);
   if (!["", "few_left", "sold_out"].includes(availability)) return back(R, "Bad availability", true);
-  const row = { draft: f.get("draft") === "on", original_price_label: str(f, "original_price_label", 30), details: str(f, "details", 1500), layout, availability, sort_order: Number.isFinite(so) ? Math.max(0, Math.min(999, Math.round(so))) : 0,
+  const highlights = str(f, "highlights_text", 400).split("\n").map((ln) => { const [v, ...l] = ln.split("|"); return { v: (v ?? "").trim().slice(0, 14), l: l.join("|").trim().slice(0, 24) }; }).filter((h) => h.v || h.l).slice(0, 4);
+  const chips = str(f, "chips_text", 300).split(",").map((c) => c.trim().slice(0, 30)).filter(Boolean).slice(0, 6);
+  const row = { highlights, chips, badge_text: str(f, "badge_text", 20), show_countdown: f.get("show_countdown") === "on", draft: f.get("draft") === "on", original_price_label: str(f, "original_price_label", 30), details: str(f, "details", 1500), layout, availability, sort_order: Number.isFinite(so) ? Math.max(0, Math.min(999, Math.round(so))) : 0,
     title, body, price_label: price, badge, wa_text, ticker_text, image_path: image || null, video_path: video || null, product_slugs: slugs, starts_on, ends_on,
     in_ticker: f.get("in_ticker") === "on", active: f.get("active") === "on", pinned: f.get("pinned") === "on", updated_by: me.id };
   const sb = userClient();
@@ -833,4 +835,32 @@ export async function deleteUpdate(f: FormData) {
   if (c?.video_path) await sb.storage.from("reel-videos").remove([c.video_path]);
   revalidatePath("/"); revalidatePath("/updates");
   return back("/admin/updates", "Post deleted");
+}
+
+const FILE_RE = /^[a-z0-9][a-z0-9._-]{4,120}\.(webp|png|jpg|jpeg)$/i;
+/** Aquarium backdrop: the picture shown behind the fish in the live aquarium and on fish cards. path "" = back to the built-in one. */
+export async function saveTankBg(path: string, cards: boolean): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const p = typeof path === "string" ? path.trim() : "";
+  if (p && !FILE_RE.test(p)) return { ok: false, error: "Bad file name" };
+  const { error } = await userClient().from("settings").update({ tank_bg: p || null, tank_bg_cards: !!cards }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+/** The swimming cut-out of one fish (transparent picture made in the browser). path "" removes it. */
+export async function setCutout(slug: string, path: string, left: boolean): Promise<{ ok: boolean; error?: string }> {
+  const me = await requireAdmin();
+  if (typeof slug !== "string" || !SLUG.test(slug)) return { ok: false, error: "Bad product" };
+  const p = typeof path === "string" ? path.trim() : "";
+  if (p && !/^cut-[a-z0-9-]{1,80}-[0-9a-f]{8,32}\.webp$/.test(p)) return { ok: false, error: "Bad file name" };
+  const sb = userClient();
+  const { data: ex } = await sb.from("products").select("slug,is_custom").eq("slug", slug).maybeSingle();
+  if (!STATIC.has(slug) && !ex?.is_custom) return { ok: false, error: "Unknown product" };
+  const patch = { cutout_path: p || null, cutout_left: !!left, updated_by: me.id };
+  const { error } = ex ? await sb.from("products").update(patch).eq("slug", slug) : await sb.from("products").insert({ slug, availability: "in_stock", published: true, ...patch });
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
 }

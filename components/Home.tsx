@@ -13,7 +13,7 @@ import Inline from "./Inline";
 import SiteTheme from "./SiteTheme";
 import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
-import { SocialTile } from "./SocialIcon";
+import { SocialTile, WaGlyph } from "./SocialIcon";
 import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
 import { UpdatesSection, UpdateBanner, UpdatePopup } from "./Updates";
@@ -94,7 +94,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
   );
 }
 
-export default function Home({ updates = [], posts = [], offers = [], blocks, reels = [], rank = {}, products, categories, photos, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { updates?: PublicUpdate[]; posts?: { slug: string; title: string; excerpt: string; cover: string | null; category: string; date: string; mins: number }[]; offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ updates = [], posts = [], offers = [], blocks, reels = [], rank = {}, products, categories, photos: photos0, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { updates?: PublicUpdate[]; posts?: { slug: string; title: string; excerpt: string; cover: string | null; category: string; date: string; mins: number }[]; offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -128,10 +128,12 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const [cat, setCat] = useState("Guppy");
   const [origin, setOrigin] = useState(process.env.NEXT_PUBLIC_SITE_URL || "https://midhula-farm-hut-cyan.vercel.app");
   useEffect(() => { setOrigin(window.location.origin); }, []);
-  const [tankId, setTankId] = useState(TANKS[0].id);
-  useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && TANKS.some((t) => t.id === v)) setTankId(v); } catch {} }, []);
-  const tankBg = (TANKS.find((t) => t.id === tankId) ?? TANKS[0]).src;
-  const nextTank = () => { const i = TANKS.findIndex((t) => t.id === tankId); const n = TANKS[(i + 1) % TANKS.length]; setTankId(n.id); try { localStorage.setItem("mfh-tank", n.id); } catch {} };
+  const [tankId, setTankId] = useState(settings.tankBg ? "custom" : TANKS[0].id);
+  useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && (v === "custom" ? !!settings.tankBg : TANKS.some((t) => t.id === v))) setTankId(v); } catch {} }, [settings.tankBg]);
+  const photos = useMemo(() => { const m = { ...photos0 }; for (const p of products) if (p.cutout) m[slugify(p.name)] = { src: p.cutout, left: !!p.cutoutLeft }; return m; }, [photos0, products]);
+  const tankList = useMemo(() => (settings.tankBg ? [{ id: "custom", name: "Farm tank", src: settings.tankBg }, ...TANKS] : TANKS), [settings.tankBg]);
+  const tankBg = (tankList.find((t) => t.id === tankId) ?? tankList[0]).src;
+  const nextTank = () => { const i = tankList.findIndex((t) => t.id === tankId); const n = tankList[(i + 1) % tankList.length]; setTankId(n.id); try { localStorage.setItem("mfh-tank", n.id); } catch {} };
   const [sel, setSel] = useState<Product>(PRODUCTS.find((p) => p.name === "Red tuxedo") ?? PRODUCTS[0]);
   const [single, setSingle] = useState(true);
   const [query, setQuery] = useState("");
@@ -275,7 +277,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
             <div className="stage">
               <div className="tank-wrap">
                 <Tank items={tankItems} selectedName={mixItems ? "" : sel.name} single={single && !mixItems} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
-                {TANKS.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background" title="Change tank"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
+                {tankList.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background" title="Change tank"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                 <div className="tank-tools">
                   <div className="seg" role="group" aria-label="Aquarium view">
                     <button type="button" className={"tool" + (single ? " on" : "")} aria-pressed={single} onClick={() => setSingle(true)}><svg viewBox="0 0 32 20" width="22" height="14" aria-hidden="true"><path fill="currentColor" d="M2 10C7 2 16 1 22 8l8-6v16l-8-6C16 19 7 18 2 10z" /><circle cx="9" cy="8.5" r="1.4" fill="#0a0d13" /></svg>Single fish</button>
@@ -382,7 +384,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               const imgs = cardImgs(p), ai = Math.min(cimg[p.name] ?? 0, Math.max(0, imgs.length - 1)), multi = imgs.length > 1;
               return (
               <article className="card" key={p.name}>
-                <div className={"card-media" + (darkPic(p) ? " dark" : "")}>
+                <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${tankList[0].src})` } as React.CSSProperties) : undefined}>
                   <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}>
                     {ai === 0 || !multi ? <Pic p={p} photos={photos} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
                   </button>
@@ -402,7 +404,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                   <div className="card-price"><Price p={p} show={showP} /></div>
                   <div className="card-act">
                     <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{kindOf(p.cat) === "fish" && <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15L19 12z" fill="currentColor" /></svg>}{VIEW_LABEL[kindOf(p.cat)]}</button>
-                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.3z" /></svg>{orderLabel(p, true)}</a>
+                    <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}><WaGlyph size={15} />{orderLabel(p, true)}</a>
                   </div>
                 </div>
               </article>
@@ -512,7 +514,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         </div>
         <div className="wrap legal"><p>&copy; {new Date().getFullYear()} Midhula Farm Hut. All pictures on this website are AI-generated illustrations.</p>{pages.length > 0 && <nav className="foot-links" aria-label="Policies">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}</div>
       </footer>
-      {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" /></svg></a>}
+      {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><WaGlyph size={28} /></a>}
     </>
   );
 }
