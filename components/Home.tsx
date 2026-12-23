@@ -14,6 +14,8 @@ import SiteTheme from "./SiteTheme";
 import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
 import { SocialTile, WaGlyph } from "./SocialIcon";
+import { CREDIT } from "@/lib/credit";
+import HeroSlider from "./HeroSlider";
 import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
 import { UpdatesSection, UpdateBanner, UpdatePopup } from "./Updates";
@@ -270,6 +272,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       </header>
       </div>
       <UpdateBanner u={updates.find((u) => u.placements.includes("banner"))} />
+      <HeroSlider hero={settings.hero} wa={wa} onWa={(t) => track(null, "hero")} />
 
       <main id="top">
         <section className="hero" id="aquarium" ref={stage as any}>
@@ -513,6 +516,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
           <div><h4>Follow Us</h4><ul className="f-social">{([["instagram", "Instagram", SOCIAL.instagram], ["youtube", "YouTube", settings.youtubeUrl || SOCIAL.youtube], ["facebook", "Facebook", SOCIAL.facebook], ["threads", "Threads", SOCIAL.threads]] as const).map(([k, label, href]) => <li key={k}><a href={href} target="_blank" rel="noreferrer"><SocialTile name={k} size={28} />{label}</a></li>)}</ul></div>
         </div>
         <div className="wrap legal"><p>&copy; {new Date().getFullYear()} Midhula Farm Hut. All pictures on this website are AI-generated illustrations.</p>{pages.length > 0 && <nav className="foot-links" aria-label="Policies">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}</div>
+        <div className="wrap credit"><p>Website designed &amp; developed by {CREDIT.url ? <a href={CREDIT.url} target="_blank" rel="noreferrer">{CREDIT.name}</a> : <b>{CREDIT.name}</b>}</p></div>
       </footer>
       {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><WaGlyph size={28} /></a>}
     </>

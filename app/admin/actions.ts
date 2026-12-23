@@ -864,3 +864,17 @@ export async function setCutout(slug: string, path: string, left: boolean): Prom
   revalidatePath("/");
   return { ok: true };
 }
+
+/** Hero banner slider: the whole thing is saved as one checked block. */
+export async function saveHero(json: string): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (typeof json !== "string" || json.length > 30000) return { ok: false, error: "Too much data" };
+  let raw: unknown; try { raw = JSON.parse(json); } catch { return { ok: false, error: "Bad data" }; }
+  const { cleanHero } = await import("@/lib/hero");
+  const h = cleanHero(raw);
+  if (h.on && !h.slides.length) return { ok: false, error: "Add at least one slide with a picture, or switch the banner off." };
+  const { error } = await userClient().from("settings").update({ hero: h }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}

@@ -42,9 +42,6 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
       <div className="tk-view">
         {look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>}
       </div>
-      {look.mode !== "static" && <button type="button" className="tk-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the moving news bar" : "Pause the moving news bar"} aria-pressed={paused}>
-        {paused ? <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>}
-      </button>}
     </div>
   );
 }

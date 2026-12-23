@@ -3,6 +3,7 @@ import { userClient } from "@/lib/supabase/server";
 import { imageUrl } from "@/lib/supabase/env";
 import AdminShell from "@/components/AdminShell";
 import PhotoUploader from "@/components/PhotoUploader";
+import { offerImageUrl } from "@/lib/offerTypes";
 import CutoutMaker from "@/components/CutoutMaker";
 import ProductAddFields from "@/components/ProductAddFields";
 import { kindOf } from "@/lib/kind";
@@ -125,7 +126,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                         ))}
                       </div>
                       <PhotoUploader slug={p.slug} room={6 - mine.length} />
-                      {kindOf(r?.cat ?? p.cat) === "fish" && <CutoutMaker slug={p.slug} current={imageUrl(r?.cutout_path)} bg="/tanks/day-planted.jpg" />}
+                      {kindOf(r?.cat ?? p.cat) === "fish" && <CutoutMaker slug={p.slug} current={offerImageUrl(r?.cutout_path)} bg="/tanks/farm-green.jpg" />}
                     </details>
                   </td>
                   <td><select form={fid} name="pricing_mode" defaultValue={r?.pricing_mode ?? "ask"} aria-label={`${p.name} pricing mode`}><option value="ask">Ask price</option><option value="fixed">Fixed price</option><option value="variants">Options</option></select></td>

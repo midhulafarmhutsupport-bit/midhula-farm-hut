@@ -4,7 +4,7 @@ import { browserClient } from "@/lib/supabase/browser";
 import { saveTankBg } from "@/app/admin/actions";
 
 const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const DEFAULT_SRC = "/tanks/day-planted.jpg";
+const DEFAULT_SRC = "/tanks/farm-green.jpg";
 const url = (p: string) => (p && base ? `${base}/storage/v1/object/public/offer-images/${p}` : "");
 
 /** One picker: uploads a resized picture straight to storage and hands the file name back. */
