@@ -264,7 +264,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       <SiteTheme theme={settings.theme} />
       <div className={"sticky-top" + (scrolled ? " scrolled" : "")}>
       {settings.showTicker && (() => {
-        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
+        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...settings.tickerStyle.msgs.map((m) => ({ text: m.text, href: m.href || wa("Hi Midhula Farm Hut"), external: !m.href || /^https:/.test(m.href) })), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
         return <Ticker items={items} look={settings.tickerStyle} live={offers.some((o) => o.inTicker) && (settings.liveStyle.where === "bar" || settings.liveStyle.where === "both") ? settings.liveStyle : null} />;
       })()}
       <header className="nav">

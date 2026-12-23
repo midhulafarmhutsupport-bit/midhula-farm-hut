@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import LiveBadge from "./LiveBadge";
 import type { LiveStyle } from "@/lib/liveStyle";
-import { TICKER_DEFAULT, TICKER_FONTS, type TickerStyle } from "@/lib/tickerStyle";
+import { TICKER_DEFAULT, TICKER_FONTS, tickerInWindow, type TickerStyle } from "@/lib/tickerStyle";
 
 export type TickItem = { text: string; href: string; external?: boolean };
 const SPEED = { slow: 0.46, normal: 0.3, fast: 0.17 } as const;
@@ -15,8 +15,10 @@ const ICON = {
 
 /** The moving news bar at the very top: offers and notices. Looks come from the admin (Offers → Moving bar style). Pauses on hover and with a button, and stands still for people who prefer less motion. */
 export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, live }: { items: TickItem[]; look?: TickerStyle; preview?: boolean; live?: LiveStyle | null }) {
-  const [paused, setPaused] = useState(false);
-  if (!items.length) return null;
+  const [paused, setPaused] = useState(false), [now, setNow] = useState(0);
+  useEffect(() => { setNow(Date.now()); }, []);
+  void setPaused;
+  if (!items.length || (!preview && !tickerInWindow(look, now || undefined))) return null;
   const secs = Math.max(14, Math.round(items.reduce((n, i) => n + i.text.length, 0) * SPEED[look.speed]));
   const row = (hidden: boolean) => (
     <ul className="tk-list" aria-hidden={hidden || undefined}>

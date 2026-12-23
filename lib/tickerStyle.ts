@@ -5,11 +5,15 @@ export type TickerStyle = {
   text: string; bg1: string; bg2: string; border: string; borderW: 0 | 1 | 2 | 3; borderStyle: "solid" | "dashed" | "dotted" | "double" | "glow";
   blink: "none" | "soft" | "flash" | "glow"; icon: "star" | "dot" | "fish" | "none";
   mode: "scroll" | "static"; align: "left" | "center"; pauseHover: boolean; onMobile: boolean; onDesktop: boolean;
+  msgs: { text: string; href: string }[]; // extra messages typed here (the Settings announcement and offers still run too)
+  start: string; end: string; // optional YYYY-MM-DD window; empty = always
+  pages: "home" | "home-offers";
 };
 export const TICKER_DEFAULT: TickerStyle = {
   dir: "ltr", speed: "slow", font: "body", size: "s", weight: "500", upper: false,
   text: "#ffffff", bg1: "#0a6fa3", bg2: "#0a6fa3", border: "#d92383", borderW: 0, borderStyle: "solid", blink: "none", icon: "dot",
   mode: "scroll", align: "center", pauseHover: true, onMobile: true, onDesktop: true,
+  msgs: [], start: "", end: "", pages: "home",
 };
 export const TICKER_FONTS: Record<TickerStyle["font"], { label: string; css: string }> = {
   body: { label: "Clean (default)", css: 'var(--font-b), system-ui, sans-serif' },
@@ -42,5 +46,15 @@ export function cleanTicker(raw: unknown): TickerStyle {
     blink: pick(r.blink, ["none", "soft", "flash", "glow"], D.blink), icon: pick(r.icon, ["star", "dot", "fish", "none"], D.icon),
     mode: pick(r.mode, ["scroll", "static"], D.mode), align: pick(r.align, ["left", "center"], D.align),
     pauseHover: r.pauseHover !== false, onMobile: r.onMobile !== false, onDesktop: r.onDesktop !== false,
+    msgs: (Array.isArray(r.msgs) ? r.msgs : []).map((m) => { const o = (m && typeof m === "object" ? m : {}) as Record<string, unknown>; return { text: String(o.text ?? "").trim().slice(0, 200), href: cleanHref(o.href) }; }).filter((m) => m.text).slice(0, 8),
+    start: day(r.start), end: day(r.end), pages: r.pages === "home-offers" ? "home-offers" : "home",
   };
+}
+const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : "");
+/** Only a site path, an https link or a WhatsApp link may be used as a message link. */
+const cleanHref = (v: unknown) => { const s = String(v ?? "").trim().slice(0, 300); return /^(\/|#|https:\/\/)/.test(s) ? s : ""; };
+/** True when today (India time, the farm's time) is inside the optional start/end window. */
+export function tickerInWindow(l: Pick<TickerStyle, "start" | "end">, now = Date.now()) {
+  const today = new Date(now + 5.5 * 3600e3).toISOString().slice(0, 10);
+  return (!l.start || today >= l.start) && (!l.end || today <= l.end);
 }

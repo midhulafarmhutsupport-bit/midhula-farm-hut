@@ -18,7 +18,7 @@ export default async function Offers(props: { searchParams: Promise<{ ok?: strin
   const me = await requireAdmin();
   const { data } = await userClient().from("offers").select("*").order("created_at", { ascending: false });
   const rows = (data ?? []) as OfferRow[];
-  const [{ products }, { data: st }] = await Promise.all([getContent(), userClient().from("settings").select("ticker_style,live_style").eq("id", 1).maybeSingle()]);
+  const [{ products, settings }, { data: st }] = await Promise.all([getContent(), userClient().from("settings").select("ticker_style,live_style").eq("id", 1).maybeSingle()]);
   const fish = products.map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name, cat: p.cat }));
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
@@ -37,7 +37,7 @@ export default async function Offers(props: { searchParams: Promise<{ ok?: strin
       <LiveStyleForm initial={cleanLive((st as { live_style?: unknown } | null)?.live_style)} />
 
       <h2 style={{ marginTop: 28 }}>Moving bar style</h2>
-      <TickerStyleForm initial={cleanTicker(st?.ticker_style)} />
+      <TickerStyleForm initial={cleanTicker(st?.ticker_style)} announcement={settings.announcement ?? ""} />
     </AdminShell>
   );
 }

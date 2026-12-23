@@ -604,3 +604,12 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 .fw-threads .fw-btn { background: #202329; } .fw-threads .fw-btn:hover { background: #000; }
 .fw-card .fw-btn.fw-ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); } .fw-card .fw-btn.fw-ghost:hover { border-color: var(--g); background: transparent; }
 .fw-card { gap: 6px; } .fw-card .fw-btn { margin-top: 14px; }
+/* follower cards: same height, number row and buttons on one line across the row */
+.fw-card { display: flex !important; flex-direction: column; align-items: center; text-align: center; padding-inline: 14px !important; }
+.fw-card b { min-height: 62px; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.fw-card b.fw-name { font-size: clamp(28px, 3vw, 38px); }
+.fw-card .fw-btn { margin-top: auto !important; width: 100%; white-space: nowrap; font-size: 13.5px; padding: 0 8px; min-height: 46px; }
+.fw-card > span:not(.fw-ic) { margin-bottom: 16px; }
+.fw-grid { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.fw-grid .fw-card { flex: 1 1 200px; max-width: 250px; }
+@media (max-width: 520px) { .fw-grid .fw-card { max-width: none; flex-basis: 100%; } }

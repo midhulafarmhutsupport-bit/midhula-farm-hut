@@ -274,3 +274,16 @@ a.adm-stat:hover{border-color:var(--accent-line)}
 .adm .hs .hs-btn{min-height:0}
 .adm .hf-title{justify-content:flex-start!important;text-align:left}.hf-file{justify-content:center;line-height:1.2;box-sizing:border-box}
 .adm .hf-file{display:inline-flex!important;align-items:center;justify-content:center;height:44px;min-height:44px;padding:0 18px;line-height:1;margin:0}.adm .hf-file input{display:none}
+
+/* moving-bar admin: the preview must keep its own colours */
+.adm .ticker .tk-list a, .adm .ticker .tk-list a:hover { color: inherit !important; }
+.adm .tkp { border: 1px solid var(--line, #2a3044); border-radius: 14px; overflow: hidden; margin: 0 auto; transition: max-width .2s; background: #fff; }
+.adm .tkp.m { max-width: 390px; }
+.adm .tk-sec { border: 1px solid var(--line, #2a3044); border-radius: 14px; padding: 4px 16px 14px; margin: 12px 0; }
+.adm .tk-sec > summary { cursor: pointer; font-weight: 700; padding: 12px 0; font-size: 15px; }
+.adm .tk-msg { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin: 8px 0; align-items: center; }
+.adm .tk-msg .tk-ops { display: flex; gap: 4px; }
+@media (max-width: 700px) { .adm .tk-msg { grid-template-columns: 1fr; } }
+.adm .tk-bar { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 0; background: var(--card, #121722); }
+.adm .tk-dirty { color: #f5b942; font-weight: 700; }
+.adm .tk-seg { display: inline-flex; gap: 0; }
