@@ -2,10 +2,11 @@
 import { useState, useTransition } from "react";
 import { browserClient } from "@/lib/supabase/browser";
 import { saveTankBg } from "@/app/admin/actions";
+import { TANKS } from "@/lib/tanks";
 
 const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const DEFAULT_SRC = "/tanks/farm-green.jpg";
-const url = (p: string) => (p && base ? `${base}/storage/v1/object/public/offer-images/${p}` : "");
+const url = (p: string) => { const b = /^builtin:(.+)$/.exec(p); if (b) return TANKS.find((t) => t.id === b[1])?.src ?? ""; return p && base ? `${base}/storage/v1/object/public/offer-images/${p}` : ""; };
 
 /** One picker: uploads a resized picture straight to storage and hands the file name back. */
 function Pick({ label, hint, path, setPath, fallback, setMsg, setBusy, busy }: { label: string; hint: string; path: string; setPath: (p: string) => void; fallback: string; setMsg: (m: string) => void; setBusy: (b: boolean) => void; busy: boolean }) {
@@ -31,8 +32,15 @@ function Pick({ label, hint, path, setPath, fallback, setMsg, setBusy, busy }: {
       <p className="adm-muted" style={{ margin: "2px 0 8px" }}>{hint}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url(path) || fallback} alt={`${label} preview`} style={{ width: "100%", maxWidth: 360, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 12 }} />
+      <div role="group" aria-label={`${label}: built-in pictures`} style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "10px 0 4px" }}>
+        {TANKS.map((t) => { const on = path === "builtin:" + t.id || (!path && t.id === TANKS[0].id && fallback === DEFAULT_SRC); return (
+          <button type="button" key={t.id} className="sec" aria-pressed={on} title={t.name} onClick={() => { setPath("builtin:" + t.id); setMsg(`${t.name} chosen. Press Save.`); }} style={{ padding: 0, width: 84, height: 52, borderRadius: 10, overflow: "hidden", border: on ? "3px solid var(--accent, #d92383)" : "2px solid transparent", background: "none" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={t.src} alt={t.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          </button>); })}
+      </div>
       <p><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} aria-label={`Choose ${label}`} />{" "}
-        {path && <button type="button" className="sec" onClick={() => { setPath(""); setMsg("Back to the built-in picture. Press Save."); }}>Use built-in</button>}</p>
+        {path && <button type="button" className="sec" onClick={() => { setPath(""); setMsg("Back to the built-in picture. Press Save."); }}>Reset to original</button>}</p>
     </div>
   );
 }

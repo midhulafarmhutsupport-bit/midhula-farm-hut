@@ -98,6 +98,11 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                   <td><b>{p.name}</b><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
                     <details><summary>Type and details</summary>
                       <label>Type</label><select form={fid} name="cat" defaultValue={r?.cat ?? p.cat}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+                      <label>Quantity choice on the website</label>
+                      <select form={fid} name="sold_as" defaultValue={(r as { sold_as?: string } | undefined)?.sold_as ?? ""} aria-label={`${p.name} sold as`}><option value="">No quantity choice</option><option value="piece">Sold by pieces</option><option value="pair">Sold as pairs</option><option value="pack">Sold as packs</option></select>
+                      <input form={fid} name="qty_text" maxLength={60} placeholder="Quick choices, e.g. 1, 2, 5, 10" defaultValue={((r as { qty_options?: number[] } | undefined)?.qty_options ?? []).join(", ")} aria-label={`${p.name} quantity choices`} />
+                      <label className="inl"><input form={fid} type="checkbox" name="qty_custom" defaultChecked={(r as { qty_custom?: boolean | null } | undefined)?.qty_custom !== false} /> Customer can type their own number</label>
+                      <small className="adm-muted">The customer picks how many on the product card. The number goes in the WhatsApp message.</small>
                       <label>Options (Male, Female, Pair...)</label>
                       <textarea form={fid} name="variants_text" rows={4} maxLength={800} placeholder={"Male | 150\nFemale | 120\nPair\nSingle | 90 | out"} defaultValue={(r?.variants ?? []).map((v) => [v.name, v.price ?? "", v.avail === "out_of_stock" ? "out" : ""].filter((x, i) => x !== "" || i === 0).join(" | ")).join("\n")} />
                       <small className="adm-muted">One per line: name | price | out. Leave the price empty to ask on WhatsApp. Used when Pricing is &ldquo;Options&rdquo;.</small>

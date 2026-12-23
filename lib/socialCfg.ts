@@ -1,0 +1,35 @@
+import { SOCIAL } from "./social";
+export type SocialKey = "instagram" | "youtube" | "facebook" | "threads";
+export type SocialItem = { url: string; count: string };
+export type SocialCfg = Record<SocialKey, SocialItem> & { posts: string };
+export const SOCIAL_KEYS: SocialKey[] = ["instagram", "youtube", "facebook", "threads"];
+export const SOCIAL_LABEL: Record<SocialKey, string> = { instagram: "Instagram", youtube: "YouTube", facebook: "Facebook", threads: "Threads" };
+export const SOCIAL_NOUN: Record<SocialKey, string> = { instagram: "followers", youtube: "subscribers", facebook: "followers", threads: "followers" };
+export const SOCIAL_CTA: Record<SocialKey, string> = { instagram: "Follow on Instagram", youtube: "Subscribe on YouTube", facebook: "Follow on Facebook", threads: "Follow on Threads" };
+/** Address must be on the platform's own site. */
+export const SOCIAL_HOST: Record<SocialKey, RegExp> = {
+  instagram: /^https:\/\/(www\.)?instagram\.com\/\S+$/i,
+  youtube: /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/\S+$/i,
+  facebook: /^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.com|fb\.me)\/\S+$/i,
+  threads: /^https:\/\/(www\.)?threads\.(net|com)\/\S+$/i,
+};
+export const COUNT_RE = /^[0-9][0-9.,]*\s?[KkMm]?\+?$/;
+/** Starting values are the farm's own links and the numbers the site already showed. Admin → Settings changes them. */
+export const SOCIAL_DEFAULT: SocialCfg = {
+  instagram: { url: SOCIAL.instagram, count: "28.7K+" }, youtube: { url: SOCIAL.youtube, count: "75K+" },
+  facebook: { url: SOCIAL.facebook, count: "" }, threads: { url: SOCIAL.threads, count: "" }, posts: "1,560+",
+};
+const T = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f<>"]/g, "").trim().slice(0, n);
+export function cleanSocial(raw: unknown, legacyYoutube?: string | null): SocialCfg {
+  const o = (raw && typeof raw === "object" ? raw : null) as Record<string, unknown> | null;
+  const out = {} as SocialCfg;
+  for (const k of SOCIAL_KEYS) {
+    const base = SOCIAL_DEFAULT[k], x = (o?.[k] ?? null) as Record<string, unknown> | null;
+    const fallbackUrl = k === "youtube" && legacyYoutube ? legacyYoutube : base.url;
+    const url = x ? T(x.url, 300) : fallbackUrl, count = x ? T(x.count, 12) : base.count;
+    out[k] = { url: SOCIAL_HOST[k].test(url) ? url : "", count: COUNT_RE.test(count) ? count : "" };
+  }
+  const posts = o ? T(o.posts, 12) : SOCIAL_DEFAULT.posts;
+  out.posts = COUNT_RE.test(posts) ? posts : "";
+  return out;
+}

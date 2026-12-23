@@ -6,3 +6,6 @@ export const TANKS: TankBg[] = [
   { id: "day-planted", name: "Planted day tank", src: "/tanks/day-planted.jpg" },
   { id: "night-planted", name: "Night tank", src: "/tanks/night-planted.jpg" },
 ];
+
+/** Settings store either an uploaded file name or "builtin:<id>". This turns the built-in form into its picture path. */
+export const builtinSrc = (v: string | null | undefined) => { const m = /^builtin:([a-z0-9-]+)$/.exec(v ?? ""); return m ? TANKS.find((t) => t.id === m[1])?.src ?? null : null; };

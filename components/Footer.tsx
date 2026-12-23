@@ -1,12 +1,12 @@
 import { SocialTile } from "./SocialIcon";
 import { SOCIAL } from "@/lib/social";
-import type { SocialName } from "./SocialIcon";
+import { SOCIAL_KEYS, SOCIAL_LABEL, type SocialCfg } from "@/lib/socialCfg";
 
 type Link = { href: string; label: string };
 /** Site footer. Social icons appear only for links that are filled in. */
-export default function Footer({ logo, explore, policies, phoneTxt, waHref, onWa, youtubeUrl }: { logo: string; explore: Link[]; policies: Link[]; phoneTxt: string; waHref: string; onWa: () => void; youtubeUrl?: string }) {
-  const year = Math.max(new Date().getFullYear(), 2027);
-  const social = ([["instagram", "Instagram", SOCIAL.instagram], ["youtube", "YouTube", youtubeUrl || SOCIAL.youtube], ["facebook", "Facebook", SOCIAL.facebook], ["threads", "Threads", SOCIAL.threads]] as [SocialName, string, string][]).filter(([, , href]) => /^https?:\/\//.test(href));
+export default function Footer({ logo, explore, policies, phoneTxt, waHref, onWa, social: soc }: { logo: string; explore: Link[]; policies: Link[]; phoneTxt: string; waHref: string; onWa: () => void; social: SocialCfg }) {
+  const year = new Date().getFullYear(); // follows the calendar by itself: 2026, 2027, 2028 …
+  const social = SOCIAL_KEYS.filter((k) => soc[k].url).map((k) => [k, SOCIAL_LABEL[k], soc[k].url] as const);
   return (
     <footer className="ft" id="contact">
       <div className="ft-glow" aria-hidden="true" />
@@ -28,7 +28,7 @@ export default function Footer({ logo, explore, policies, phoneTxt, waHref, onWa
         </div>
       </div>
       <div className="wrap ft-bottom">
-        <p>&copy; {year} Midhula Farm Hut. All rights reserved.</p>
+        <p>&copy; <span suppressHydrationWarning>{year}</span> Midhula Farm Hut. All rights reserved.</p>
         <p className="ft-ai"><span aria-hidden="true">✦</span> All pictures on this website are AI-generated illustrations.</p>
       </div>
     </footer>

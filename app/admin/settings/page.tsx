@@ -2,12 +2,14 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
 import AppearanceForm from "@/components/admin/AppearanceForm";
-import { saveSettings, saveSections } from "../actions";
+import { saveSettings, saveSections, saveSocial } from "../actions";
+import { cleanSocial, SOCIAL_KEYS, SOCIAL_LABEL, SOCIAL_NOUN } from "@/lib/socialCfg";
 
 export default async function Settings(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const searchParams = await props.searchParams;
   const me = await requireAdmin({ owner: true });
   const { data: s } = await userClient().from("settings").select("*").eq("id", 1).maybeSingle();
+  const soc = cleanSocial((s as { social?: unknown } | null)?.social, (s as { youtube_url?: string | null } | null)?.youtube_url);
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Settings</h1>
@@ -48,17 +50,29 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
               <div className="adm-set-save"><button type="submit">Save settings</button></div>
             </div>
           </div>
-          <div className="adm-set">
-            <div><h2>Social media</h2><p>Links used by the Follow and Subscribe buttons.</p></div>
-            <div>
-              <label htmlFor="yt">YouTube channel link (leave empty to use the farm&apos;s own channel)</label>
-              <input id="yt" name="youtube_url" defaultValue={s.youtube_url ?? ""} maxLength={300} placeholder="https://www.youtube.com/@yourchannel" style={{ width: "100%" }} />
-              <div className="adm-set-save"><button type="submit">Save settings</button></div>
-            </div>
-          </div>
         </form>
       )}
       {s && (
+        <>
+        <form action={saveSocial} className="adm-card" style={{ marginTop: 18 }}>
+          <div className="adm-set">
+            <div><h2>Social media</h2><p>Used by the follower cards on the home page and the small icons in the footer. A platform with an empty link is hidden everywhere. Type the numbers yourself and update them when they change; the website never works them out.</p></div>
+            <div style={{ display: "grid", gap: 14 }}>
+              {SOCIAL_KEYS.map((k) => (
+                <fieldset key={k} style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 12, margin: 0, display: "grid", gap: 8 }}>
+                  <legend><b>{SOCIAL_LABEL[k]}</b></legend>
+                  <label htmlFor={`s-${k}-u`}>Link</label>
+                  <input id={`s-${k}-u`} name={`${k}_url`} defaultValue={soc[k].url} maxLength={300} inputMode="url" placeholder={`https://… (empty = hide ${SOCIAL_LABEL[k]})`} style={{ width: "100%" }} />
+                  <label htmlFor={`s-${k}-c`}>Number of {SOCIAL_NOUN[k]} (optional, e.g. 28.7K+)</label>
+                  <input id={`s-${k}-c`} name={`${k}_count`} defaultValue={soc[k].count} maxLength={12} placeholder="28.7K+" style={{ width: "100%", maxWidth: 220 }} />
+                </fieldset>
+              ))}
+              <label htmlFor="s-posts">Instagram posts (optional, e.g. 1,560+)</label>
+              <input id="s-posts" name="posts_count" defaultValue={soc.posts} maxLength={12} style={{ width: "100%", maxWidth: 220 }} />
+              <div className="adm-set-save"><button type="submit">Save social media</button></div>
+            </div>
+          </div>
+        </form>
         <form action={saveSections} className="adm-card">
           <div className="adm-set">
             <div><h2>Website sections</h2><p>Switch a whole section on or off. Switching off only hides it; nothing is deleted.</p></div>
@@ -76,6 +90,7 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
             </div>
           </div>
         </form>
+        </>
       )}
       <AppearanceForm />
       <section className="adm-card">

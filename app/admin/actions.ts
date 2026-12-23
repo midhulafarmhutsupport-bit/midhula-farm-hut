@@ -75,8 +75,13 @@ export async function saveProduct(f: FormData) {
   const variants = f.has("variants_text") ? parseVariants(str(f, "variants_text", 800)) : null;
   if (mode === "fixed" && price === null) return back(back_, "Fixed price needs a price", true);
   if (mode === "variants" && !(variants?.length)) return back(back_, "Add at least one option, e.g. Male | 150", true);
+  const sold = f.has("sold_as") ? str(f, "sold_as", 6) : null;
+  if (sold !== null && !["", "piece", "pair", "pack"].includes(sold)) return back(back_, "Bad quantity type", true);
+  const qtyList = f.has("qty_text") ? Array.from(new Set(str(f, "qty_text", 60).split(/[,\s]+/).map((x) => Math.round(Number(x))).filter((n) => Number.isFinite(n) && n >= 1 && n <= 999))).slice(0, 8) : null;
   const row = {
     slug, price, offer_price: offer, stock, availability,
+    ...(sold !== null ? { sold_as: sold, qty_custom: f.get("qty_custom") === "on" } : {}),
+    ...(qtyList ? { qty_options: qtyList } : {}),
     ...(mode ? { pricing_mode: mode } : {}),
     ...(variants ? { variants } : {}),
     ...(cat ? { cat } : {}),
@@ -198,12 +203,12 @@ export async function saveSettings(f: FormData) {
   if (!template.includes("{product}")) return back(R, "The message must contain {product}", true);
   const button = str(f, "order_button_text", 30);
   if (!button) return back(R, "Button text is empty", true);
-  const yt = str(f, "youtube_url", 300);
+  const yt = f.has("youtube_url") ? str(f, "youtube_url", 300) : "";
   if (yt && !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/\S+$/i.test(yt)) return back(R, "The YouTube link must start with https://www.youtube.com/ or https://youtu.be/", true);
   const { error } = await userClient().from("settings").update({
     whatsapp, message_template: template, order_button_text: button,
     show_prices: f.get("show_prices") === "on", enquiry_only: f.get("enquiry_only") === "on", floating_whatsapp: f.get("floating_whatsapp") === "on",
-    announcement: str(f, "announcement", 200) || null, youtube_url: yt || null, updated_by: me.id,
+    announcement: str(f, "announcement", 200) || null, ...(f.has("youtube_url") ? { youtube_url: yt || null } : {}), updated_by: me.id,
   }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
@@ -842,7 +847,8 @@ const FILE_RE = /^[a-z0-9][a-z0-9._-]{4,120}\.(webp|png|jpg|jpeg)$/i;
 export async function saveTankBg(path: string, cardPath: string, cards: boolean): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
   const p = typeof path === "string" ? path.trim() : "", c = typeof cardPath === "string" ? cardPath.trim() : "";
-  if ((p && !FILE_RE.test(p)) || (c && !FILE_RE.test(c))) return { ok: false, error: "Bad file name" };
+  const okBg = (v: string) => !v || FILE_RE.test(v) || /^builtin:(farm-green|day-planted|night-planted)$/.test(v);
+  if (!okBg(p) || !okBg(c)) return { ok: false, error: "Bad file name" };
   const { error } = await userClient().from("settings").update({ tank_bg: p || null, card_bg: c || null, tank_bg_cards: !!cards }).eq("id", 1);
   if (error) return { ok: false, error: "Could not save" };
   revalidatePath("/");
@@ -874,6 +880,39 @@ export async function saveHero(json: string): Promise<{ ok: boolean; error?: str
   const h = cleanHero(raw);
   if (h.on && !h.slides.length) return { ok: false, error: "Add at least one slide with a picture, or switch the banner off." };
   const { error } = await userClient().from("settings").update({ hero: h }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+/** Social links and follower numbers: shown on the home page cards and the footer icons. Empty link = hidden. */
+export async function saveSocial(f: FormData) {
+  const me = await requireAdmin({ owner: true });
+  const R = "/admin/settings";
+  const { SOCIAL_KEYS, SOCIAL_HOST, SOCIAL_LABEL, COUNT_RE } = await import("@/lib/socialCfg");
+  const out: Record<string, unknown> = {};
+  for (const k of SOCIAL_KEYS) {
+    const url = str(f, `${k}_url`, 300), count = str(f, `${k}_count`, 12);
+    if (url && !SOCIAL_HOST[k].test(url)) return back(R, `${SOCIAL_LABEL[k]}: the link must start with https:// and be on the ${SOCIAL_LABEL[k]} website`, true);
+    if (count && !COUNT_RE.test(count)) return back(R, `${SOCIAL_LABEL[k]}: write the number like 1250 or 28.7K+`, true);
+    out[k] = { url, count };
+  }
+  const posts = str(f, "posts_count", 12);
+  if (posts && !COUNT_RE.test(posts)) return back(R, "Posts: write the number like 1,560+", true);
+  out.posts = posts;
+  const { error } = await userClient().from("settings").update({ social: out, updated_by: me.id }).eq("id", 1);
+  if (error) return back(R, "Could not save", true);
+  revalidatePath("/");
+  return back(R, "Social media saved");
+}
+
+/** Which fish the aquarium shows when the website opens, and how it moves. */
+export async function saveAquarium(json: string): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (typeof json !== "string" || json.length > 4000) return { ok: false, error: "Too much data" };
+  let raw: unknown; try { raw = JSON.parse(json); } catch { return { ok: false, error: "Bad data" }; }
+  const { cleanAquarium } = await import("@/lib/aquarium");
+  const { error } = await userClient().from("settings").update({ aquarium: cleanAquarium(raw) }).eq("id", 1);
   if (error) return { ok: false, error: "Could not save" };
   revalidatePath("/");
   return { ok: true };

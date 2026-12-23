@@ -7,7 +7,8 @@ export type Avail = "in_stock" | "few_left" | "out_of_stock" | "coming_soon";
 // Optional fields below only come from the admin panel database.
 export type Variant = { name: string; price?: number; avail?: "in_stock" | "out_of_stock" };
 export type PricingMode = "ask" | "fixed" | "variants";
-export type Product = { mode?: PricingMode; variants?: Variant[]; name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; brand?: string; pack?: string; specs?: string; img?: string; imgs?: string[]; mix?: string[]; cutout?: string; cutoutLeft?: boolean };
+export type Sold = "piece" | "pair" | "pack";
+export type Product = { sold?: Sold; qtys?: number[]; qtyCustom?: boolean; mode?: PricingMode; variants?: Variant[]; name: string; cat: string; price?: number; art: Art; slug?: string; offer?: number; avail?: Avail; left?: number; desc?: string; brand?: string; pack?: string; specs?: string; img?: string; imgs?: string[]; mix?: string[]; cutout?: string; cutoutLeft?: boolean };
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export type Category = { key: string; label: string; blurb: string };

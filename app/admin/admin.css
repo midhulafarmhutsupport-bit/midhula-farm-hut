@@ -273,3 +273,4 @@ a.adm-stat:hover{border-color:var(--accent-line)}
 .adm .hs .hs-nav{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;background:rgba(0,0,0,.45);font-size:28px;line-height:1}
 .adm .hs .hs-btn{min-height:0}
 .adm .hf-title{justify-content:flex-start!important;text-align:left}.hf-file{justify-content:center;line-height:1.2;box-sizing:border-box}
+.adm .hf-file{display:inline-flex!important;align-items:center;justify-content:center;height:44px;min-height:44px;padding:0 18px;line-height:1;margin:0}.adm .hf-file input{display:none}

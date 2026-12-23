@@ -16,7 +16,7 @@ const sizeOf = (p: Product, i: number, single: boolean, z = 1) => (kind(p) === "
 
 // A flat, glow-lit aquarium. `items` are the products shown; the selected one is drawn large.
 const BN = 6;
-export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null }) {
+export default function Tank({ items: itemsAll, selectedName, single, onPick, photos, bg, speed = 1 }: { items: Product[]; selectedName: string; single: boolean; onPick: (p: Product) => void; photos: Record<string, Photo>; bg?: string | null; speed?: number }) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { const m = window.matchMedia("(max-width: 760px)"); const f = () => setNarrow(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const items = narrow && !single ? (() => { const anySwim = itemsAll.some((q) => kind(q) === "swim"); let ns = 0, nf = 0; return itemsAll.filter((q) => { if (kind(q) === "swim") return ns++ < 10; return nf++ < (anySwim ? 1 : 3); }); })() : itemsAll;
@@ -49,7 +49,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
     feedRef.current = dropFood;
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const dt = Math.min(.05, (now - last) / 1000) * speed; last = now;
       if (!reduce) {
         food.t -= dt;
         if (food.alive) {

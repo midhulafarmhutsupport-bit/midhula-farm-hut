@@ -1,3 +1,4 @@
+import { builtinSrc } from "./tanks";
 import "server-only";
 import { CATEGORIES, PRODUCTS, slugify, type Avail, type Category, type Product, type Variant } from "./data";
 import { SETTINGS, type Settings } from "./settings";
@@ -8,14 +9,16 @@ import { serviceClient } from "./supabase/service";
 import { imageUrl } from "./supabase/env";
 import { offerImageUrl } from "./offerTypes";
 import { cleanHero } from "./hero";
+import { cleanSocial } from "./socialCfg";
+import { cleanAquarium } from "./aquarium";
 
 type Row = {
   slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null;
   cutout_path?: string | null; cutout_left?: boolean | null;
-  show_price: boolean | null; pricing_mode?: string | null; variants?: unknown; stock: number | null; availability: Avail; published: boolean; description: string | null;
+  show_price: boolean | null; pricing_mode?: string | null; sold_as?: string | null; qty_options?: unknown; qty_custom?: boolean | null; variants?: unknown; stock: number | null; availability: Avail; published: boolean; description: string | null;
   image_path: string | null; sort_order: number; brand?: string | null; pack_size?: string | null; specs?: string | null;
 };
-type SRow = { ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean; youtube_url?: string | null; show_blog?: boolean; live_style?: unknown; hero?: unknown; tank_bg?: string | null; card_bg?: string | null; tank_bg_cards?: boolean | null };
+type SRow = { ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean; youtube_url?: string | null; show_blog?: boolean; live_style?: unknown; social?: unknown; aquarium?: unknown; hero?: unknown; tank_bg?: string | null; card_bg?: string | null; tank_bg_cards?: boolean | null };
 
 export type Content = { products: Product[]; settings: Settings; categories: Category[]; live: boolean };
 const DEFAULT_ART = { t: "guppy", a: "#9fd3ff", b: "#2f7bff", c: "#bfe3ff", p: "solid" };
@@ -56,7 +59,7 @@ export async function getContent(): Promise<Content> {
     const settings: Settings = s ? {
       showPrices: s.show_prices, enquiryOnly: s.enquiry_only, floatingWhatsApp: s.floating_whatsapp, whatsapp: s.whatsapp,
       template: s.message_template, buttonText: s.order_button_text, announcement: s.announcement,
-      hero: cleanHero(s.hero), tankBg: offerImageUrl(s.tank_bg), cardBg: offerImageUrl(s.card_bg), tankBgCards: s.tank_bg_cards ?? true, showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true, showTicker: s.show_ticker ?? true, showOffers: s.show_offers ?? true, tickerStyle: cleanTicker(s.ticker_style), youtubeUrl: /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(s.youtube_url ?? "") ? s.youtube_url! : SETTINGS.youtubeUrl, showBlog: s.show_blog ?? true, liveStyle: cleanLive(s.live_style), theme: cleanTheme(s.theme),
+      social: cleanSocial(s.social, s.youtube_url), aquarium: cleanAquarium(s.aquarium), hero: cleanHero(s.hero), tankBg: builtinSrc(s.tank_bg) ?? offerImageUrl(s.tank_bg), cardBg: builtinSrc(s.card_bg) ?? offerImageUrl(s.card_bg), tankBgCards: s.tank_bg_cards ?? true, showReels: s.show_reels ?? true, showReviews: s.show_reviews ?? true, showFollow: s.show_follow ?? true, showHow: s.show_how ?? true, showTicker: s.show_ticker ?? true, showOffers: s.show_offers ?? true, tickerStyle: cleanTicker(s.ticker_style), youtubeUrl: /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(s.youtube_url ?? "") ? s.youtube_url! : SETTINGS.youtubeUrl, showBlog: s.show_blog ?? true, liveStyle: cleanLive(s.live_style), theme: cleanTheme(s.theme),
     } : SETTINGS;
     return { products: out, settings, categories, live: true };
   } catch {
@@ -82,6 +85,9 @@ function apply(p: Product, r: Row): Product {
   const hide = r.show_price === false;
   return {
     ...p,
+    sold: r.sold_as === "piece" || r.sold_as === "pair" || r.sold_as === "pack" ? r.sold_as : undefined,
+    qtys: (Array.isArray(r.qty_options) ? r.qty_options : []).map((n) => Math.round(Number(n))).filter((n) => n >= 1 && n <= 999).slice(0, 8),
+    qtyCustom: r.qty_custom !== false,
     mode: mode === "variants" && !variants.length ? "ask" : mode,
     variants: hide ? [] : variants,
     price: hide ? undefined : price,

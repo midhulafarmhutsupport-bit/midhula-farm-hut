@@ -15,6 +15,8 @@ import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
 import { SocialTile, WaGlyph } from "./SocialIcon";
 import Footer from "./Footer";
+import { SPEED } from "@/lib/aquarium";
+import { SOCIAL_KEYS, SOCIAL_LABEL, SOCIAL_NOUN, SOCIAL_CTA } from "@/lib/socialCfg";
 import HeroSlider from "./HeroSlider";
 import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
@@ -48,6 +50,25 @@ function Price({ p, show, v }: { p: Product; show: boolean; v?: Variant }) {
   return <span className="price ask">Ask price on WhatsApp{tag}</span>;
 }
 /** Male / Female / Pair style choice. Only shown when the owner set options for this product. */
+const SOLD = { piece: ["piece", "pieces"], pair: ["pair", "pairs"], pack: ["pack", "packs"] } as const;
+const soldText = (p: Product, n: number) => `${n} ${SOLD[p.sold!][n === 1 ? 0 : 1]}`;
+/** "How many?" choice: quick numbers plus an optional box to type any number. */
+function QtyPicker({ p, value, custom, onPick, onType }: { p: Product; value: number | "other"; custom: string; onPick: (v: number | "other") => void; onType: (t: string) => void }) {
+  if (!p.sold) return null;
+  const list = p.qtys?.length ? p.qtys : [1, 2, 5, 10];
+  const bad = value === "other" && custom !== "" && !(Number.isInteger(+custom) && +custom >= 1 && +custom <= 999);
+  return (
+    <div className="qp" role="radiogroup" aria-label={`How many ${SOLD[p.sold][1]} of ${p.name}`}>
+      <span className="qp-l">How many {SOLD[p.sold][1]}?</span>
+      <div className="qp-row">
+        {list.map((n) => <button key={n} type="button" role="radio" aria-checked={value === n} className={"qp-o" + (value === n ? " on" : "")} onClick={() => onPick(n)}>{n}</button>)}
+        {p.qtyCustom !== false && <button type="button" role="radio" aria-checked={value === "other"} className={"qp-o" + (value === "other" ? " on" : "")} onClick={() => onPick("other")}>Other</button>}
+        {value === "other" && <input className="qp-in" type="number" inputMode="numeric" min={1} max={999} step={1} value={custom} onChange={(e) => onType(e.target.value)} placeholder="No." aria-label="Type the number you want" aria-invalid={bad || undefined} autoFocus />}
+      </div>
+      {bad && <small className="qp-err" role="alert">Enter a whole number from 1 to 999.</small>}
+    </div>
+  );
+}
 function VariantPicker({ p, value, onChange }: { p: Product; value?: Variant; onChange: (name: string) => void }) {
   if (p.mode !== "variants" || !p.variants?.length) return null;
   return (
@@ -109,10 +130,13 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const photoUrl = (p: Product) => { const k = slugify(p.name); const src = p.img ?? gallery[k]?.[0] ?? photos[k]?.src; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
   const priceTxt = (p: Product) => (showP && (p.offer || p.price) ? " (" + rupee(p.offer && p.price && p.offer < p.price ? p.offer : p.price!) + ")" : "");
   const [vsel, setVsel] = useState<Record<string, string>>({});
+  const [qsel, setQsel] = useState<Record<string, number | "other">>({}), [qcus, setQcus] = useState<Record<string, string>>({});
+  const qtyOf = (p: Product): number | null => { if (!p.sold) return null; const v = qsel[p.name] ?? (p.qtys?.[0] ?? 1); if (v !== "other") return v; const n = Number(qcus[p.name]); return Number.isInteger(n) && n >= 1 && n <= 999 ? n : null; };
+  const qtyPick = (p: Product) => <QtyPicker p={p} value={qsel[p.name] ?? (p.qtys?.[0] ?? 1)} custom={qcus[p.name] ?? ""} onPick={(v) => setQsel((m) => ({ ...m, [p.name]: v }))} onType={(t) => setQcus((m) => ({ ...m, [p.name]: t }))} />;
   const varOf = (p: Product): Variant | undefined => p.mode === "variants" && p.variants?.length ? (p.variants.find((x) => x.name === vsel[p.name]) ?? p.variants.find((x) => x.avail !== "out_of_stock") ?? p.variants[0]) : undefined;
   const waItem = (p: Product) => {
     const v = varOf(p);
-    const photo = photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : "";
+    const q = qtyOf(p), photo = (q ? `\n\nQuantity: ${soldText(p, q)}` : "") + (photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : "");
     if (p.avail === "out_of_stock") return wa(`Hi Midhula Farm Hut, when will ${p.name} be back in stock?` + photo);
     if (p.avail === "coming_soon") return wa(`Hi Midhula Farm Hut, please tell me when ${p.name} is available.` + photo);
     if (v) return v.avail === "out_of_stock" ? wa(`Hello, I am interested in ${p.name} – ${v.name}. When will it be available?` + photo) : wa(`Hello, I am interested in ${p.name} – ${v.name}. Please share availability and price.` + photo);
@@ -127,17 +151,19 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const mainSrc = (p: Product) => p.img ?? (photos[slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined))?.src;
   const cardImgs = (p: Product): string[] => { const m = mainSrc(p); return [...new Set([...(m ? [m] : []), ...(gal(p) ?? [])])]; };
   const showP = settings.showPrices && !settings.enquiryOnly;
-  const [cat, setCat] = useState("Guppy");
+  const aq = settings.aquarium;
+  const featured = useMemo(() => aq.fish.map((s) => products.find((p) => (p.slug ?? slugify(p.name)) === s)).filter((p): p is Product => !!p && isFish(p) && !p.mix), [aq.fish, products]);
+  const [cat, setCat] = useState(featured[0]?.cat ?? (aq.cat && PRODUCTS.some((p) => isFish(p) && p.cat === aq.cat) ? aq.cat : "Guppy"));
   const [origin, setOrigin] = useState(process.env.NEXT_PUBLIC_SITE_URL || "https://midhula-farm-hut-cyan.vercel.app");
   useEffect(() => { setOrigin(window.location.origin); }, []);
   const [tankId, setTankId] = useState(settings.tankBg ? "custom" : TANKS[0].id);
   useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && (v === "custom" ? !!settings.tankBg : TANKS.some((t) => t.id === v))) setTankId(v); } catch {} }, [settings.tankBg]);
   const photos = useMemo(() => { const m = { ...photos0 }; for (const p of products) if (p.cutout) m[slugify(p.name)] = { src: p.cutout, left: !!p.cutoutLeft }; return m; }, [photos0, products]);
-  const tankList = useMemo(() => (settings.tankBg ? [{ id: "custom", name: "Farm tank", src: settings.tankBg }, ...TANKS] : TANKS), [settings.tankBg]);
+  const tankList = useMemo(() => (settings.tankBg ? [{ id: "custom", name: "Farm tank", src: settings.tankBg }, ...TANKS.filter((t) => t.src !== settings.tankBg)] : TANKS), [settings.tankBg]);
   const tankBg = (tankList.find((t) => t.id === tankId) ?? tankList[0]).src;
   const nextTank = () => { const i = tankList.findIndex((t) => t.id === tankId); const n = tankList[(i + 1) % tankList.length]; setTankId(n.id); try { localStorage.setItem("mfh-tank", n.id); } catch {} };
-  const [sel, setSel] = useState<Product>(PRODUCTS.find((p) => p.name === "Red tuxedo") ?? PRODUCTS[0]);
-  const [single, setSingle] = useState(true);
+  const [sel, setSel] = useState<Product>(featured[0] ?? PRODUCTS.find((p) => p.name === "Red tuxedo") ?? PRODUCTS[0]);
+  const [single, setSingle] = useState(featured.length < 2);
   const [query, setQuery] = useState("");
   const [shopCat, setShopCat] = useState("All");
   const [sort, setSort] = useState<"new" | "name" | "low" | "high">("new"), [view, setView] = useState<"grid" | "list">("grid"), [page, setPage] = useState(1), [cimg, setCimg] = useState<Record<string, number>>({});
@@ -150,9 +176,9 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
   // Whole Aquarium shows a few fish at a time: the most popular first (orders, likes, views), then the newest. "Next fish" shows the following group.
   const pool = photoFish.length >= 3 ? photoFish : inCat;
-  const ranked = useMemo(() => pool.filter((p) => !p.mix).map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => b.sc - a.sc || b.i - a.i).map((x) => x.p), [pool, rank]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ranked = useMemo(() => pool.filter((p) => !p.mix).map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => { const fa = aq.fish.indexOf(a.p.slug ?? slugify(a.p.name)), fb = aq.fish.indexOf(b.p.slug ?? slugify(b.p.name)); if ((fa >= 0) !== (fb >= 0)) return fa >= 0 ? -1 : 1; if (fa >= 0 && fb >= 0) return fa - fb; return b.sc - a.sc || b.i - a.i; }).map((x) => x.p), [pool, rank, aq.fish]); // eslint-disable-line react-hooks/exhaustive-deps
   const [perView, setPerView] = useState(9), [wp, setWp] = useState(0);
-  useEffect(() => { const f = () => setPerView(window.innerWidth < 700 ? 6 : 9); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  useEffect(() => { const f = () => setPerView(aq.count || (window.innerWidth < 700 ? 6 : 9)); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, [aq.count]);
   const nPages = Math.max(1, Math.ceil(ranked.length / perView)), wpage = Math.min(wp, nPages - 1);
   useEffect(() => { setWp(0); }, [cat, single, perView]);
   const mixItems = sel.mix ? sel.mix.map((n) => products.find((x) => x.name === n)).filter((x): x is Product => !!x && isFish(x)) : null;
@@ -279,7 +305,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
           <div className="wrap">
             <div className="stage">
               <div className="tank-wrap">
-                <Tank items={tankItems} selectedName={mixItems ? "" : sel.name} single={single && !mixItems} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} />
+                <Tank items={tankItems} selectedName={mixItems ? "" : sel.name} single={single && !mixItems} onPick={(p) => pick(p)} photos={photos} bg={bg ? tankBg : null} speed={SPEED[aq.speed]} />
                 {tankList.length > 1 && <button type="button" className="tank-change" onClick={nextTank} aria-label="Change aquarium background" title="Change tank"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
                 <div className="tank-tools">
                   <div className="seg" role="group" aria-label="Aquarium view">
@@ -300,7 +326,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                 <div className="info-main">
                 <h2>{sel.name}</h2>
                 <Price p={sel} show={showP} v={varOf(sel)} />
-                <VariantPicker p={sel} value={varOf(sel)} onChange={(n) => setVsel((m) => ({ ...m, [sel.name]: n }))} />
+                <VariantPicker p={sel} value={varOf(sel)} onChange={(n) => setVsel((m) => ({ ...m, [sel.name]: n }))} />{qtyPick(sel)}
                 {gal(sel) && (
                   <div className="gal" aria-label={`${sel.name} photos`}>
                     {gal(sel).map((src, i) => (
@@ -405,6 +431,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                 <div className="card-body">
                   <h3 title={p.name}>{p.name}</h3>
                   <div className="card-price"><Price p={p} show={showP} /></div>
+                  {qtyPick(p)}
                   <div className="card-act">
                     <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{kindOf(p.cat) === "fish" && <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15L19 12z" fill="currentColor" /></svg>}{VIEW_LABEL[kindOf(p.cat)]}</button>
                     <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}><WaGlyph size={15} />{orderLabel(p, true)}</a>
@@ -426,15 +453,22 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
 
         {settings.showReviews && <Reviews reviews={reviews} />}
 
-        {settings.showFollow && (
+        {settings.showFollow && SOCIAL_KEYS.some((k) => settings.social[k].url) && (
         <section className="follow wrap" aria-labelledby="follow-h">
-          <div className="fw-head"><h2 id="follow-h">Watch the Farm. See the Fish.</h2><p>New batches, tank tours and farm life every week on Instagram and YouTube.</p></div>
+          <div className="fw-head"><h2 id="follow-h">Watch the Farm. See the Fish.</h2><p>New batches, tank tours and farm life, shared by the farm on {SOCIAL_KEYS.filter((k) => settings.social[k].url).map((k) => SOCIAL_LABEL[k]).reduce((t, n, i, a) => (i === 0 ? n : i === a.length - 1 ? `${t} and ${n}` : `${t}, ${n}`), "")}.</p></div>
           <div className="fw-grid">
-            <div className="fw-card"><span className="fw-ic"><SocialTile name="instagram" size={52} /></span><b>28.7K+</b><span>Instagram followers</span><a className="btn btn-main" href={SOCIAL.instagram} target="_blank" rel="noreferrer">Follow Instagram</a></div>
-            <div className="fw-card"><span className="fw-ic"><SocialTile name="youtube" size={52} /></span><b>75K+</b><span>YouTube subscribers</span>{settings.youtubeUrl && <a className="btn btn-yt" href={settings.youtubeUrl} target="_blank" rel="noreferrer">Subscribe on YouTube</a>}</div>
-            <div className="fw-card"><span className="fw-ic fw-po"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg></span><b>1,560+</b><span>Instagram posts</span><a className="btn btn-ghost" href="https://www.instagram.com/midhula_farm_hut" target="_blank" rel="noreferrer">See the posts</a></div>
+            {SOCIAL_KEYS.filter((k) => settings.social[k].url).map((k) => (
+              <div className={`fw-card fw-${k}`} key={k}>
+                <span className="fw-ic"><SocialTile name={k} size={52} /></span>
+                {settings.social[k].count ? <b>{settings.social[k].count}</b> : <b className="fw-name">{SOCIAL_LABEL[k]}</b>}
+                <span>{settings.social[k].count ? `${SOCIAL_LABEL[k]} ${SOCIAL_NOUN[k]}` : "Follow the farm"}</span>
+                <a className="btn fw-btn" href={settings.social[k].url} target="_blank" rel="noreferrer">{SOCIAL_CTA[k]}</a>
+              </div>
+            ))}
+            {settings.social.posts && settings.social.instagram.url && (
+              <div className="fw-card fw-posts"><b>{settings.social.posts}</b><span>Instagram posts</span><a className="btn fw-btn fw-ghost" href={settings.social.instagram.url} target="_blank" rel="noreferrer">See the posts</a></div>
+            )}
           </div>
-          <p className="fw-more"><span>Also find us on</span><a href={SOCIAL.facebook} target="_blank" rel="noreferrer"><SocialTile name="facebook" size={26} />Facebook</a><a href={SOCIAL.threads} target="_blank" rel="noreferrer"><SocialTile name="threads" size={26} />Threads</a></p>
         </section>
         )}
 
@@ -505,10 +539,10 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       </main>
 
       {prev && (() => { const k = slugify(prev.name), imgs = Array.from(new Set([...(prev.imgs ?? []), ...(prev.img ? [prev.img] : []), ...(gallery[k] ?? []), ...(photos[k] ? [photos[k].src] : [])])); const c = careFor(prev);
-        return <ProductPreview p={prev} images={imgs} price={<><Price p={prev} show={showP} v={varOf(prev)} /><VariantPicker p={prev} value={varOf(prev)} onChange={(n) => setVsel((m) => ({ ...m, [prev.name]: n }))} /></>} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? c.facts.slice(0, 5) as [string, string][] : []} note={(() => { const n = updates.find((u) => u.placements.includes("product") && u.productSlug === (prev.slug ?? slugify(prev.name))); return n ? "News: " + n.title : undefined; })()} />; })()}
+        return <ProductPreview p={prev} images={imgs} price={<><Price p={prev} show={showP} v={varOf(prev)} /><VariantPicker p={prev} value={varOf(prev)} onChange={(n) => setVsel((m) => ({ ...m, [prev.name]: n }))} />{qtyPick(prev)}</>} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? c.facts.slice(0, 5) as [string, string][] : []} note={(() => { const n = updates.find((u) => u.placements.includes("product") && u.productSlug === (prev.slug ?? slugify(prev.name))); return n ? "News: " + n.title : undefined; })()} />; })()}
       <UpdatePopup u={updates.find((u) => u.placements.includes("popup"))} />
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
-      <Footer logo={logo} youtubeUrl={settings.youtubeUrl} phoneTxt={phoneTxt} waHref={wa("Hi Midhula Farm Hut")} onWa={() => track(null, "footer")}
+      <Footer logo={logo} social={settings.social} phoneTxt={phoneTxt} waHref={wa("Hi Midhula Farm Hut")} onWa={() => track(null, "footer")}
         explore={[{ href: "#aquarium", label: "Aquarium" }, { href: "#shop", label: "Catalogue" }, ...(settings.showOffers && offers.length > 0 ? [{ href: "#offers", label: "Offers" }] : []), { href: "#why", label: "About" }, ...(settings.showReviews ? [{ href: "#reviews", label: "Reviews" }] : []), { href: "#order", label: "How to order" }, ...(settings.showBlog && posts.length > 0 ? [{ href: "/blog", label: "Blog" }] : [])]}
         policies={pages.map((x) => ({ href: `/p/${x.slug}`, label: x.title }))} />
       {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><WaGlyph size={28} /></a>}
