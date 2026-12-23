@@ -14,7 +14,7 @@ import SiteTheme from "./SiteTheme";
 import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
 import { SocialTile, WaGlyph } from "./SocialIcon";
-import { CREDIT } from "@/lib/credit";
+import Footer from "./Footer";
 import HeroSlider from "./HeroSlider";
 import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
@@ -508,16 +508,9 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         return <ProductPreview p={prev} images={imgs} price={<><Price p={prev} show={showP} v={varOf(prev)} /><VariantPicker p={prev} value={varOf(prev)} onChange={(n) => setVsel((m) => ({ ...m, [prev.name]: n }))} /></>} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? c.facts.slice(0, 5) as [string, string][] : []} note={(() => { const n = updates.find((u) => u.placements.includes("product") && u.productSlug === (prev.slug ?? slugify(prev.name))); return n ? "News: " + n.title : undefined; })()} />; })()}
       <UpdatePopup u={updates.find((u) => u.placements.includes("popup"))} />
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
-      <footer id="contact">
-        <div className="wrap foot">
-          <div className="f-brand"><div className="brand"><img src={logo} alt="" width={42} height={42} loading="lazy" /><span><b>Midhula Farm Hut</b><small>Nooluvally, Chembuchira post, Thrissur</small></span></div><p>Your trusted destination for ornamental fish, aquatic plants and aquarium essentials.</p></div>
-          <nav aria-label="Quick links"><h4>Quick Links</h4><ul>{([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"]] as string[][]).map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}{settings.showBlog && posts.length > 0 && <li><a href="/blog">Blog</a></li>}</ul></nav>
-          <div><h4>Contact</h4><ul><li>WhatsApp {phoneTxt}</li><li><a href="mailto:midhulafarmhut@gmail.com">midhulafarmhut@gmail.com</a></li><li>Nooluvally, Chembuchira post, Thrissur<br /><a className="f-map" href={SOCIAL.map} target="_blank" rel="noreferrer">View on Google Maps &rarr;</a></li><li><a className="f-wa" href={wa("Hi Midhula Farm Hut")} target="_blank" rel="noreferrer" onClick={() => track(null, "footer")}>Message on WhatsApp</a></li></ul></div>
-          <div><h4>Follow Us</h4><ul className="f-social">{([["instagram", "Instagram", SOCIAL.instagram], ["youtube", "YouTube", settings.youtubeUrl || SOCIAL.youtube], ["facebook", "Facebook", SOCIAL.facebook], ["threads", "Threads", SOCIAL.threads]] as const).map(([k, label, href]) => <li key={k}><a href={href} target="_blank" rel="noreferrer"><SocialTile name={k} size={28} />{label}</a></li>)}</ul></div>
-        </div>
-        <div className="wrap legal"><p>&copy; {new Date().getFullYear()} Midhula Farm Hut. All pictures on this website are AI-generated illustrations.</p>{pages.length > 0 && <nav className="foot-links" aria-label="Policies">{pages.map((x) => <a key={x.slug} href={`/p/${x.slug}`}>{x.title}</a>)}</nav>}</div>
-        <div className="wrap credit"><p>Website designed &amp; developed by {CREDIT.url ? <a href={CREDIT.url} target="_blank" rel="noreferrer">{CREDIT.name}</a> : <b>{CREDIT.name}</b>}</p></div>
-      </footer>
+      <Footer logo={logo} youtubeUrl={settings.youtubeUrl} phoneTxt={phoneTxt} waHref={wa("Hi Midhula Farm Hut")} onWa={() => track(null, "footer")}
+        explore={[{ href: "#aquarium", label: "Aquarium" }, { href: "#shop", label: "Catalogue" }, ...(settings.showOffers && offers.length > 0 ? [{ href: "#offers", label: "Offers" }] : []), { href: "#why", label: "About" }, ...(settings.showReviews ? [{ href: "#reviews", label: "Reviews" }] : []), { href: "#order", label: "How to order" }, ...(settings.showBlog && posts.length > 0 ? [{ href: "/blog", label: "Blog" }] : [])]}
+        policies={pages.map((x) => ({ href: `/p/${x.slug}`, label: x.title }))} />
       {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><WaGlyph size={28} /></a>}
     </>
   );
