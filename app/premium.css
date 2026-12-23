@@ -580,3 +580,4 @@ footer.ft .ft-col a { display: inline-block; padding: 5px 0; text-decoration: no
 .hs.m .hs-nav { display: none; } .hs.m .hs-shade { background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,.35)); }
 .hs.m .hs-copy { justify-content: flex-end; padding-bottom: 44px; } .hs.m .hs-btn { padding: 12px 18px; }
 .hs.m .hs-copy h1, .hs.m .hs-copy h2 { font-size: 26px; } .hs.m .hs-copy p { font-size: 15px; }
+footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); } @media (min-width: 561px) { footer.ft .ft-bottom { padding-right: 92px; } }
