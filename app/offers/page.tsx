@@ -23,7 +23,7 @@ export default async function AllOffers() {
               <a className="lo-link" href={`/offers/${o.id}`}>
                 <div className="lo-card-in">
                   <div className="lo-card-txt">
-                    {(o.badge || offBadge(o)) && <span className="lo-tag">{o.badge || offBadge(o)}</span>}
+                    {offBadge(o) && <span className="lo-tag">{offBadge(o)}</span>}
                     <h4>{o.title}</h4>
                     {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}</div>}
                   </div>

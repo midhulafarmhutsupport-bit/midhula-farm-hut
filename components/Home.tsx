@@ -243,7 +243,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
           <nav id="main-nav" aria-label="Main" className={menu ? "open" : ""} onClick={() => setMenu(false)}>
-            {([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"], ["contact", "Contact"]] as string[][]).map(([id, label]) => <a key={id} href={"#" + id} aria-current={active === id ? "true" : undefined}>{label}</a>)}
+            {([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"], ["contact", "Contact"]] as string[][]).map(([id, label]) => <a key={id} href={"#" + id} aria-current={active === id ? "true" : undefined}>{label}{id === "offers" && settings.liveStyle.on !== false && <i className="nav-live" style={{ background: settings.liveStyle.color }}>LIVE</i>}</a>)}
           </nav>
           <ThemeToggle />
           <button type="button" className="nav-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu((m) => !m)}><span /></button>
@@ -384,7 +384,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               const imgs = cardImgs(p), ai = Math.min(cimg[p.name] ?? 0, Math.max(0, imgs.length - 1)), multi = imgs.length > 1;
               return (
               <article className="card" key={p.name}>
-                <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${tankList[0].src})` } as React.CSSProperties) : undefined}>
+                <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${settings.cardBg || tankList[0].src})` } as React.CSSProperties) : undefined}>
                   <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}>
                     {ai === 0 || !multi ? <Pic p={p} photos={photos} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
                   </button>

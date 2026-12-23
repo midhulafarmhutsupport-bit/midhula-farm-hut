@@ -495,3 +495,30 @@ footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
 @media (max-width: 480px) { .lo-row { grid-template-columns: 1fr; } .lo-price b { font-size: 26px; } }
 .lo-page .lo-row { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .lo-card a.lo-link { display: contents; color: inherit; text-decoration: none; }
+
+/* footer / follow tiles: glyph always dead centre */
+.soc-tile, .f-social .soc-tile, .fw-ic .soc-tile { display: inline-flex !important; align-items: center; justify-content: center; }
+.soc-tile svg { display: block; flex: none; }
+.nav-live { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; color: #fff; padding: 2px 6px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; animation: navlive 1.8s ease-in-out infinite; }
+@keyframes navlive { 50% { opacity: .55; } } @media (prefers-reduced-motion: reduce) { .nav-live { animation: none; } }
+
+/* Live Offers follows the site theme (light card in the light theme, dark card in the dark theme) */
+.lo { --lo-bg: var(--panel, #fff); --lo-card: var(--panel2, #f6f4f8); --lo-line: var(--line, #ddd6e8); --lo-fg: var(--fg, #17131f); --lo-mut: var(--muted, #5d566b); --lo-acc: var(--accent, #d92383); }
+.lo-feat { box-shadow: 0 14px 34px -22px rgba(20,10,40,.45); }
+.lo-poster { background: var(--lo-card); }
+.lo-info h3, .lo-stats b, .lo-card h4, .lo-count b, .lo-card-price b { color: var(--lo-fg); }
+.lo-kicker { color: var(--lo-acc); }
+.lo-price em { background: var(--lo-acc); }
+.lo-price b { color: var(--lo-acc); font-size: 36px; letter-spacing: -.01em; } .lo-price s { color: var(--lo-mut); }
+.lo-price small { display: block; color: #16a34a; font-weight: 700; font-size: 12.5px; margin-top: 2px; }
+.lo-card-price b { color: var(--lo-acc); }
+.lo-tag { background: color-mix(in srgb, var(--lo-acc) 16%, transparent); color: var(--lo-acc); }
+.lo-count { background: color-mix(in srgb, var(--lo-acc) 9%, transparent); border-radius: 12px; padding: 8px 14px; }
+.lo-chips span, .lo-chips button { background: #fde68a; color: #4a3500; border-color: transparent; }
+.lo-chips > :nth-child(3n+2) { background: #fecdd3; color: #7f1d1d; }
+.lo-chips > :nth-child(3n) { background: #bfdbfe; color: #1e3a8a; }
+.lo-stats div { background: var(--lo-card); }
+.lo-card-chips span { color: var(--lo-mut); }
+.lo-all { color: var(--lo-acc); border-color: var(--lo-acc); }
+.lo-thumb { background: var(--lo-card); }
+.lo-wa { box-shadow: 0 8px 18px -10px #16a34a; }
