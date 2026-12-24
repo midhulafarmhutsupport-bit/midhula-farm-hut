@@ -91,6 +91,7 @@ export default function HeroForm({ initial }: { initial: Hero }) {
       </section>
 
       <section className="adm-card hf-set">
+        <div className="hf-row"><label className="hf-switch"><input type="checkbox" checked={h.aquarium} onChange={(e) => setH({ ...h, aquarium: e.target.checked })} /><b>Show the live aquarium section on the website</b></label></div>
         <div className="hf-row"><label className="hf-switch"><input type="checkbox" checked={h.on} onChange={(e) => setH({ ...h, on: e.target.checked })} /><b>Show the hero banner on the website</b></label></div>
         {err("slides")}
         <div className="hf-grid2">

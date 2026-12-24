@@ -486,8 +486,9 @@ import { syncInstagram } from "@/lib/instagram";
 export async function saveInstagram(f: FormData) {
   const me = await requireAdmin();
   const R = "/admin/reels";
-  const mx = Number(str(f, "ig_max", 3)); const ig_max = Number.isInteger(mx) && mx >= 1 && mx <= 12 ? mx : 8;
-  const { error } = await userClient().from("settings").update({ ig_sync: f.get("ig_sync") === "on", ig_auto_publish: f.get("ig_auto_publish") === "on", show_reels: f.get("show_reels") === "on", ig_max, updated_by: me.id }).eq("id", 1);
+  const mx = Number(str(f, "ig_max", 4)); const ig_max = Number.isInteger(mx) && mx >= 1 && mx <= 500 ? mx : 8;
+  const reels_order = str(f, "reels_order", 8) === "manual" ? "manual" : "latest";
+  const { error } = await userClient().from("settings").update({ ig_sync: f.get("ig_sync") === "on", ig_auto_publish: f.get("ig_auto_publish") === "on", show_reels: f.get("show_reels") === "on", ig_max, reels_order, updated_by: me.id }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
   return back(R, "Saved.");
@@ -847,7 +848,7 @@ const FILE_RE = /^[a-z0-9][a-z0-9._-]{4,120}\.(webp|png|jpg|jpeg)$/i;
 export async function saveTankBg(path: string, cardPath: string, cards: boolean): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
   const p = typeof path === "string" ? path.trim() : "", c = typeof cardPath === "string" ? cardPath.trim() : "";
-  const okBg = (v: string) => !v || FILE_RE.test(v) || /^builtin:(farm-green|day-planted|night-planted)$/.test(v);
+  const okBg = (v: string) => !v || FILE_RE.test(v) || /^builtin:(day-planted|night-planted)$/.test(v);
   if (!okBg(p) || !okBg(c)) return { ok: false, error: "Bad file name" };
   const { error } = await userClient().from("settings").update({ tank_bg: p || null, card_bg: c || null, tank_bg_cards: !!cards }).eq("id", 1);
   if (error) return { ok: false, error: "Could not save" };
@@ -937,10 +938,76 @@ export async function toggleBuiltinPhoto(f: FormData) {
   const { data } = await sb.from("settings").select("hidden_media").eq("id", 1).maybeSingle();
   const { cleanHidden } = await import("@/lib/content");
   const cur = cleanHidden(data?.hidden_media), list = cur[slug] ?? [], was = list.includes(src);
-  const next = { ...cur, [slug]: was ? list.filter((x) => x !== src) : [...list, src] };
+  const next = { ...cur, [slug]: was ? list : [...list, src] };
   if (!next[slug].length) delete next[slug];
   const { error } = await sb.from("settings").update({ hidden_media: next }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
-  return back(R, was ? "Photo is back on the website" : "Photo hidden from the website. You can show it again here.");
+  return back(R, "Photo deleted");
+}
+
+// ---------- Reels: own video uploads, tags with quantity options, order ----------
+const VIDEO_RE = /^[A-Za-z0-9._-]{5,120}$/, THUMB_RE = /^rthumb-[a-f0-9]{32}\.webp$/;
+
+/** A video uploaded from the admin, with no Instagram link. It starts as a draft. */
+export async function createUploadReel(title: string, videoPath: string, thumbPath: string): Promise<{ ok: boolean; id?: string; error?: string }> {
+  const me = await requireAdmin();
+  const t = typeof title === "string" ? title.trim().slice(0, 120) : "";
+  if (typeof videoPath !== "string" || !VIDEO_RE.test(videoPath) || !/\.(mp4|mov|webm)$/i.test(videoPath)) return { ok: false, error: "Bad file name" };
+  if (thumbPath && !THUMB_RE.test(thumbPath)) return { ok: false, error: "Bad thumbnail" };
+  const code = "up-" + crypto.randomUUID().replace(/-/g, "").slice(0, 14);
+  const { data: first } = await userClient().from("reels").select("sort_order").order("sort_order", { ascending: true }).limit(1).maybeSingle();
+  const { data, error } = await userClient().from("reels").insert({ code, kind: "upload", source: "upload", title: t, video_path: videoPath, thumb_path: thumbPath || null, published: false, sort_order: (first?.sort_order ?? 0) - 1, updated_by: me.id }).select("id").single();
+  if (error || !data) return { ok: false, error: "Could not save the video" };
+  revalidatePath("/");
+  return { ok: true, id: data.id };
+}
+
+/** Everything about one reel in one save: details, tags with their quantity settings, WhatsApp text. */
+export async function saveReelFull(json: string): Promise<{ ok: boolean; error?: string }> {
+  const me = await requireAdmin();
+  let o: Record<string, unknown>;
+  try { o = JSON.parse(json); } catch { return { ok: false, error: "Bad request" }; }
+  const id = String(o.id ?? ""); if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Bad request" };
+  const { cleanTags } = await import("@/lib/reelTags");
+  const tags = cleanTags(o.tags), thumb = typeof o.thumb === "string" ? o.thumb : "";
+  if (thumb && !THUMB_RE.test(thumb)) return { ok: false, error: "Bad thumbnail" };
+  const row: Record<string, unknown> = {
+    title: String(o.title ?? "").trim().slice(0, 120), description: String(o.description ?? "").trim().slice(0, 400),
+    published: o.published === true, pinned: o.pinned === true, tags, wa_on: o.waOn !== false, wa_text: String(o.waText ?? "").trim().slice(0, 300),
+    product_slugs: tags.filter((t) => t.slug).map((t) => t.slug).slice(0, 12), extra_names: tags.filter((t) => !t.slug).map((t) => t.name).slice(0, 6), updated_by: me.id,
+  };
+  if (typeof o.thumb === "string") row.thumb_path = thumb || null;
+  const { error } = await userClient().from("reels").update(row).eq("id", id);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}
+
+/** Moves one reel one place up or down in the manual order. */
+export async function moveReel(id: string, dir: number): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (!/^[0-9a-f-]{36}$/.test(id) || (dir !== 1 && dir !== -1)) return { ok: false, error: "Bad request" };
+  const sb = userClient();
+  const { data } = await sb.from("reels").select("id,sort_order,created_at").order("sort_order", { ascending: true }).order("created_at", { ascending: false }).limit(500);
+  const list = (data ?? []) as { id: string; sort_order: number }[], i = list.findIndex((r) => r.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return { ok: true };
+  [list[i], list[j]] = [list[j], list[i]];
+  for (let k = 0; k < list.length; k++) if (list[k].sort_order !== k) { const { error } = await sb.from("reels").update({ sort_order: k }).eq("id", list[k].id); if (error) return { ok: false, error: "Could not save the order" }; }
+  revalidatePath("/");
+  return { ok: true };
+}
+
+/** Deletes a reel and its files. Tags live inside the reel, so no catalogue product is touched. */
+export async function deleteReelFull(id: string): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Bad request" };
+  const sb = userClient();
+  const { data: old } = await sb.from("reels").select("video_path,thumb_path").eq("id", id).maybeSingle();
+  const { error } = await sb.from("reels").delete().eq("id", id);
+  if (error) return { ok: false, error: "Could not delete" };
+  if (old?.video_path) await sb.storage.from("reel-videos").remove([old.video_path]);
+  if (old?.thumb_path) await sb.storage.from("offer-images").remove([old.thumb_path]);
+  revalidatePath("/");
+  return { ok: true };
 }

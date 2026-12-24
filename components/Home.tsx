@@ -271,7 +271,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>
           <nav id="main-nav" aria-label="Main" className={menu ? "open" : ""} onClick={() => setMenu(false)}>
-            {([["aquarium", "Aquarium"], ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"], ["contact", "Contact"]] as string[][]).map(([id, label]) => <a key={id} href={"#" + id} aria-current={active === id ? "true" : undefined}>{label}{id === "offers" && settings.liveStyle.on !== false && <i className="nav-live" style={{ background: settings.liveStyle.color }}>LIVE</i>}</a>)}
+            {([...(settings.hero.aquarium ? [["aquarium", "Aquarium"]] : []), ["shop", "Catalogue"], ...(settings.showOffers && offers.length > 0 ? [["offers", "Offers"]] : []), ["why", "About"], ...(settings.showReviews ? [["reviews", "Reviews"]] : []), ["order", "How to order"], ["contact", "Contact"]] as string[][]).map(([id, label]) => <a key={id} href={"#" + id} aria-current={active === id ? "true" : undefined}>{label}{id === "offers" && settings.liveStyle.on !== false && <i className="nav-live" style={{ background: settings.liveStyle.color }}>LIVE</i>}</a>)}
           </nav>
           <ThemeToggle />
           <button type="button" className="nav-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu((m) => !m)}><span /></button>
@@ -301,7 +301,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       <HeroSlider hero={settings.hero} wa={wa} onWa={(t) => track(null, "hero")} />
 
       <main id="top">
-        <section className="hero" id="aquarium" ref={stage as any}>
+        {settings.hero.aquarium && <section className="hero" id="aquarium" ref={stage as any}>
           <div className="wrap">
             <div className="stage">
               <div className="tank-wrap">
@@ -368,7 +368,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               <p className="lead">Choose any fish from our catalogue and watch it swim in its own tank. Like it? Order on WhatsApp in one tap.</p>
             </div>
           </div>
-        </section>
+        </section>}
 
         {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
           fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
@@ -392,7 +392,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
           </div>
         </section>
 
-        {settings.showReels && <Reels reels={reels} find={(slug) => PRODUCTS.find((p) => (p.slug ?? slugify(p.name)) === slug)} orderHref={waItem} onOrder={(p) => track(p, "reel")} onSee={(p) => pick(p, true)} label={(p) => orderLabel(p, true)} askHref={wa} askLabel={settings.buttonText.length > 14 ? "Order" : settings.buttonText} />}
+        {settings.showReels && <Reels reels={reels} find={(slug) => PRODUCTS.find((p) => (p.slug ?? slugify(p.name)) === slug)} onOrder={(p) => track(p, "reel")} onTap={() => track(null, "reel")} onSee={(p) => pick(p, true)} askHref={wa} askLabel={settings.buttonText.length > 14 ? "Order" : settings.buttonText} />}
 
         <section className="shop wrap" id="shop" aria-labelledby="shop-h">
           <div className="sec-head">
@@ -543,7 +543,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       <UpdatePopup u={updates.find((u) => u.placements.includes("popup"))} />
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
       <Footer logo={logo} social={settings.social} phoneTxt={phoneTxt} waHref={wa("Hi Midhula Farm Hut")} onWa={() => track(null, "footer")}
-        explore={[{ href: "#aquarium", label: "Aquarium" }, { href: "#shop", label: "Catalogue" }, ...(settings.showOffers && offers.length > 0 ? [{ href: "#offers", label: "Offers" }] : []), { href: "#why", label: "About" }, ...(settings.showReviews ? [{ href: "#reviews", label: "Reviews" }] : []), { href: "#order", label: "How to order" }, ...(settings.showBlog && posts.length > 0 ? [{ href: "/blog", label: "Blog" }] : [])]}
+        explore={[...(settings.hero.aquarium ? [{ href: "#aquarium", label: "Aquarium" }] : []), { href: "#shop", label: "Catalogue" }, ...(settings.showOffers && offers.length > 0 ? [{ href: "#offers", label: "Offers" }] : []), { href: "#why", label: "About" }, ...(settings.showReviews ? [{ href: "#reviews", label: "Reviews" }] : []), { href: "#order", label: "How to order" }, ...(settings.showBlog && posts.length > 0 ? [{ href: "/blog", label: "Blog" }] : [])]}
         policies={pages.map((x) => ({ href: `/p/${x.slug}`, label: x.title }))} />
       {settings.floatingWhatsApp && <a className="fab" href={wa("Hi Midhula Farm Hut, I'd like to know about your fish.")} target="_blank" rel="noreferrer" onClick={() => track(null, "floating")} aria-label="Chat on WhatsApp"><WaGlyph size={28} /></a>}
     </>

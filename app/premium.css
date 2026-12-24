@@ -613,3 +613,21 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 .fw-grid { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .fw-grid .fw-card { flex: 1 1 200px; max-width: 250px; }
 @media (max-width: 520px) { .fw-grid .fw-card { max-width: none; flex-basis: 100%; } }
+
+/* reel ordering panel */
+.reel-txt { display: grid; gap: 2px; padding: 0 4px; } .reel-txt b { font-size: 15px; } .reel-txt p { font-size: 13px; color: var(--muted); }
+.ro { border-top: 1px solid var(--line); padding-top: 10px; }
+.ro-head { width: 100%; display: flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--fg); font: 700 14px var(--font-b); cursor: pointer; padding: 4px 0; text-align: left; }
+.ro-head small { color: var(--muted); font-weight: 500; } .ro-head i { margin-left: auto; font-style: normal; font-size: 20px; color: var(--g); }
+.ro-list { display: grid; gap: 10px; margin-top: 8px; }
+.ro-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 8px; } .ro-item.on { border-color: var(--g); }
+.ro-name { display: grid; gap: 2px; } .ro-name label { display: flex; gap: 8px; align-items: center; cursor: pointer; } .ro-name small { color: var(--muted); font-size: 12px; padding-left: 26px; }
+.ro-name input { width: 18px; height: 18px; accent-color: var(--g); }
+.ro-q { display: grid; gap: 6px; } .ro-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ro-chips button { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; padding: 7px 12px; font: 600 13px var(--font-b); cursor: pointer; min-height: 36px; }
+.ro-chips button.on { background: var(--g-btn, var(--g)); border-color: var(--g); color: #fff; }
+.ro-chips input { width: 84px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); padding: 0 12px; font: 600 13px var(--font-b); }
+.ro-err { color: #ff8a8a; } .ro-q small, .ro-note { color: var(--muted); font-size: 12px; }
+.ro-see { justify-self: start; background: none; border: 0; color: var(--g); font: 600 12.5px var(--font-b); cursor: pointer; padding: 0; text-decoration: underline; }
+.ro-sum { background: color-mix(in srgb, var(--g) 8%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 13px; } .ro-sum ul { margin: 4px 0 0; padding-left: 18px; }
+.ro .btn-wa { width: 100%; } .ro .btn-wa.off { opacity: .5; pointer-events: auto; cursor: not-allowed; }

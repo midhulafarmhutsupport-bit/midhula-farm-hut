@@ -26,9 +26,9 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const up = new Map<string, { id: string; url: string }[]>();
   for (const r of (ph ?? []) as { id: string; slug: string; path: string }[]) { const u = imageUrl(r.path); if (u) up.set(r.slug, [...(up.get(r.slug) ?? []), { id: r.id, url: u }]); }
   const cutouts = loadPhotos(), gal = loadGalleryAll();
-  const bi = (slug: string, src: string, off?: boolean) => (
+  const bi = (slug: string, src: string) => (
     <form action={toggleBuiltinPhoto}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="src" value={src} /><input type="hidden" name="ret" value={ret} />
-      <button className={off ? "sec sm" : "danger sm"} type="submit" aria-label={off ? "Show this photo again" : "Remove this photo from the website"}>{off ? "Show again" : "Remove"}</button></form>
+      <button className="danger sm" type="submit" aria-label="Delete this photo">Delete</button></form>
   );
   const q = (searchParams.q ?? "").toLowerCase().slice(0, 60), cat = searchParams.cat ?? "";
   const list = [
@@ -97,7 +97,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
           <tbody>
             {list.map((p) => {
               const r = rows.get(p.slug); const fid = "f-" + p.slug;
-              const mine = up.get(p.slug) ?? [], cut = cutouts[p.slug], g = gal[p.slug] ?? [];
+              const mine = up.get(p.slug) ?? [], hid = hidden[p.slug] ?? [], cut = cutouts[p.slug] && !hid.includes(cutouts[p.slug].src) ? cutouts[p.slug] : undefined, g = (gal[p.slug] ?? []).filter((x) => !hid.includes(x));
               const total = mine.length + g.length + (cut ? 1 : 0);
               return (
                 <tr key={p.slug}>
@@ -128,8 +128,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                     <details>
                       <summary>{total} photo{total === 1 ? "" : "s"} · manage</summary>
                       <div className="adm-pgrid">
-                        {cut && <figure style={hidden[p.slug]?.includes(cut.src) ? { opacity: .45 } : undefined}><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption>{bi(p.slug, cut.src, hidden[p.slug]?.includes(cut.src))}</figure>}
-                        {g.map((s, i) => <figure key={s} style={hidden[p.slug]?.includes(s) ? { opacity: .45 } : undefined}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption>{bi(p.slug, s, hidden[p.slug]?.includes(s))}</figure>)}
+                        {cut && <figure><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption>{bi(p.slug, cut.src)}</figure>}
+                        {g.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
                         {mine.map((m) => (
                           <figure key={m.id}><img src={m.url} alt="" loading="lazy" />
                             <form action={deleteProductPhoto}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="ret" value={ret} /><button className="danger sm" type="submit" aria-label="Delete this photo">Delete</button></form>
