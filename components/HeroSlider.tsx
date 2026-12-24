@@ -39,14 +39,14 @@ export default function HeroSlider({ hero, wa, onWa, preview }: { hero: Hero; wa
     return <div className={"hs-mcta v-" + mc.vpos + " d-" + mc.dir + " a-" + mc.align + (below ? " below" : "")} style={{ "--g": mc.gap + "px", "--b": mc.bottom + "px", "--px": mc.padX + "px" } as React.CSSProperties}>{l.map((c) => cta({ ...c, hideD: true, wide: false }, s.title, " m" + (c.mw || mc.w ? " fw" : ""), c.mw || mc.w))}</div>;
   };
   const need = (s: (typeof hero.slides)[number]) => { const l = s.btns.filter((c) => c.on && c.label && !c.hideM); if (!l.length || mc.place === "below") return 0; const hs = l.map((c) => Math.max(c.h, 44) + c.border * 2), rows = mc.dir === "v" ? hs : [Math.max(...hs)]; return (mc.vpos === "b" ? mc.bottom : 20) + rows.reduce((a, b) => a + b, 0) + (rows.length - 1) * mc.gap + 20 + (s.title || s.sub ? 120 : 0); };
-  const fit = hero.slides.every((s) => !s.mimg), needPx = Math.max(0, ...hero.slides.map(need));
+  const anyM = hero.slides.some((s) => s.mimg), mh = hero.mhpx ? hero.mhpx + "px" : hero.mh === "s" ? "340px" : hero.mh === "m" ? "460px" : hero.mh === "l" ? "580px" : anyM ? "min(125vw, 720px)" : "41.67vw", needPx = Math.max(0, ...hero.slides.map(need));
   return (
-    <section style={{ ...(hero.hpx ? { "--hs-hd": hero.hpx + "px" } : null), ...(hero.mhpx ? { "--hs-hm": hero.mhpx + "px" } : null), "--hs-need": needPx + "px" } as React.CSSProperties} className={`hs h-${hero.height} fx-${hero.effect}` + (fit ? " fit" : "") + (mc.place === "below" ? " mbelow" : "") + (preview ? " in-admin" + (preview.device === "mobile" ? " m" : "") : "")} aria-roledescription="carousel" aria-label="Featured"
+    <section style={{ ...(hero.hpx ? { "--hs-hd": hero.hpx + "px" } : null), ...(hero.mhpx ? { "--hs-hm": hero.mhpx + "px" } : null), "--hs-need": needPx + "px", "--hs-mh": mh } as React.CSSProperties} className={`hs h-${hero.height} fx-${hero.effect}` + (mc.place === "below" ? " mbelow" : "") + (preview ? " in-admin" + (preview.device === "mobile" ? " m" : "") : "")} aria-roledescription="carousel" aria-label="Featured"
       onMouseEnter={() => !preview && setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}
       onTouchStart={(e) => { x0.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (x0.current !== null) { const d = e.changedTouches[0].clientX - x0.current; if (Math.abs(d) > 45) go(d < 0 ? 1 : -1); x0.current = null; } }}>
       <div className="hs-track" style={hero.effect === "slide" ? { transform: `translateX(-${i * 100}%)` } : undefined}>
         {hero.slides.map((s, k) => (
-          <div key={k} className={"hs-slide" + (k === i ? " on" : "") + (s.mimg ? "" : " nom")} style={{ "--hs-bg": `url(${heroImg(s.img)})` } as React.CSSProperties} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} aria-hidden={k !== i || undefined}>
+          <div key={k} className={"hs-slide" + (k === i ? " on" : "") + (s.mimg ? "" : " nom")} style={{ "--mfit": s.mfit } as React.CSSProperties} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`} aria-hidden={k !== i || undefined}>
             <picture>
               {s.mimg && <source media="(max-width: 640px)" srcSet={heroImg(s.mimg)} />}
               {/* eslint-disable-next-line @next/next/no-img-element */}

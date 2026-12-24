@@ -8,7 +8,7 @@ import { ctaDefault } from "@/lib/hero";
 import HeroTexts from "./HeroTexts";
 import HeroCtas, { ctaProblems } from "./HeroCtas";
 
-const blank = (): HeroSlide => ({ img: "", mimg: "", pos: [50, 50], mpos: [50, 50], title: "", sub: "", tag: "", align: "left", overlay: 40, ovc: "#000000", v: "m", texts: [], btns: [ctaDefault("Shop now", "#shop"), { ...ctaDefault("Order on WhatsApp", "wa:"), bg: "#16a34a", fg: "#ffffff" }] });
+const blank = (): HeroSlide => ({ img: "", mimg: "", pos: [50, 50], mpos: [50, 50], mfit: "cover", title: "", sub: "", tag: "", align: "left", overlay: 40, ovc: "#000000", v: "m", texts: [], btns: [ctaDefault("Shop now", "#shop"), { ...ctaDefault("Order on WhatsApp", "wa:"), bg: "#16a34a", fg: "#ffffff" }] });
 type Errs = Record<string, string>;
 
 function validate(h: Hero): Errs {
@@ -109,7 +109,9 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
             <small className="adm-muted">Each button can have its own width on phones inside its settings. These settings change phones only.</small>
           </fieldset>
           <label><span className="hf-lbl">Exact height on computers {h.hpx ? h.hpx + "px" : "(uses size above)"}</span><input type="range" min={0} max={900} step={20} value={h.hpx} onChange={(e) => { const v = Number(e.target.value); setH({ ...h, hpx: v === 0 ? 0 : Math.max(200, v) }); }} /></label>
-          <label><span className="hf-lbl">Exact height on phones {h.mhpx ? h.mhpx + "px" : "(automatic)"}</span><input type="range" min={0} max={700} step={20} value={h.mhpx} onChange={(e) => { const v = Number(e.target.value); setH({ ...h, mhpx: v === 0 ? 0 : Math.max(160, v) }); }} /></label>
+          <div><span className="hf-lbl">Banner height on phones</span><Seg value={h.mhpx ? "c" : h.mh} onChange={(v) => setH(v === "c" ? { ...h, mhpx: h.mhpx || 480 } : { ...h, mh: v, mhpx: 0 })} label="Phone banner height" options={[["auto", "Auto"], ["s", "Small"], ["m", "Medium"], ["l", "Large"], ["c", "Custom"]]} /></div>
+          {h.mhpx > 0 && <label><span className="hf-lbl">Custom height on phones {h.mhpx}px</span><input type="range" min={160} max={700} step={10} value={h.mhpx} onChange={(e) => setH({ ...h, mhpx: Number(e.target.value) })} /></label>}
+          <label hidden><span className="hf-lbl">Exact height on phones {h.mhpx ? h.mhpx + "px" : "(automatic)"}</span><input type="range" min={0} max={700} step={20} value={h.mhpx} onChange={(e) => { const v = Number(e.target.value); setH({ ...h, mhpx: v === 0 ? 0 : Math.max(160, v) }); }} /></label>
           <div><span className="hf-lbl">Banner height</span><Seg value={h.height} onChange={(v) => setH({ ...h, height: v })} label="Banner height" options={[["s", "Small"], ["m", "Medium"], ["l", "Large"]]} /></div>
         </div>
         <div className="hf-row"><label className="hf-switch"><input type="checkbox" checked={h.autoplay} onChange={(e) => setH({ ...h, autoplay: e.target.checked })} /><b>Autoplay</b></label></div>
@@ -158,6 +160,7 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
                   })}
                 </div>
                 <div className="hf-fields"><label><span className="hf-lbl">Overlay colour</span><input type="color" value={s.ovc} onChange={(e) => upd(k, { ovc: e.target.value })} aria-label="Overlay colour" /></label><div><span className="hf-lbl">Text height</span><Seg value={s.v} onChange={(v) => upd(k, { v })} label="Text height" options={[["t", "Top"], ["m", "Middle"], ["b", "Bottom"]]} /></div></div>
+                <div><span className="hf-lbl">Phone picture fit</span><Seg value={s.mfit} onChange={(v) => upd(k, { mfit: v })} label="Phone picture fit" options={[["cover", "Cover (fill, may crop)"], ["contain", "Contain (show all)"]]} /><small className="adm-muted">Phone picture: 4:5 portrait, about 1000 × 1250. The focus point above is only for phones; the computer picture has its own.</small></div>
                 <label className="hf-range"><span className="hf-lbl">Overlay strength: <b>{s.overlay}%</b></span><input type="range" min={0} max={80} value={s.overlay} onChange={(e) => upd(k, { overlay: Number(e.target.value) })} /></label>
                 <div className="hf-fields">
                   <label><span className="hf-lbl">Small label <em>{s.tag.length}/30</em></span><input value={s.tag} maxLength={30} onChange={(e) => upd(k, { tag: e.target.value })} placeholder="New arrivals" /></label>

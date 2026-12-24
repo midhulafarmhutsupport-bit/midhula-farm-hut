@@ -699,3 +699,11 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 @media (min-width: 641px) { .hs-btn.m { display: none; } }
 .hs.m .hs-btn.d { display: none; } .hs.m .hs-btn.hide-m { display: none; } .hs.m .hs-btn.m { display: inline-flex; }
 .hs.m .hs-mcta{display:flex;position:absolute;left:0;right:0;z-index:4;padding-inline:var(--px,20px);gap:var(--g,16px);box-sizing:border-box}.hs.m .hs-mcta.d-v{flex-direction:column}.hs.m .hs-mcta.v-b{bottom:var(--b,24px)}.hs.m .hs-mcta.d-v.a-center{align-items:center}
+
+/* phones: banner height follows the picture (portrait 4:5 when a phone picture exists) or the chosen size */
+@media (max-width: 640px) {
+  .hs.hs, .hs.hs.fit { height: max(var(--hs-mh, 360px), var(--hs-need, 0px)); }
+  .hs.hs.mbelow { height: auto; } .hs.mbelow .hs-track { height: var(--hs-mh, 360px); min-height: 0; }
+  .hs-slide img { object-fit: var(--mfit, cover); background: #0d1a14; }
+}
+.hs.m.m { height: max(var(--hs-mh, 360px), var(--hs-need, 0px)); } .hs.m .hs-slide img { object-fit: var(--mfit, cover); background: #0d1a14; }
