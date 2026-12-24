@@ -707,3 +707,12 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
   .hs-slide img { object-fit: var(--mfit, cover); background: #0d1a14; }
 }
 .hs.m.m { height: max(var(--hs-mh, 360px), var(--hs-need, 0px)); } .hs.m .hs-slide img { object-fit: var(--mfit, cover); background: #0d1a14; }
+
+/* desktop and tablet banner: full width by default, optional content or custom width; auto height follows the picture shape. Phones are not touched. */
+.hs.h-a { --hs-h: clamp(320px, 41.67vw, 780px); }
+@media (min-width: 641px) {
+  section.hs.w-content { max-width: 1180px !important; margin: 16px auto 0 !important; border-radius: 18px; width: calc(100% - 32px); }
+  section.hs.w-custom { max-width: var(--hs-w, 1200px) !important; margin: 16px auto 0 !important; border-radius: 18px; width: calc(100% - 32px); }
+}
+@media (max-width: 640px) { .hs.h-a { --hs-h: 360px; } }
+.hs.m.h-a { --hs-h: 360px; }
