@@ -666,3 +666,5 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 .hs-btn[style*="width: 100%"] { justify-content: center; }
 @media (max-width: 640px) { .hs-btn.hide-m { display: none; } .hs-copy.v-m { justify-content: flex-end; } .hs-zones { padding: 16px; } }
 @media (min-width: 641px) { .hs-btn.hide-d { display: none; } }
+
+.pv-level{margin:6px 0;font-size:14px}.pv-gen{display:block;margin-top:6px;color:var(--muted);font-size:12px}.pv-info{overflow-y:auto;max-height:calc(100vh - 80px)}
