@@ -18,6 +18,9 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
   const [paused, setPaused] = useState(false), [now, setNow] = useState(0);
   useEffect(() => { setNow(Date.now()); }, []);
   void setPaused;
+  const [ri, setRi] = useState(0), [hold, setHold] = useState(false), many = items.length;
+  useEffect(() => { if (look.mode !== "rotate" || many < 2 || hold) return; const t = setInterval(() => setRi((v) => (v + 1) % many), look.rotateSecs * 1000); return () => clearInterval(t); }, [look.mode, look.rotateSecs, many, hold]);
+  const gf = ({ poppins: "Poppins:wght@400;500;700;800", inter: "Inter:wght@400;500;700;800", roboto: "Roboto:wght@400;500;700;900" } as Record<string, string>)[look.font];
   if (!items.length || (!preview && !tickerInWindow(look, now || undefined))) return null;
   const secs = Math.max(14, Math.round(items.reduce((n, i) => n + i.text.length, 0) * SPEED[look.speed]));
   const row = (hidden: boolean) => (
@@ -35,14 +38,15 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
     "--tk-text": look.text, "--tk-border": look.border, color: look.text,
     background: `linear-gradient(90deg, ${look.bg1}, ${look.bg2})`,
     borderBottom: bw ? `${look.borderStyle === "double" ? Math.max(3, bw) : bw}px ${look.borderStyle === "glow" ? "solid" : look.borderStyle} ${look.border}` : "none",
-    fontFamily: TICKER_FONTS[look.font].css, fontSize: SIZE[look.size], fontWeight: Number(look.weight), textTransform: look.upper ? "uppercase" : "none",
+    fontFamily: TICKER_FONTS[look.font].css, letterSpacing: look.letter ? look.letter + "px" : undefined, lineHeight: look.lh, minHeight: look.barH || undefined, display: look.barH ? "flex" : undefined, alignItems: look.barH ? "center" : undefined, paddingInline: look.pad || undefined, fontSize: SIZE[look.size], fontWeight: Number(look.weight), textTransform: look.upper ? "uppercase" : "none",
     boxShadow: look.borderStyle === "glow" ? `0 0 14px -2px ${look.border}, 0 6px 18px -10px ${look.border}` : undefined,
   } as React.CSSProperties;
   return (
-    <div className={`ticker dir-${look.dir} blink-${look.blink}` + (paused ? " paused" : "") + (look.pauseHover ? "" : " nohover") + (look.mode === "static" ? " is-static" : "") + (!preview && !look.onMobile ? " hide-m" : "") + (!preview && !look.onDesktop ? " hide-d" : "") + (preview ? " preview" : "")} style={style} role="region" aria-label="Offers and news">
+    <div className={`ticker dir-${look.dir} blink-${look.blink}` + (paused ? " paused" : "") + (look.pauseHover ? "" : " nohover") + (look.mode !== "scroll" ? " is-static" : "") + (!preview && !look.onMobile ? " hide-m" : "") + (!preview && !look.onDesktop ? " hide-d" : "") + (preview ? " preview" : "")} style={style} role="region" aria-label="Offers and news">
+      {gf && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${gf}&display=swap`} />}
       {live && <LiveBadge look={live} />}
       <div className="tk-view">
-        {look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>}
+        {look.mode === "rotate" ? <div className={"tk-static al-" + look.align} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} aria-live="off"><ul className="tk-list" key={ri}><li className="tk-rot">{(() => { const it = items[ri % many]; return <a href={preview ? undefined : it.href} onClick={preview ? (e) => e.preventDefault() : undefined} {...(it.external && !preview ? { target: "_blank", rel: "noreferrer" } : {})}>{it.text}</a>; })()}</li></ul></div> : look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>}
       </div>
     </div>
   );

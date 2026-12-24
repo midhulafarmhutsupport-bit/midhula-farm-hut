@@ -406,3 +406,5 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .hc-h .sm { min-height: 28px; padding: 0 8px; } .hc-b { display: grid; gap: 10px; padding: 10px; border-top: 1px solid var(--line); }
 .hc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .hc-grid label { display: grid; gap: 4px; min-width: 0; } .hc-col { display: flex; gap: 6px; align-items: center; } .hc-col input { width: 44px; height: 34px; padding: 2px; }
 .hc-chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+
+.tk-more{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tk-msg{flex-wrap:wrap}

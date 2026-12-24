@@ -9,7 +9,7 @@ import type { Category, Product } from "@/lib/data";
 import type { Offer } from "@/lib/offers";
 import type { Section } from "@/lib/sections";
 import type { Hero } from "@/lib/hero";
-import type { TickerStyle } from "@/lib/tickerStyle";
+import { tickerMsgItems, type TickerStyle } from "@/lib/tickerStyle";
 
 export type Draft = { ticker: TickerStyle; hero: Hero; sections: Section[] };
 /** The page inside the editor's middle panel. It runs in an iframe so phone and tablet widths behave like a real phone; the editor sends every change through postMessage. */
@@ -27,7 +27,7 @@ export default function PreviewFrame({ theme, announcement, products, categories
     return () => { window.removeEventListener("message", on); document.removeEventListener("click", click, true); };
   }, []);
   useEffect(() => { document.querySelectorAll(".pv-sel").forEach((n) => n.classList.remove("pv-sel")); const el = sel === "hero" ? document.querySelector(".hs") : sel === "ticker" ? document.querySelector(".ticker") : document.querySelector(`[data-sx="${sel}"]`); el?.classList.add("pv-sel"); }, [sel, d]);
-  const items = [...(announcement ? [{ text: announcement, href: "#" }] : []), ...d.ticker.msgs.map((m) => ({ text: m.text, href: m.href || "#" }))];
+  const items = [...(announcement ? [{ text: announcement, href: "#" }] : []), ...tickerMsgItems(d.ticker.msgs, "#")];
   return (
     <>
       <SiteTheme theme={theme} />

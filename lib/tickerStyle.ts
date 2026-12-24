@@ -1,18 +1,18 @@
 // Look of the moving bar at the top. Saved from Admin → Offers → "Moving bar style". Every value is checked, so nothing odd can reach the page.
 export type TickerStyle = {
   dir: "ltr" | "rtl"; speed: "slow" | "normal" | "fast";
-  font: "body" | "display" | "serif" | "mono" | "script"; size: "s" | "m" | "l"; weight: "500" | "700" | "800"; upper: boolean;
+  font: "body" | "display" | "serif" | "mono" | "script" | "poppins" | "inter" | "roboto" | "system"; size: "s" | "m" | "l"; weight: "500" | "700" | "800"; upper: boolean;
   text: string; bg1: string; bg2: string; border: string; borderW: 0 | 1 | 2 | 3; borderStyle: "solid" | "dashed" | "dotted" | "double" | "glow";
   blink: "none" | "soft" | "flash" | "glow"; icon: "star" | "dot" | "fish" | "none";
-  mode: "scroll" | "static"; align: "left" | "center"; pauseHover: boolean; onMobile: boolean; onDesktop: boolean;
-  msgs: { text: string; href: string }[]; // extra messages typed here (the Settings announcement and offers still run too)
+  mode: "scroll" | "static" | "rotate"; rotateSecs: number; align: "left" | "center" | "right"; letter: number; lh: number; barH: number; pad: number; sticky: boolean; pauseHover: boolean; onMobile: boolean; onDesktop: boolean;
+  msgs: { text: string; href: string; icon: string; tab: boolean; on: boolean }[]; // extra messages typed here (the Settings announcement and offers still run too)
   start: string; end: string; // optional YYYY-MM-DD window; empty = always
   pages: "home" | "home-offers";
 };
 export const TICKER_DEFAULT: TickerStyle = {
   dir: "ltr", speed: "slow", font: "body", size: "s", weight: "500", upper: false,
   text: "#ffffff", bg1: "#0a6fa3", bg2: "#0a6fa3", border: "#d92383", borderW: 0, borderStyle: "solid", blink: "none", icon: "none",
-  mode: "scroll", align: "center", pauseHover: true, onMobile: true, onDesktop: true,
+  mode: "scroll", rotateSecs: 4, align: "center", letter: 0, lh: 1.4, barH: 0, pad: 0, sticky: true, pauseHover: true, onMobile: true, onDesktop: true,
   msgs: [], start: "", end: "", pages: "home",
 };
 export const TICKER_FONTS: Record<TickerStyle["font"], { label: string; css: string }> = {
@@ -20,6 +20,10 @@ export const TICKER_FONTS: Record<TickerStyle["font"], { label: string; css: str
   display: { label: "Bold display", css: 'var(--font-d), "Trebuchet MS", sans-serif' },
   serif: { label: "Classic serif", css: 'Georgia, "Times New Roman", serif' },
   mono: { label: "Typewriter", css: 'ui-monospace, "Courier New", monospace' },
+  poppins: { label: "Poppins", css: '"Poppins", system-ui, sans-serif' },
+  inter: { label: "Inter", css: '"Inter", system-ui, sans-serif' },
+  roboto: { label: "Roboto", css: '"Roboto", system-ui, sans-serif' },
+  system: { label: "System default", css: "system-ui, -apple-system, Segoe UI, sans-serif" },
   script: { label: "Handwritten", css: '"Segoe Script", "Brush Script MT", "Comic Sans MS", cursive' },
 };
 export const TICKER_PRESETS: { name: string; s: Partial<TickerStyle> }[] = [
@@ -29,9 +33,11 @@ export const TICKER_PRESETS: { name: string; s: Partial<TickerStyle> }[] = [
   { name: "Magenta", s: { text: "#ffffff", bg1: "#d92383", bg2: "#c01e73", border: "#ffffff", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
   { name: "Fresh green", s: { text: "#06210f", bg1: "#35e07a", bg2: "#9af0b9", border: "#0f7a3b", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
   { name: "Premium gold", s: { text: "#2a1b00", bg1: "#f2c14e", bg2: "#e0a526", border: "#7a5200", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "700" } },
+  { name: "Sunset coral", s: { text: "#ffffff", bg1: "#e0533d", bg2: "#c13c2b", border: "#ffd0c4", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "700" } },
   { name: "Luxury dark", s: { text: "#dfe3ee", bg1: "#0d1018", bg2: "#121722", border: "#283046", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
 ];
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const num = (v: unknown, lo: number, hi: number, d: number) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.round(n * 10) / 10)) : d; };
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (typeof v === "string" && (ok as readonly string[]).includes(v) ? (v as T) : d);
 const hex = (v: unknown, d: string) => (typeof v === "string" && HEX.test(v) ? v.toLowerCase() : d);
 export function cleanTicker(raw: unknown): TickerStyle {
@@ -39,15 +45,15 @@ export function cleanTicker(raw: unknown): TickerStyle {
   const w = Number(r.borderW);
   return {
     dir: pick(r.dir, ["ltr", "rtl"], D.dir), speed: pick(r.speed, ["slow", "normal", "fast"], D.speed),
-    font: pick(r.font, ["body", "display", "serif", "mono", "script"], D.font), size: pick(r.size, ["s", "m", "l"], D.size),
+    font: pick(r.font, ["body", "display", "serif", "mono", "script", "poppins", "inter", "roboto", "system"], D.font), size: pick(r.size, ["s", "m", "l"], D.size),
     weight: pick(r.weight, ["500", "700", "800"], D.weight), upper: r.upper === true,
     text: hex(r.text, D.text), bg1: hex(r.bg1, D.bg1), bg2: hex(r.bg2, D.bg2), border: hex(r.border, D.border),
     borderW: (w === 0 || w === 1 || w === 2 || w === 3 ? w : D.borderW) as 0 | 1 | 2 | 3,
     borderStyle: pick(r.borderStyle, ["solid", "dashed", "dotted", "double", "glow"], D.borderStyle),
     blink: pick(r.blink, ["none", "soft", "flash", "glow"], D.blink), icon: r.icon === "star" || r.icon === "fish" ? r.icon : "none", // the old automatic dot is gone: only an icon you choose is shown
-    mode: pick(r.mode, ["scroll", "static"], D.mode), align: pick(r.align, ["left", "center"], D.align),
+    mode: pick(r.mode, ["scroll", "static", "rotate"], D.mode), rotateSecs: num(r.rotateSecs, 2, 15, D.rotateSecs), align: pick(r.align, ["left", "center", "right"], D.align), letter: num(r.letter, 0, 3, 0), lh: num(r.lh, 1, 2, D.lh), barH: Number(r.barH) === 0 ? 0 : num(r.barH, 28, 80, 0), pad: num(r.pad, 0, 40, 0), sticky: r.sticky !== false,
     pauseHover: r.pauseHover !== false, onMobile: r.onMobile !== false, onDesktop: r.onDesktop !== false,
-    msgs: (Array.isArray(r.msgs) ? r.msgs : []).map((m) => { const o = (m && typeof m === "object" ? m : {}) as Record<string, unknown>; return { text: String(o.text ?? "").trim().slice(0, 200), href: cleanHref(o.href) }; }).filter((m) => m.text).slice(0, 8),
+    msgs: (Array.isArray(r.msgs) ? r.msgs : []).map((m) => { const o = (m && typeof m === "object" ? m : {}) as Record<string, unknown>; return { text: String(o.text ?? "").trim().slice(0, 200), href: cleanHref(o.href), icon: String(o.icon ?? "").trim().slice(0, 4), tab: o.tab === true, on: o.on !== false }; }).filter((m) => m.text).slice(0, 8),
     start: day(r.start), end: day(r.end), pages: r.pages === "home-offers" ? "home-offers" : "home",
   };
 }
@@ -72,3 +78,5 @@ const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 *
 export function contrast(a: string, b: string) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 /** Accepts "fff", "#fff", "ffcc00" or "#FFCC00" and returns "#rrggbb", or "" when it is not a colour. */
 export function normHex(v: string) { let s = v.trim().replace(/^#/, "").toLowerCase(); if (/^[0-9a-f]{3}$/.test(s)) s = s.split("").map((c) => c + c).join(""); return /^[0-9a-f]{6}$/.test(s) ? "#" + s : ""; }
+/** Messages typed in the editor, ready for the bar: switched-off ones are dropped and the icon goes in front. */
+export const tickerMsgItems = (msgs: TickerStyle["msgs"], fallback: string) => msgs.filter((m) => m.on !== false && m.text.trim()).map((m) => ({ text: (m.icon ? m.icon + " " : "") + m.text, href: m.href || fallback, external: m.tab || !m.href || /^https:/.test(m.href) }));

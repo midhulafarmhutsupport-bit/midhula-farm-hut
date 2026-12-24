@@ -13,6 +13,7 @@ import Inline from "./Inline";
 import SiteTheme from "./SiteTheme";
 import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
+import { tickerMsgItems } from "@/lib/tickerStyle";
 import { SocialTile, WaGlyph } from "./SocialIcon";
 import Footer from "./Footer";
 import { SPEED } from "@/lib/aquarium";
@@ -261,14 +262,16 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const d = settings.whatsapp; const phoneTxt = d.startsWith("91") && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d;
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;
 
+  const tickerEl = settings.showTicker && (() => {
+        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...tickerMsgItems(settings.tickerStyle.msgs, wa("Hi Midhula Farm Hut")), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
+        return <Ticker items={items} look={settings.tickerStyle} live={offers.some((o) => o.inTicker) && (settings.liveStyle.where === "bar" || settings.liveStyle.where === "both") ? settings.liveStyle : null} />;
+      })();
   return (
     <>
       <SiteTheme theme={settings.theme} />
+      {!settings.tickerStyle.sticky && tickerEl}
       <div className={"sticky-top" + (scrolled ? " scrolled" : "")}>
-      {settings.showTicker && (() => {
-        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...settings.tickerStyle.msgs.map((m) => ({ text: m.text, href: m.href || wa("Hi Midhula Farm Hut"), external: !m.href || /^https:/.test(m.href) })), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
-        return <Ticker items={items} look={settings.tickerStyle} live={offers.some((o) => o.inTicker) && (settings.liveStyle.where === "bar" || settings.liveStyle.where === "both") ? settings.liveStyle : null} />;
-      })()}
+      {settings.tickerStyle.sticky && tickerEl}
       <header className="nav">
         <div className="wrap nav-in">
           <a className="brand" href="#top"><img src={logo} alt="Midhula Farm Hut logo" width={42} height={42} /><span><b>Midhula Farm Hut</b><small>Nooluvally, Thrissur</small></span></a>

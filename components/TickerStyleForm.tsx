@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { saveTickerStyle } from "@/app/admin/actions";
-import { TICKER_DEFAULT, TICKER_FONTS, TICKER_PRESETS, TEXT_COLOURS, contrast, normHex, cleanTicker, type TickerStyle } from "@/lib/tickerStyle";
+import { TICKER_DEFAULT, TICKER_FONTS, TICKER_PRESETS, TEXT_COLOURS, contrast, normHex, cleanTicker, tickerMsgItems, type TickerStyle } from "@/lib/tickerStyle";
 import Ticker from "./Ticker";
 
 const SAMPLE = [{ text: "Combo offer: 6 cichlid babies only ₹499", href: "#" }, { text: "New guppies arrived. Ask for today's price", href: "#" }];
@@ -25,7 +25,7 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
   const col = (k: "text" | "bg1" | "bg2" | "border", label: string) => <label>{label}<input type="color" value={s[k]} onChange={(e) => set(k, e.target.value)} style={{ padding: 2, height: 40, width: "100%" }} /></label>;
   const msgs = s.msgs, setMsgs = (m: TickerStyle["msgs"]) => set("msgs", m);
   const move = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= msgs.length) return; const m = [...msgs]; [m[i], m[j]] = [m[j], m[i]]; setMsgs(m); };
-  const items = [...(announcement ? [{ text: announcement, href: "#" }] : []), ...msgs.filter((m) => m.text.trim()).map((m) => ({ text: m.text, href: "#" }))];
+  const items = [...(announcement ? [{ text: announcement, href: "#" }] : []), ...tickerMsgItems(msgs, "#")];
   const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 } as const;
   return (
     <div className={embedded ? "" : "adm-card"}>
@@ -48,6 +48,12 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
           <div className="tk-msg" key={i}>
             <input value={m.text} maxLength={200} placeholder="Message, for example Free delivery in Thrissur" aria-label={`Message ${i + 1}`} onChange={(e) => setMsgs(msgs.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
             <input value={m.href} maxLength={300} placeholder="Link (optional): /offers or https://…" aria-label={`Link ${i + 1}`} onChange={(e) => setMsgs(msgs.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} />
+            <span className="tk-more">
+              <input value={m.icon} maxLength={4} placeholder="🐟" aria-label={`Emoji ${i + 1}`} style={{ width: 64 }} onChange={(e) => setMsgs(msgs.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))} />
+              <label className="inl"><input type="checkbox" checked={m.tab} onChange={(e) => setMsgs(msgs.map((x, j) => (j === i ? { ...x, tab: e.target.checked } : x)))} /> New tab</label>
+              <label className="inl"><input type="checkbox" checked={m.on} onChange={(e) => setMsgs(msgs.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))} /> Shown</label>
+              <button type="button" className="sec sm" onClick={() => setMsgs([...msgs.slice(0, i + 1), { ...m }, ...msgs.slice(i + 1)].slice(0, 8))} disabled={msgs.length >= 8} aria-label="Duplicate message">⧉</button>
+            </span>
             <span className="tk-ops">
               <button type="button" className="sec sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</button>
               <button type="button" className="sec sm" onClick={() => move(i, 1)} disabled={i === msgs.length - 1} aria-label="Move down">↓</button>
@@ -55,15 +61,16 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
             </span>
           </div>
         ))}
-        <button type="button" className="sec" disabled={msgs.length >= 8} onClick={() => setMsgs([...msgs, { text: "", href: "" }])}>+ Add message</button>
+        <button type="button" className="sec" disabled={msgs.length >= 8} onClick={() => setMsgs([...msgs, { text: "", href: "", icon: "", tab: false, on: true }])}>+ Add message</button>
         <small className="adm-muted"> {msgs.length}/8. A message without a link opens WhatsApp. Empty messages are ignored.</small>
       </details>
 
       <details className="tk-sec" open>
         <summary>2. Animation and movement</summary>
         <div className="adm-tkgrid" style={grid}>
-          {sel("mode", "Mode", [["scroll", "Scrolling"], ["static", "Static (no movement)"]])}
-          {sel("align", "Text alignment (static)", [["center", "Centre"], ["left", "Left"]])}
+          {sel("mode", "Mode", [["scroll", "Scrolling"], ["rotate", "Rotating (one at a time)"], ["static", "Static (no movement)"]])}
+          {sel("align", "Text alignment (static)", [["center", "Centre"], ["left", "Left"], ["right", "Right"]])}
+          {s.mode === "rotate" && sel("rotateSecs", "Seconds per message", [2, 3, 4, 5, 6, 8, 10, 15].map((n) => [String(n), `${n} seconds`] as [string, string]))}
           {sel("dir", "Moves", [["ltr", "Left to right"], ["rtl", "Right to left"]])}
           {sel("speed", "Speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]])}
           {sel("blink", "Blinking", [["none", "None"], ["soft", "Soft fade"], ["flash", "Flash"], ["glow", "Glow"]])}
@@ -77,6 +84,8 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
           {sel("font", "Font", Object.entries(TICKER_FONTS).map(([k, v]) => [k, v.label] as [string, string]))}
           {sel("size", "Size", [["s", "Small"], ["m", "Medium"], ["l", "Large"]])}
           {sel("weight", "Boldness", [["500", "Normal"], ["700", "Bold"], ["800", "Extra bold"]])}
+          <label>Letter spacing {s.letter}px<input type="range" min={0} max={3} step={0.5} value={s.letter} onChange={(e) => set("letter", Number(e.target.value))} /></label>
+          <label>Line height {s.lh}<input type="range" min={1} max={2} step={0.1} value={s.lh} onChange={(e) => set("lh", Number(e.target.value))} /></label>
           {sel("icon", "Little icon", [["star", "Star"], ["fish", "Fish"], ["none", "None"]])}
         </div>
         <p><label className="inl"><input type="checkbox" checked={s.upper} onChange={(e) => set("upper", e.target.checked)} /> CAPITAL LETTERS</label></p>
@@ -117,7 +126,10 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
 
       <details className="tk-sec">
         <summary>5. Display settings</summary>
-        <div className="adm-tkgrid" style={grid}>{sel("pages", "Where it shows", [["home", "Home page only"], ["home-offers", "Home page and Live Offers page"]])}</div>
+        <div className="adm-tkgrid" style={grid}>{sel("pages", "Where it shows", [["home", "Home page only"], ["home-offers", "Home page and Live Offers page"]])}
+          <label>Bar height {s.barH ? s.barH + "px" : "automatic"}<input type="range" min={0} max={80} step={4} value={s.barH} onChange={(e) => { const v = Number(e.target.value); set("barH", v === 0 ? 0 : Math.max(28, v)); }} /></label>
+          <label>Side padding {s.pad ? s.pad + "px" : "automatic"}<input type="range" min={0} max={40} step={4} value={s.pad} onChange={(e) => set("pad", Number(e.target.value))} /></label></div>
+        <p><label className="inl"><input type="checkbox" checked={s.sticky} onChange={(e) => set("sticky", e.target.checked)} /> Stay at the top while scrolling (untick = scrolls away with the page)</label></p>
         <p style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
           <label className="inl"><input type="checkbox" checked={s.onMobile} onChange={(e) => set("onMobile", e.target.checked)} /> Show on phones</label>
           <label className="inl"><input type="checkbox" checked={s.onDesktop} onChange={(e) => set("onDesktop", e.target.checked)} /> Show on computers</label>
