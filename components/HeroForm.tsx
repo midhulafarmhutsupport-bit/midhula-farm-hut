@@ -94,6 +94,20 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
         {err("slides")}
         <div className="hf-grid2">
           <div><span className="hf-lbl">Animation</span><Seg value={h.effect} onChange={(v) => setH({ ...h, effect: v })} label="Animation" options={[["fade", "Fade"], ["slide", "Slide"], ["zoom", "Zoom"]]} /></div>
+          <fieldset className="hf-cta" style={{ gridColumn: "1 / -1" }}>
+            <legend>Buttons on phones <small>(computers are not changed)</small></legend>
+            <div className="hc-grid">
+              <label><span className="hf-lbl">Placement</span><select value={h.mcta.place} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, place: e.target.value as Hero["mcta"]["place"] } })}><option value="overlay">Inside the picture</option><option value="below">Below the picture</option></select></label>
+              <label><span className="hf-lbl">Height in the picture</span><select value={h.mcta.vpos} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, vpos: e.target.value as Hero["mcta"]["vpos"] } })}><option value="b">Bottom</option><option value="m">Middle</option><option value="t">Top</option></select></label>
+              <label><span className="hf-lbl">Layout</span><select value={h.mcta.dir} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, dir: e.target.value as Hero["mcta"]["dir"] } })}><option value="v">Stacked (one under another)</option><option value="h">Side by side</option></select></label>
+              <label><span className="hf-lbl">Alignment</span><select value={h.mcta.align} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, align: e.target.value as Hero["mcta"]["align"] } })}><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select></label>
+              <label><span className="hf-lbl">Shared button width {h.mcta.w ? h.mcta.w + "px" : "(automatic)"}</span><input type="range" min={0} max={360} step={10} value={h.mcta.w} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, w: Number(e.target.value) } })} /></label>
+              <label><span className="hf-lbl">Gap between buttons {h.mcta.gap}px</span><input type="range" min={0} max={40} value={h.mcta.gap} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, gap: Number(e.target.value) } })} /></label>
+              <label><span className="hf-lbl">Bottom space {h.mcta.bottom}px</span><input type="range" min={0} max={80} value={h.mcta.bottom} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, bottom: Number(e.target.value) } })} /></label>
+              <label><span className="hf-lbl">Left / right space {h.mcta.padX}px</span><input type="range" min={0} max={48} value={h.mcta.padX} onChange={(e) => setH({ ...h, mcta: { ...h.mcta, padX: Number(e.target.value) } })} /></label>
+            </div>
+            <small className="adm-muted">Each button can have its own width on phones inside its settings. These settings change phones only.</small>
+          </fieldset>
           <label><span className="hf-lbl">Exact height on computers {h.hpx ? h.hpx + "px" : "(uses size above)"}</span><input type="range" min={0} max={900} step={20} value={h.hpx} onChange={(e) => { const v = Number(e.target.value); setH({ ...h, hpx: v === 0 ? 0 : Math.max(200, v) }); }} /></label>
           <label><span className="hf-lbl">Exact height on phones {h.mhpx ? h.mhpx + "px" : "(automatic)"}</span><input type="range" min={0} max={700} step={20} value={h.mhpx} onChange={(e) => { const v = Number(e.target.value); setH({ ...h, mhpx: v === 0 ? 0 : Math.max(160, v) }); }} /></label>
           <div><span className="hf-lbl">Banner height</span><Seg value={h.height} onChange={(v) => setH({ ...h, height: v })} label="Banner height" options={[["s", "Small"], ["m", "Medium"], ["l", "Large"]]} /></div>

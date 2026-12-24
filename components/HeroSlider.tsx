@@ -14,12 +14,12 @@ export default function HeroSlider({ hero, wa, onWa, preview }: { hero: Hero; wa
   if ((!hero.on && !preview) || !n) return null;
   const go = (d: number) => setI((v) => (v + d + n) % n);
   const dev = preview?.device;
-  const cta = (c: Cta, title: string, xc = "") => {
+  const cta = (c: Cta, title: string, xc = "", mw = 0) => {
     if (!c.on || !c.label) return null;
     const wa_ = c.link.startsWith("wa:"), ext = wa_ || c.newTab || /^https:/.test(c.link);
     const href = preview && !dev ? "#" : wa_ ? wa(c.link.slice(3) || `Hello, I am interested in ${title || "your fish"}. Please share availability and price.`) : c.link || "#";
     const main = c.bg || (c.style === "filled" ? "#ffffff" : "#ffffff"), txt = c.fg || (c.style === "filled" ? "#15121c" : main);
-    const st: React.CSSProperties = { fontSize: c.size, fontWeight: Number(c.weight), minHeight: c.h, paddingInline: c.padX, borderRadius: c.radius, width: c.wide ? "100%" : undefined, color: txt, boxShadow: c.shadow ? "0 8px 22px rgba(0,0,0,.35)" : undefined,
+    const st: React.CSSProperties = { fontSize: c.size, fontWeight: Number(c.weight), minHeight: c.h, paddingInline: c.padX, borderRadius: c.radius, width: mw ? Math.min(mw, 360) : c.wide ? "100%" : undefined, maxWidth: "100%", color: txt, boxShadow: c.shadow ? "0 8px 22px rgba(0,0,0,.35)" : undefined,
       ...(c.style === "filled" ? { background: main, border: c.border ? `${c.border}px solid ${main}` : "none" } : c.style === "outline" ? { background: "transparent", border: `${Math.max(1, c.border)}px solid ${main}` } : { background: "transparent", border: "none", textDecoration: "underline" }) };
     const icon = c.icon ? <span aria-hidden="true">{c.icon}</span> : wa_ && !c.icon ? <WaGlyph size={18} /> : null;
     return <a key={c.id + xc} className={"hs-btn" + (c.hideM ? " hide-m" : "") + (c.hideD ? " hide-d" : "") + xc} style={st} href={href} {...(ext && !preview ? { target: "_blank", rel: "noreferrer" } : {})} onClick={(e) => { if (preview) e.preventDefault(); else if (wa_) onWa(title); }}>{!c.iconRight && icon}{c.label}{c.iconRight && icon}</a>;
@@ -28,13 +28,20 @@ export default function HeroSlider({ hero, wa, onWa, preview }: { hero: Hero; wa
   /** Everything that has its own place, split into a computer place and a phone place when they differ. */
   const placed = (s: (typeof hero.slides)[number]) => {
     const out: { pos: Pos9; el: React.ReactNode }[] = [];
-    for (const c of s.btns) { if (!c.on || !c.label) continue; const m = c.mpos === "same" ? c.pos : c.mpos; if (m === c.pos) out.push({ pos: c.pos, el: cta(c, s.title) }); else { out.push({ pos: c.pos, el: cta({ ...c, hideM: true }, s.title, " d") }); out.push({ pos: m, el: cta({ ...c, hideD: true }, s.title, " m") }); } }
+    for (const c of s.btns) { if (!c.on || !c.label) continue; out.push({ pos: c.pos, el: cta({ ...c, hideM: true }, s.title, " d") }); } // computers: each button keeps its own place
     for (const t of s.texts) { if (!t.on || !t.text) continue; const m = t.mpos === "same" ? t.pos : t.mpos; if (m === t.pos) out.push({ pos: t.pos, el: txt(t) }); else { out.push({ pos: t.pos, el: txt({ ...t, hideM: true }, " d") }); out.push({ pos: m, el: txt({ ...t, hideD: true }, " m") }); } }
     return out;
   };
-  const plain = hero.slides.every((s) => !s.mimg && !s.title && !s.sub && !s.tag && !s.btns.some((c) => c.on) && !s.texts.length);
+  const mc = hero.mcta;
+  /** Phones: all buttons of the slide in one block, in the order of the list. */
+  const phoneBtns = (s: (typeof hero.slides)[number], below = false) => {
+    const l = s.btns.filter((c) => c.on && c.label && !c.hideM); if (!l.length) return null;
+    return <div className={"hs-mcta v-" + mc.vpos + " d-" + mc.dir + " a-" + mc.align + (below ? " below" : "")} style={{ "--g": mc.gap + "px", "--b": mc.bottom + "px", "--px": mc.padX + "px" } as React.CSSProperties}>{l.map((c) => cta({ ...c, hideD: true, wide: false }, s.title, " m" + (c.mw || mc.w ? " fw" : ""), c.mw || mc.w))}</div>;
+  };
+  const need = (s: (typeof hero.slides)[number]) => { const l = s.btns.filter((c) => c.on && c.label && !c.hideM); if (!l.length || mc.place === "below") return 0; const hs = l.map((c) => Math.max(c.h, 44) + c.border * 2), rows = mc.dir === "v" ? hs : [Math.max(...hs)]; return (mc.vpos === "b" ? mc.bottom : 20) + rows.reduce((a, b) => a + b, 0) + (rows.length - 1) * mc.gap + 20 + (s.title || s.sub ? 120 : 0); };
+  const fit = hero.slides.every((s) => !s.mimg), needPx = Math.max(0, ...hero.slides.map(need));
   return (
-    <section style={{ ...(hero.hpx ? { "--hs-hd": hero.hpx + "px" } : null), ...(hero.mhpx ? { "--hs-hm": hero.mhpx + "px" } : null) } as React.CSSProperties} className={`hs h-${hero.height} fx-${hero.effect}` + (plain ? " fit" : "") + (preview ? " in-admin" + (preview.device === "mobile" ? " m" : "") : "")} aria-roledescription="carousel" aria-label="Featured"
+    <section style={{ ...(hero.hpx ? { "--hs-hd": hero.hpx + "px" } : null), ...(hero.mhpx ? { "--hs-hm": hero.mhpx + "px" } : null), "--hs-need": needPx + "px" } as React.CSSProperties} className={`hs h-${hero.height} fx-${hero.effect}` + (fit ? " fit" : "") + (mc.place === "below" ? " mbelow" : "") + (preview ? " in-admin" + (preview.device === "mobile" ? " m" : "") : "")} aria-roledescription="carousel" aria-label="Featured"
       onMouseEnter={() => !preview && setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}
       onTouchStart={(e) => { x0.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (x0.current !== null) { const d = e.changedTouches[0].clientX - x0.current; if (Math.abs(d) > 45) go(d < 0 ? 1 : -1); x0.current = null; } }}>
       <div className="hs-track" style={hero.effect === "slide" ? { transform: `translateX(-${i * 100}%)` } : undefined}>
@@ -52,12 +59,14 @@ export default function HeroSlider({ hero, wa, onWa, preview }: { hero: Hero; wa
               {s.sub && <p>{s.sub}</p>}
               {k === i && placed(s).some((x) => x.pos === "flow") && <div className="hs-btns">{placed(s).filter((x) => x.pos === "flow").map((x) => x.el)}</div>}
             </div>
+            {k === i && mc.place === "overlay" && phoneBtns(s)}
             {k === i && placed(s).some((x) => x.pos !== "flow") && <div className="hs-zones">{ZONES.map((z) => { const l = placed(s).filter((x) => x.pos === z); return l.length ? <div key={z} className={"hs-z z-" + z}>{l.map((x) => x.el)}</div> : null; })}</div>}
           </div>
         ))}
       </div>
       {hero.arrows && n > 1 && <><button type="button" className="hs-nav prev" onClick={() => go(-1)} aria-label="Previous">&#8249;</button><button type="button" className="hs-nav next" onClick={() => go(1)} aria-label="Next">&#8250;</button></>}
       {hero.dots && n > 1 && <div className="hs-dots" role="tablist" aria-label="Choose slide">{hero.slides.map((_, k) => <button type="button" key={k} role="tab" aria-selected={k === i} aria-label={`Slide ${k + 1}`} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}</div>}
+    {mc.place === "below" && hero.slides[i] && phoneBtns(hero.slides[i], true)}
     </section>
   );
 }
