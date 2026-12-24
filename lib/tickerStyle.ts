@@ -11,7 +11,7 @@ export type TickerStyle = {
 };
 export const TICKER_DEFAULT: TickerStyle = {
   dir: "ltr", speed: "slow", font: "body", size: "s", weight: "500", upper: false,
-  text: "#ffffff", bg1: "#0a6fa3", bg2: "#0a6fa3", border: "#d92383", borderW: 0, borderStyle: "solid", blink: "none", icon: "dot",
+  text: "#ffffff", bg1: "#0a6fa3", bg2: "#0a6fa3", border: "#d92383", borderW: 0, borderStyle: "solid", blink: "none", icon: "none",
   mode: "scroll", align: "center", pauseHover: true, onMobile: true, onDesktop: true,
   msgs: [], start: "", end: "", pages: "home",
 };
@@ -44,7 +44,7 @@ export function cleanTicker(raw: unknown): TickerStyle {
     text: hex(r.text, D.text), bg1: hex(r.bg1, D.bg1), bg2: hex(r.bg2, D.bg2), border: hex(r.border, D.border),
     borderW: (w === 0 || w === 1 || w === 2 || w === 3 ? w : D.borderW) as 0 | 1 | 2 | 3,
     borderStyle: pick(r.borderStyle, ["solid", "dashed", "dotted", "double", "glow"], D.borderStyle),
-    blink: pick(r.blink, ["none", "soft", "flash", "glow"], D.blink), icon: pick(r.icon, ["star", "dot", "fish", "none"], D.icon),
+    blink: pick(r.blink, ["none", "soft", "flash", "glow"], D.blink), icon: r.icon === "star" || r.icon === "fish" ? r.icon : "none", // the old automatic dot is gone: only an icon you choose is shown
     mode: pick(r.mode, ["scroll", "static"], D.mode), align: pick(r.align, ["left", "center"], D.align),
     pauseHover: r.pauseHover !== false, onMobile: r.onMobile !== false, onDesktop: r.onDesktop !== false,
     msgs: (Array.isArray(r.msgs) ? r.msgs : []).map((m) => { const o = (m && typeof m === "object" ? m : {}) as Record<string, unknown>; return { text: String(o.text ?? "").trim().slice(0, 200), href: cleanHref(o.href) }; }).filter((m) => m.text).slice(0, 8),

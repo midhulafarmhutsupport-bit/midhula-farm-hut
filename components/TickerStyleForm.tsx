@@ -77,7 +77,7 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
           {sel("font", "Font", Object.entries(TICKER_FONTS).map(([k, v]) => [k, v.label] as [string, string]))}
           {sel("size", "Size", [["s", "Small"], ["m", "Medium"], ["l", "Large"]])}
           {sel("weight", "Boldness", [["500", "Normal"], ["700", "Bold"], ["800", "Extra bold"]])}
-          {sel("icon", "Little icon", [["star", "Star"], ["dot", "Dot"], ["fish", "Fish"], ["none", "None"]])}
+          {sel("icon", "Little icon", [["star", "Star"], ["fish", "Fish"], ["none", "None"]])}
         </div>
         <p><label className="inl"><input type="checkbox" checked={s.upper} onChange={(e) => set("upper", e.target.checked)} /> CAPITAL LETTERS</label></p>
       </details>

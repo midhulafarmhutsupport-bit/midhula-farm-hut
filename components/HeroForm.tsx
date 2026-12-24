@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { browserClient } from "@/lib/supabase/browser";
 import { saveHero } from "@/app/admin/actions";
 import HeroSlider from "./HeroSlider";
-import { HERO_DEFAULT, heroImg, type Hero, type HeroBtn, type HeroSlide } from "@/lib/hero";
+import { HERO_DEFAULT, heroImg, type Hero, type HeroSlide } from "@/lib/hero";
+import { ctaDefault } from "@/lib/hero";
+import HeroCtas, { ctaProblems } from "./HeroCtas";
 
-const blank = (): HeroSlide => ({ img: "", mimg: "", pos: [50, 50], mpos: [50, 50], title: "", sub: "", tag: "", align: "left", overlay: 40, b1: { on: true, label: "Shop now", kind: "catalogue", url: "" }, b2: { on: true, label: "Order on WhatsApp", kind: "whatsapp", url: "" } });
-const DEST: [HeroBtn["kind"], string][] = [["catalogue", "Catalogue"], ["offers", "Offers"], ["whatsapp", "WhatsApp order"], ["url", "Custom link"]];
+const blank = (): HeroSlide => ({ img: "", mimg: "", pos: [50, 50], mpos: [50, 50], title: "", sub: "", tag: "", align: "left", overlay: 40, ovc: "#000000", v: "m", btns: [ctaDefault("Shop now", "#shop"), { ...ctaDefault("Order on WhatsApp", "wa:"), bg: "#16a34a", fg: "#ffffff" }] });
 type Errs = Record<string, string>;
 
 function validate(h: Hero): Errs {
@@ -14,11 +15,7 @@ function validate(h: Hero): Errs {
   if (h.on && !h.slides.length) e.slides = "Add at least one slide, or switch the banner off.";
   h.slides.forEach((s, k) => {
     if (!s.img) e[`${k}.img`] = "Upload a desktop picture.";
-    ([["b1", s.b1], ["b2", s.b2]] as const).forEach(([n, b]) => {
-      if (!b.on) return;
-      if (!b.label.trim()) e[`${k}.${n}.label`] = "Write the button words.";
-      if (b.kind === "url" && !/^(https:\/\/\S+|\/\S*|#\S+)$/.test(b.url.trim())) e[`${k}.${n}.url`] = "Use a link starting with https://, / or #.";
-    });
+    s.btns.forEach((c, j) => { const p = ctaProblems(c); if (p.length) e[`${k}.btn.${j}`] = p[0]; });
   });
   return e;
 }
@@ -50,7 +47,6 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
   const errs = useMemo(() => validate(h), [h]), dirty = JSON.stringify(h) !== saved, nErr = Object.keys(errs).length;
   useEffect(() => { if (!dirty) return; const f = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", f); return () => window.removeEventListener("beforeunload", f); }, [dirty]);
   const upd = (k: number, p: Partial<HeroSlide>) => setH((o) => ({ ...o, slides: o.slides.map((s, j) => (j === k ? { ...s, ...p } : s)) }));
-  const updBtn = (k: number, n: "b1" | "b2", p: Partial<HeroBtn>) => setH((o) => ({ ...o, slides: o.slides.map((s, j) => (j === k ? { ...s, [n]: { ...s[n], ...p } } : s)) }));
   const move = (k: number, d: number) => { setH((o) => { const a = [...o.slides], j = k + d; if (j < 0 || j >= a.length) return o; [a[k], a[j]] = [a[j], a[k]]; return { ...o, slides: a }; }); setOpen(k + d); setPv(k + d); };
   const err = (p: string) => (tried || errs[p]) && errs[p] ? <small className="hf-err" role="alert">{errs[p]}</small> : null;
 
@@ -144,28 +140,15 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
                     );
                   })}
                 </div>
-                <label className="hf-range"><span className="hf-lbl">Dark overlay: <b>{s.overlay}%</b></span><input type="range" min={0} max={80} value={s.overlay} onChange={(e) => upd(k, { overlay: Number(e.target.value) })} /></label>
+                <div className="hf-fields"><label><span className="hf-lbl">Overlay colour</span><input type="color" value={s.ovc} onChange={(e) => upd(k, { ovc: e.target.value })} aria-label="Overlay colour" /></label><div><span className="hf-lbl">Text height</span><Seg value={s.v} onChange={(v) => upd(k, { v })} label="Text height" options={[["t", "Top"], ["m", "Middle"], ["b", "Bottom"]]} /></div></div>
+                <label className="hf-range"><span className="hf-lbl">Overlay strength: <b>{s.overlay}%</b></span><input type="range" min={0} max={80} value={s.overlay} onChange={(e) => upd(k, { overlay: Number(e.target.value) })} /></label>
                 <div className="hf-fields">
                   <label><span className="hf-lbl">Small label <em>{s.tag.length}/30</em></span><input value={s.tag} maxLength={30} onChange={(e) => upd(k, { tag: e.target.value })} placeholder="New arrivals" /></label>
                   <label><span className="hf-lbl">Heading <em>{s.title.length}/90</em></span><input value={s.title} maxLength={90} onChange={(e) => upd(k, { title: e.target.value })} placeholder="Healthy ornamental fish from our farm" /></label>
                   <label><span className="hf-lbl">Description <em>{s.sub.length}/200</em></span><textarea rows={3} value={s.sub} maxLength={200} onChange={(e) => upd(k, { sub: e.target.value })} /></label>
                   <div><span className="hf-lbl">Text alignment</span><Seg value={s.align} onChange={(v) => upd(k, { align: v })} label="Text alignment" options={[["left", "Left"], ["center", "Center"], ["right", "Right"]]} /></div>
                 </div>
-                <div className="hf-grid2">
-                  {(["b1", "b2"] as const).map((n, bi) => {
-                    const b = s[n];
-                    return (
-                      <fieldset key={n} className={"hf-cta" + (b.on ? "" : " off")}>
-                        <legend>Button {bi + 1}</legend>
-                        <label className="hf-switch"><input type="checkbox" checked={b.on} onChange={(e) => updBtn(k, n, { on: e.target.checked })} /><b>{b.on ? "Shown" : "Hidden"}</b></label>
-                        <label><span className="hf-lbl">Button text</span><input value={b.label} maxLength={30} disabled={!b.on} onChange={(e) => updBtn(k, n, { label: e.target.value })} aria-invalid={!!errs[`${k}.${n}.label`] || undefined} /></label>
-                        {err(`${k}.${n}.label`)}
-                        <label><span className="hf-lbl">Goes to</span><select value={b.kind === "none" ? "catalogue" : b.kind} disabled={!b.on} onChange={(e) => updBtn(k, n, { kind: e.target.value as HeroBtn["kind"] })}>{DEST.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-                        {b.kind === "url" && <><label><span className="hf-lbl">Link</span><input value={b.url} maxLength={300} disabled={!b.on} placeholder="https://… or /offers" inputMode="url" onChange={(e) => updBtn(k, n, { url: e.target.value })} aria-invalid={!!errs[`${k}.${n}.url`] || undefined} /></label>{err(`${k}.${n}.url`)}</>}
-                      </fieldset>
-                    );
-                  })}
-                </div>
+                <HeroCtas list={s.btns} title={s.title} onChange={(l) => upd(k, { btns: l })} />
               </div>
             )}
           </section>

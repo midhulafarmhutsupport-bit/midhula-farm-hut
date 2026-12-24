@@ -255,7 +255,8 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
     const head = document.querySelector<HTMLElement>(".sticky-top")?.getBoundingClientRect().height ?? 0;
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 10), behavior: "smooth" });
   };
-  const pick = (p: Product, scroll?: boolean) => { if (!isFish(p)) { setPrev(p); return; } /* plants, food and accessories never enter the aquarium */ setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
+  const viewLabel = (p: Product) => (kindOf(p.cat) === "fish" && !settings.hero.aquarium ? "View fish" : VIEW_LABEL[kindOf(p.cat)]); // no aquarium on the page: fish open their details like plants
+  const pick = (p: Product, scroll?: boolean) => { if (!isFish(p) || !settings.hero.aquarium) { setPrev(p); return; } /* plants, food and accessories never enter the aquarium */ setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
   const step = (d: number) => { const i = inCat.findIndex((p) => p.name === sel.name); pick(inCat[(i + d + inCat.length) % inCat.length]); };
   const d = settings.whatsapp; const phoneTxt = d.startsWith("91") && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d;
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;
@@ -416,7 +417,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               return (
               <article className="card" key={p.name}>
                 <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${settings.cardBg || tankList[0].src})` } as React.CSSProperties) : undefined}>
-                  <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${VIEW_LABEL[kindOf(p.cat)]}: ${p.name}`}>
+                  <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${viewLabel(p)}: ${p.name}`}>
                     {ai === 0 || !multi ? <Pic p={p} photos={photos} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
                   </button>
                 </div>
@@ -435,7 +436,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                   <div className="card-price"><Price p={p} show={showP} /></div>
                   {qtyPick(p)}
                   <div className="card-act">
-                    <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{kindOf(p.cat) === "fish" && <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15L19 12z" fill="currentColor" /></svg>}{VIEW_LABEL[kindOf(p.cat)]}</button>
+                    <button type="button" className={"btn sm btn-" + kindOf(p.cat)} onClick={() => pick(p, true)}>{kindOf(p.cat) === "fish" && settings.hero.aquarium && <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15L19 12z" fill="currentColor" /></svg>}{viewLabel(p)}</button>
                     <a className="btn btn-wa sm" target="_blank" rel="noreferrer" href={waItem(p)} onClick={() => track(p, "card")}><WaGlyph size={15} />{orderLabel(p, true)}</a>
                   </div>
                 </div>

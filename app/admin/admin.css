@@ -398,3 +398,11 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .adm .te .te-pick { display: block; min-width: 0; overflow: hidden; } .adm .te .te-pick b, .adm .te .te-pick small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .adm .te .te-blk-t { text-align: left; justify-content: flex-start; display: block; }
 .adm .te .te-item.sec-row { padding: 6px 8px; } .adm .te .te-acts { flex: none; }
+
+/* hero buttons editor */
+.hc { display: grid; gap: 8px; margin-top: 10px; } .hc-card { border: 1px solid var(--line); border-radius: 12px; } .hc-card.off { opacity: .6; } .hc-card.bad { border-color: var(--err); }
+.hc-h { display: flex; gap: 4px; align-items: center; padding: 6px; } .hc-grip { cursor: grab; color: var(--muted); }
+.adm .hc-t { flex: 1; text-align: left; background: transparent; border: 0; color: var(--text); min-height: 30px; padding: 0 4px; font-size: 13px; display: block; box-shadow: none; } .hc-t small { display: block; color: var(--muted); font-size: 11px; }
+.hc-h .sm { min-height: 28px; padding: 0 8px; } .hc-b { display: grid; gap: 10px; padding: 10px; border-top: 1px solid var(--line); }
+.hc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .hc-grid label { display: grid; gap: 4px; min-width: 0; } .hc-col { display: flex; gap: 6px; align-items: center; } .hc-col input { width: 44px; height: 34px; padding: 2px; }
+.hc-chk { display: flex; gap: 8px; align-items: center; font-size: 13px; }
