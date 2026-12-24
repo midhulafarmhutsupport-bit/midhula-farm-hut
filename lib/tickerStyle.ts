@@ -23,12 +23,13 @@ export const TICKER_FONTS: Record<TickerStyle["font"], { label: string; css: str
   script: { label: "Handwritten", css: '"Segoe Script", "Brush Script MT", "Comic Sans MS", cursive' },
 };
 export const TICKER_PRESETS: { name: string; s: Partial<TickerStyle> }[] = [
-  { name: "Dark green", s: { text: "#ffffff", bg1: "#087443", bg2: "#0b5a37", border: "#159b58", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
+  { name: "Deep teal", s: { text: "#aaf5e0", bg1: "#0f5c63", bg2: "#0b4a50", border: "#2a9aa3", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
+  { name: "Natural green", s: { text: "#ffffff", bg1: "#087443", bg2: "#0b5a37", border: "#159b58", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
   { name: "Ocean blue", s: { text: "#ffffff", bg1: "#0a6fa3", bg2: "#0a6fa3", border: "#7cc7ee", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
   { name: "Magenta", s: { text: "#ffffff", bg1: "#d92383", bg2: "#c01e73", border: "#ffffff", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
   { name: "Fresh green", s: { text: "#06210f", bg1: "#35e07a", bg2: "#9af0b9", border: "#0f7a3b", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
   { name: "Premium gold", s: { text: "#2a1b00", bg1: "#f2c14e", bg2: "#e0a526", border: "#7a5200", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "700" } },
-  { name: "Midnight dark", s: { text: "#dfe3ee", bg1: "#0d1018", bg2: "#121722", border: "#283046", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
+  { name: "Luxury dark", s: { text: "#dfe3ee", bg1: "#0d1018", bg2: "#121722", border: "#283046", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
 ];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (typeof v === "string" && (ok as readonly string[]).includes(v) ? (v as T) : d);
@@ -58,3 +59,16 @@ export function tickerInWindow(l: Pick<TickerStyle, "start" | "end">, now = Date
   const today = new Date(now + 5.5 * 3600e3).toISOString().slice(0, 10);
   return (!l.start || today >= l.start) && (!l.end || today <= l.end);
 }
+
+/** Text colours offered as swatches in the announcement bar settings. */
+export const TEXT_COLOURS: { name: string; hex: string }[] = [
+  { name: "Pure White", hex: "#ffffff" }, { name: "Aqua Mint", hex: "#aaf5e0" }, { name: "Ice Blue", hex: "#d6efff" }, { name: "Soft Cyan", hex: "#9ff0f7" },
+  { name: "Golden Yellow", hex: "#ffd75e" }, { name: "Warm Cream", hex: "#fff2d6" }, { name: "Coral", hex: "#ff8a73" }, { name: "Lavender", hex: "#d9c9ff" },
+  { name: "Silver", hex: "#d5dae3" }, { name: "Lime", hex: "#c6f26b" }, { name: "Peach", hex: "#ffc9a3" }, { name: "Soft Pink", hex: "#ffc4de" },
+];
+const lin = (c: number) => (c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255); };
+/** WCAG contrast ratio between two #rrggbb colours (1 to 21). */
+export function contrast(a: string, b: string) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+/** Accepts "fff", "#fff", "ffcc00" or "#FFCC00" and returns "#rrggbb", or "" when it is not a colour. */
+export function normHex(v: string) { let s = v.trim().replace(/^#/, "").toLowerCase(); if (/^[0-9a-f]{3}$/.test(s)) s = s.split("").map((c) => c + c).join(""); return /^[0-9a-f]{6}$/.test(s) ? "#" + s : ""; }

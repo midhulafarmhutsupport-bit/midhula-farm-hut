@@ -342,3 +342,12 @@ a.adm-stat:hover{border-color:var(--accent-line)}
 .adm .rt-set { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; align-items: end; }
 .adm .rt-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
 @media (max-width: 760px) { .adm .rt-body { grid-template-columns: 1fr; } .adm .rt-media { max-width: 240px; } .adm .ru-grid { grid-template-columns: 1fr !important; } }
+
+/* announcement bar text colour swatches */
+.adm .tk-hex { font: 600 12px ui-monospace, monospace; color: var(--muted); margin-left: 6px; }
+.adm .tk-sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.adm .tk-swb { display: flex; align-items: center; gap: 8px; padding: 6px 10px; height: auto; min-height: 40px; background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--line) !important; border-radius: 10px; font-size: 12.5px; font-weight: 600; text-align: left; }
+.adm .tk-swb i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(128,128,128,.5); }
+.adm .tk-swb.on { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent-line, rgba(217,35,131,.3)); }
+.adm .tk-contrast { margin: 10px 0 0; font-size: 13px; font-weight: 600; } .adm .tk-contrast.ok { color: var(--ok); } .adm .tk-contrast.warn { color: var(--warn); } .adm .tk-contrast.bad { color: var(--err); }
+.adm .tk-warn { color: var(--err); }

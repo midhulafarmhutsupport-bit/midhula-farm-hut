@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
 import { saveTickerStyle } from "@/app/admin/actions";
-import { TICKER_DEFAULT, TICKER_FONTS, TICKER_PRESETS, cleanTicker, type TickerStyle } from "@/lib/tickerStyle";
+import { TICKER_DEFAULT, TICKER_FONTS, TICKER_PRESETS, TEXT_COLOURS, contrast, normHex, cleanTicker, type TickerStyle } from "@/lib/tickerStyle";
 import Ticker from "./Ticker";
 
 const SAMPLE = [{ text: "Combo offer: 6 cichlid babies only ₹499", href: "#" }, { text: "New guppies arrived. Ask for today's price", href: "#" }];
@@ -11,6 +11,8 @@ export default function TickerStyleForm({ initial, announcement }: { initial: Ti
   const [saved, setSaved] = useState<TickerStyle>(initial), [s, setS] = useState<TickerStyle>(initial), [msg, setMsg] = useState(""), [view, setView] = useState<"d" | "m">("d"), [pending, start] = useTransition();
   const dirty = useMemo(() => JSON.stringify(s) !== JSON.stringify(saved), [s, saved]);
   const set = <K extends keyof TickerStyle>(k: K, v: TickerStyle[K]) => { setS((p) => ({ ...p, [k]: v })); setMsg(""); };
+  const [hexIn, setHexIn] = useState(initial.text);
+  const ratio = Math.min(contrast(s.text, s.bg1), contrast(s.text, s.bg2));
   const dateBad = !!s.start && !!s.end && s.end < s.start;
   const save = () => start(async () => {
     if (dateBad) { setMsg("The end date is before the start date."); return; }
@@ -83,10 +85,30 @@ export default function TickerStyleForm({ initial, announcement }: { initial: Ti
         <summary>4. Colours and borders</summary>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "0 0 12px" }}>
           <small className="adm-muted" style={{ alignSelf: "center" }}>Quick looks:</small>
-          {TICKER_PRESETS.map((p) => <button key={p.name} type="button" className="sec sm" onClick={() => { setS({ ...s, ...p.s }); setMsg(""); }}>{p.name}</button>)}
+          {TICKER_PRESETS.map((p) => <button key={p.name} type="button" className="sec sm" onClick={() => { setS({ ...s, ...p.s }); if (p.s.text) setHexIn(p.s.text); setMsg(""); }}>{p.name}</button>)}
         </div>
+        <fieldset className="tk-text" style={{ border: 0, padding: 0, margin: "0 0 14px" }}>
+          <legend style={{ fontWeight: 700, marginBottom: 6 }}>Text colour <span className="tk-hex">{s.text.toUpperCase()}</span></legend>
+          <div className="tk-sw" role="radiogroup" aria-label="Text colour presets">
+            {TEXT_COLOURS.map((c) => (
+              <button type="button" key={c.hex} role="radio" aria-checked={s.text === c.hex} className={"tk-swb" + (s.text === c.hex ? " on" : "")} onClick={() => { set("text", c.hex); setHexIn(c.hex); }} title={`${c.name} ${c.hex.toUpperCase()}`}>
+                <i style={{ background: c.hex }} /><span>{c.name}</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>Custom colour<input type="color" value={s.text} onChange={(e) => { set("text", e.target.value); setHexIn(e.target.value); }} style={{ padding: 2, height: 40, width: 56 }} /></label>
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>HEX
+              <input value={hexIn} maxLength={7} spellCheck={false} aria-invalid={!!hexIn && !normHex(hexIn)} onChange={(e) => { setHexIn(e.target.value); const h = normHex(e.target.value); if (h) set("text", h); }} onBlur={() => setHexIn(s.text)} style={{ width: 110, fontFamily: "ui-monospace, monospace" }} placeholder="#FFFFFF" /></label>
+            {hexIn && !normHex(hexIn) && <small className="tk-warn" role="alert">Enter a colour like #FFD75E</small>}
+          </div>
+          <p className={"tk-contrast " + (ratio >= 4.5 ? "ok" : ratio >= 3 ? "warn" : "bad")} role="status">
+            {ratio >= 7 ? "Easy to read" : ratio >= 4.5 ? "Readable" : ratio >= 3 ? "Hard to read" : "Very hard to read"} · contrast {ratio.toFixed(1)}:1
+            {ratio < 4.5 && <> <button type="button" className="sec sm" onClick={() => { const h = contrast("#ffffff", s.bg1) + contrast("#ffffff", s.bg2) >= contrast("#0b0f14", s.bg1) + contrast("#0b0f14", s.bg2) ? "#ffffff" : "#0b0f14"; set("text", h); setHexIn(h); }}>Use a readable colour</button></>}
+          </p>
+        </fieldset>
         <div className="adm-tkgrid" style={grid}>
-          {col("text", "Text colour")}{col("bg1", "Background (left)")}{col("bg2", "Background (right)")}{col("border", "Border colour")}
+          {col("bg1", "Background (left)")}{col("bg2", "Background (right)")}{col("border", "Border colour")}
           {sel("borderW", "Border thickness", [["0", "No border"], ["1", "Thin"], ["2", "Medium"], ["3", "Thick"]])}
           {sel("borderStyle", "Border style", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["double", "Double"], ["glow", "Glowing"]])}
         </div>
@@ -115,8 +137,8 @@ export default function TickerStyleForm({ initial, announcement }: { initial: Ti
 
       <div className="tk-bar">
         <button type="button" onClick={save} disabled={pending || !dirty}>{pending ? "Saving…" : "Save bar style"}</button>
-        <button type="button" className="sec" disabled={!dirty} onClick={() => { setS(saved); setMsg("Changes undone."); }}>Undo changes</button>
-        <button type="button" className="sec" onClick={() => { setS({ ...TICKER_DEFAULT, msgs: s.msgs, start: s.start, end: s.end, pages: s.pages }); setMsg("Look reset to the original. Press Save to keep it."); }}>Reset look</button>
+        <button type="button" className="sec" disabled={!dirty} onClick={() => { setS(saved); setHexIn(saved.text); setMsg("Changes undone."); }}>Undo changes</button>
+        <button type="button" className="sec" onClick={() => { setS({ ...TICKER_DEFAULT, msgs: s.msgs, start: s.start, end: s.end, pages: s.pages }); setHexIn(TICKER_DEFAULT.text); setMsg("Look reset to the original. Press Save to keep it."); }}>Reset look</button>
         <small role="status" className="adm-muted">{msg}</small>
       </div>
     </div>
