@@ -631,3 +631,27 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 .ro-see { justify-self: start; background: none; border: 0; color: var(--g); font: 600 12.5px var(--font-b); cursor: pointer; padding: 0; text-decoration: underline; }
 .ro-sum { background: color-mix(in srgb, var(--g) 8%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 13px; } .ro-sum ul { margin: 4px 0 0; padding-left: 18px; }
 .ro .btn-wa { width: 100%; } .ro .btn-wa.off { opacity: .5; pointer-events: auto; cursor: not-allowed; }
+
+/* ===== Sections built in the theme editor ===== */
+.sx { color: var(--fg); } .sx.off { opacity: .45; outline: 2px dashed var(--g); outline-offset: -2px; }
+.sx.pad-s { padding-block: 24px; } .sx.pad-m { padding-block: 48px; } .sx.pad-l { padding-block: 80px; }
+.sx.al-center { text-align: center; } .sx.al-right { text-align: right; }
+.sx-in.full { padding-inline: clamp(16px, 4vw, 48px); }
+.sx-head { display: grid; gap: 6px; margin-bottom: 20px; } .sx-head h2 { font-size: clamp(24px, 3.2vw, 36px); } .sx-head p { color: color-mix(in srgb, currentColor 72%, transparent); max-width: 62ch; }
+.sx.al-center .sx-head p, .sx.al-center .sx-p p { margin-inline: auto; } .sx.al-right .sx-head p { margin-left: auto; }
+.sx-ph { padding: 36px; border: 2px dashed var(--line); border-radius: 14px; text-align: center; color: var(--muted); }
+.sx-it { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: center; } .sx-it.rev > :first-child { order: 2; }
+.sx-it img { width: 100%; border-radius: 18px; aspect-ratio: 4 / 3; object-fit: cover; } .sx-it p { margin: 0 0 12px; line-height: 1.6; }
+.sx-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; } .sx.al-center .sx-btns { justify-content: center; } .sx.al-right .sx-btns { justify-content: flex-end; }
+.sx-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 2px solid var(--sx-fg, var(--g)); }
+.sx-btn.filled { background: var(--sx-fg, var(--g-btn, var(--g))); color: #fff; border-color: transparent; } .sx.sx-banner .sx-btn.filled { color: #0b0f14; background: #fff; }
+.sx-btn.outline { background: transparent; color: var(--sx-fg, var(--g)); } .sx-btn.text { border-color: transparent; background: transparent; color: var(--sx-fg, var(--g)); text-decoration: underline; padding: 0 6px; }
+.sx-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; } .sx-gal figure { margin: 0; } .sx-gal img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; } .sx-gal figcaption { font-size: 13px; margin-top: 4px; }
+.sx-cats, .sx-feat, .sx-offers { display: flex; flex-wrap: wrap; gap: 10px; } .sx.al-center .sx-cats, .sx.al-center .sx-feat, .sx.al-center .sx-offers { justify-content: center; }
+.sx-cats a, .sx-feat a, .sx-offers a { padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: inherit; font-weight: 600; background: var(--panel); display: grid; gap: 2px; } .sx-feat a { border-radius: 14px; } .sx-feat small { color: var(--muted); font-weight: 500; }
+.sx-vid { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; } .sx-vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.sx-p { margin-bottom: 14px; max-width: 72ch; } .sx.al-center .sx-p { margin-inline: auto; } .sx-p p { line-height: 1.7; }
+.sx-fe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; } .sx-fe > div { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); display: grid; gap: 6px; } .sx-fe span { font-size: 28px; } .sx-fe p { color: var(--muted); font-size: 14px; }
+.sx-bn { padding-block: 8px; }
+@media (max-width: 760px) { .sx-it { grid-template-columns: 1fr; } .sx-it.rev > :first-child { order: 0; } .sx.pad-l { padding-block: 52px; } .sx.hide-m { display: none; } }
+@media (min-width: 761px) { .sx.hide-d { display: none; } }

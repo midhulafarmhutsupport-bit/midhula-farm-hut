@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { saveTickerStyle } from "@/app/admin/actions";
 import { TICKER_DEFAULT, TICKER_FONTS, TICKER_PRESETS, TEXT_COLOURS, contrast, normHex, cleanTicker, type TickerStyle } from "@/lib/tickerStyle";
 import Ticker from "./Ticker";
@@ -7,11 +7,12 @@ import Ticker from "./Ticker";
 const SAMPLE = [{ text: "Combo offer: 6 cichlid babies only ₹499", href: "#" }, { text: "New guppies arrived. Ask for today's price", href: "#" }];
 
 /** Moving bar settings in six groups with a big live preview (phone and computer), several messages, dates, pages and an unsaved-changes warning. */
-export default function TickerStyleForm({ initial, announcement }: { initial: TickerStyle; announcement: string }) {
+export default function TickerStyleForm({ initial, announcement, embedded }: { initial: TickerStyle; announcement: string; embedded?: (t: TickerStyle) => void }) {
   const [saved, setSaved] = useState<TickerStyle>(initial), [s, setS] = useState<TickerStyle>(initial), [msg, setMsg] = useState(""), [view, setView] = useState<"d" | "m">("d"), [pending, start] = useTransition();
   const dirty = useMemo(() => JSON.stringify(s) !== JSON.stringify(saved), [s, saved]);
   const set = <K extends keyof TickerStyle>(k: K, v: TickerStyle[K]) => { setS((p) => ({ ...p, [k]: v })); setMsg(""); };
   const [hexIn, setHexIn] = useState(initial.text);
+  useEffect(() => { embedded?.(s); }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
   const ratio = Math.min(contrast(s.text, s.bg1), contrast(s.text, s.bg2));
   const dateBad = !!s.start && !!s.end && s.end < s.start;
   const save = () => start(async () => {
@@ -27,8 +28,8 @@ export default function TickerStyleForm({ initial, announcement }: { initial: Ti
   const items = [...(announcement ? [{ text: announcement, href: "#" }] : []), ...msgs.filter((m) => m.text.trim()).map((m) => ({ text: m.text, href: "#" }))];
   const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 } as const;
   return (
-    <div className="adm-card">
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
+    <div className={embedded ? "" : "adm-card"}>
+      <div hidden={!!embedded} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
         <b>Live preview</b>
         <span className="tk-seg" role="group" aria-label="Preview size">
           <button type="button" className={view === "d" ? "" : "sec"} aria-pressed={view === "d"} onClick={() => setView("d")}>Computer</button>
@@ -36,7 +37,7 @@ export default function TickerStyleForm({ initial, announcement }: { initial: Ti
         </span>
         {dirty && <span className="tk-dirty" role="status">● Unsaved changes</span>}
       </div>
-      <div className={"tkp" + (view === "m" ? " m" : "")}><Ticker items={items.length ? items : SAMPLE} look={s} preview /></div>
+      <div hidden={!!embedded} className={"tkp" + (view === "m" ? " m" : "")}><Ticker items={items.length ? items : SAMPLE} look={s} preview /></div>
       {view === "m" && !s.onMobile && <small className="adm-muted">The bar is switched off on phones, so visitors on phones will not see it.</small>}
       {view === "d" && !s.onDesktop && <small className="adm-muted">The bar is switched off on computers.</small>}
 
@@ -135,7 +136,7 @@ export default function TickerStyleForm({ initial, announcement }: { initial: Ti
         <button type="button" className="sec sm" onClick={() => { set("start", ""); set("end", ""); }}>Clear dates</button>
       </details>
 
-      <div className="tk-bar">
+      <div className="tk-bar" hidden={!!embedded}>
         <button type="button" onClick={save} disabled={pending || !dirty}>{pending ? "Saving…" : "Save bar style"}</button>
         <button type="button" className="sec" disabled={!dirty} onClick={() => { setS(saved); setHexIn(saved.text); setMsg("Changes undone."); }}>Undo changes</button>
         <button type="button" className="sec" onClick={() => { setS({ ...TICKER_DEFAULT, msgs: s.msgs, start: s.start, end: s.end, pages: s.pages }); setHexIn(TICKER_DEFAULT.text); setMsg("Look reset to the original. Press Save to keep it."); }}>Reset look</button>

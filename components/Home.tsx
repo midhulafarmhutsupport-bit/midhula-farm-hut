@@ -18,6 +18,7 @@ import Footer from "./Footer";
 import { SPEED } from "@/lib/aquarium";
 import { SOCIAL_KEYS, SOCIAL_LABEL, SOCIAL_NOUN, SOCIAL_CTA } from "@/lib/socialCfg";
 import HeroSlider from "./HeroSlider";
+import Sections from "./Sections";
 import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
 import { UpdatesSection, UpdateBanner, UpdatePopup } from "./Updates";
@@ -299,6 +300,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       </div>
       <UpdateBanner u={updates.find((u) => u.placements.includes("banner"))} />
       <HeroSlider hero={settings.hero} wa={wa} onWa={(t) => track(null, "hero")} />
+      <Sections sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} onTap={() => track(null, "section")} />
 
       <main id="top">
         {settings.hero.aquarium && <section className="hero" id="aquarium" ref={stage as any}>

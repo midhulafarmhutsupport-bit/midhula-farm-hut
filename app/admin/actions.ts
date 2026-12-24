@@ -1011,3 +1011,27 @@ export async function deleteReelFull(id: string): Promise<{ ok: boolean; error?:
   revalidatePath("/");
   return { ok: true };
 }
+
+// ---- Theme editor: draft and publish ----
+async function cleanDraft(json: string) {
+  if (typeof json !== "string" || json.length > 200000) return null;
+  let raw: { ticker?: unknown; hero?: unknown; sections?: unknown }; try { raw = JSON.parse(json); } catch { return null; }
+  const [{ cleanHero }, { cleanSections }] = await Promise.all([import("@/lib/hero"), import("@/lib/sections")]);
+  return { ticker: cleanTicker(raw?.ticker), hero: cleanHero(raw?.hero), sections: cleanSections(raw?.sections) };
+}
+export async function saveThemeDraft(json: string): Promise<{ ok: boolean; error?: string; at?: string }> {
+  await requireAdmin();
+  const d = await cleanDraft(json); if (!d) return { ok: false, error: "Bad data" };
+  const at = new Date().toISOString();
+  const { error } = await userClient().from("settings").update({ theme_draft: d, theme_draft_at: at }).eq("id", 1);
+  return error ? { ok: false, error: "Could not save the draft" } : { ok: true, at };
+}
+export async function publishTheme(json: string): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const d = await cleanDraft(json); if (!d) return { ok: false, error: "Bad data" };
+  if (d.hero.on && !d.hero.slides.length) return { ok: false, error: "The hero banner is on but has no slides. Add a slide or switch the banner off." };
+  const { error } = await userClient().from("settings").update({ ticker_style: d.ticker, hero: d.hero, page_sections: d.sections, theme_draft: null, theme_draft_at: null }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not publish" };
+  revalidatePath("/"); revalidatePath("/offers");
+  return { ok: true };
+}

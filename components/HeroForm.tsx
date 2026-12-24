@@ -41,11 +41,12 @@ function Seg<T extends string>({ value, onChange, options, label }: { value: T; 
   return <div className="hf-seg" role="radiogroup" aria-label={label}>{options.map(([v, l]) => <button type="button" key={v} role="radio" aria-checked={value === v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>{l}</button>)}</div>;
 }
 
-export default function HeroForm({ initial }: { initial: Hero }) {
+export default function HeroForm({ initial, embedded }: { initial: Hero; embedded?: (h: Hero) => void }) {
   const start0 = useMemo(() => ({ ...HERO_DEFAULT, ...initial }), [initial]);
   const [h, setH] = useState<Hero>(start0), [saved, setSaved] = useState<string>(JSON.stringify(start0));
   const [open, setOpen] = useState(0), [dev, setDev] = useState<"desktop" | "mobile">("desktop"), [pv, setPv] = useState(0);
   const [note, setNote] = useState<{ t: "ok" | "err"; m: string } | null>(null), [busy, setBusy] = useState(false), [del, setDel] = useState<number | null>(null), [tried, setTried] = useState(false), [pending, go] = useTransition();
+  useEffect(() => { embedded?.(h); }, [h]); // eslint-disable-line react-hooks/exhaustive-deps
   const errs = useMemo(() => validate(h), [h]), dirty = JSON.stringify(h) !== saved, nErr = Object.keys(errs).length;
   useEffect(() => { if (!dirty) return; const f = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", f); return () => window.removeEventListener("beforeunload", f); }, [dirty]);
   const upd = (k: number, p: Partial<HeroSlide>) => setH((o) => ({ ...o, slides: o.slides.map((s, j) => (j === k ? { ...s, ...p } : s)) }));
@@ -78,7 +79,7 @@ export default function HeroForm({ initial }: { initial: Hero }) {
 
   return (
     <div className="hf">
-      <section className="adm-card hf-prev" aria-label="Live preview">
+      <section className="adm-card hf-prev" aria-label="Live preview" hidden={!!embedded}>
         <div className="hf-bar"><b>Live preview</b>
           <Seg<"desktop" | "mobile"> value={dev} onChange={setDev} label="Preview device" options={[["desktop", "Desktop"], ["mobile", "Mobile"]]} /></div>
         {h.slides.length ? (
@@ -172,7 +173,7 @@ export default function HeroForm({ initial }: { initial: Hero }) {
       })}
       {h.slides.length < 6 && <button type="button" className="sec hf-add" onClick={() => { setH((o) => ({ ...o, slides: [...o.slides, blank()] })); setOpen(h.slides.length); setPv(h.slides.length); }}>＋ Add slide</button>}
 
-      <div className="hf-save" role="region" aria-label="Save">
+      <div className="hf-save" hidden={!!embedded} role="region" aria-label="Save">
         <span className="hf-state" role="status" aria-live="polite">{note ? <span className={note.t}>{note.m}</span> : dirty ? <span className="warn">● Unsaved changes</span> : <span className="muted">All changes saved</span>}</span>
         <span className="hf-saveb">
           <button type="button" className="sec" disabled={!dirty || pending || busy} onClick={() => { setH(JSON.parse(saved)); setNote(null); setTried(false); setPv(0); }}>Discard</button>
