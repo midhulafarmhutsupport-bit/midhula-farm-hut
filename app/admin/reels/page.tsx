@@ -13,7 +13,6 @@ import { reelVideoUrl } from "@/lib/supabase/env";
 import { userClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-const PRESETS = [10, 20, 50, 100];
 export default async function Reels(props: { searchParams: Promise<{ ok?: string; err?: string; q?: string; f?: string }> }) {
   const searchParams = await props.searchParams;
   const me = await requireAdmin();
@@ -28,7 +27,7 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
     switch (f) { case "instagram": return r.source === "instagram"; case "upload": return r.source === "upload"; case "published": return r.published && !!r.video; case "draft": return !r.published; case "hidden": return r.published && !r.video; default: return true; }
   });
   const n = { all: reels.length, instagram: reels.filter((r) => r.source === "instagram").length, upload: reels.filter((r) => r.source === "upload").length, published: reels.filter((r) => r.published && r.video).length, draft: reels.filter((r) => !r.published).length };
-  const max = st?.ig_max ?? 8, preset = PRESETS.includes(max);
+  const max = Math.min(20, Math.max(0, st?.ig_max ?? 8));
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Reels</h1>
@@ -49,15 +48,13 @@ export default async function Reels(props: { searchParams: Promise<{ ok?: string
           <label className="inl"><input type="checkbox" name="show_reels" defaultChecked={st?.show_reels ?? true} /> Show the Latest reels section</label>
           <label>Order<select name="reels_order" defaultValue={st?.reels_order ?? "latest"}><option value="latest">Latest first (pinned on top)</option><option value="manual">My own order (arrows below)</option></select></label>
           <label>How many to show on the website
-            <span style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-              {PRESETS.map((p) => <button type="button" key={p} className={p === max ? "" : "sec"} data-preset={p} style={{ minWidth: 48 }}>{p}</button>)}
-              <input type="number" name="ig_max" min={1} max={500} defaultValue={max} style={{ width: 84 }} aria-label="Custom number of reels" />
-            </span>
+            <select name="ig_max" defaultValue={String(max)} aria-describedby="ig-max-note">
+              {Array.from({ length: 21 }, (_, n) => <option key={n} value={n}>{n === 0 ? "0 (hide the section)" : n}</option>)}
+            </select>
           </label>
         </div>
-        <small className="adm-muted">This is only how many appear on the website. You can store as many reels as you like here{preset ? "" : ` (now showing ${max})`}.</small>
+        <small id="ig-max-note" className="adm-muted">Only this many appear on the website. Choose 0 to hide the reels section. You can store as many reels here as you like.</small>
         <div><button type="submit">Save display settings</button></div>
-        <script dangerouslySetInnerHTML={{ __html: 'document.querySelectorAll("[data-preset]").forEach(function(b){b.addEventListener("click",function(){var i=b.closest("form").querySelector("input[name=ig_max]");i.value=b.getAttribute("data-preset");})})' }} />
       </form>
 
       <h2>Automatic from Instagram</h2>

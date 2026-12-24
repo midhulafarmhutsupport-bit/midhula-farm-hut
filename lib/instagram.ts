@@ -67,7 +67,7 @@ export async function syncInstagram(opts: { force?: boolean } = {}): Promise<Syn
     const { data: dbp } = await db.from("products").select("name,slug");
     const names = [...PRODUCTS.map((p) => ({ name: p.name, slug: p.slug ?? slugify(p.name) })), ...(dbp ?? []).map((p: any) => ({ name: p.name, slug: p.slug ?? slugify(p.name) }))].filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i);
     let added = 0;
-    for (const m of media.slice(0, s?.ig_max ?? 8)) {
+    for (const m of media.slice(0, s?.ig_max || 8)) {
       const parsed = parseInstagram(String(m.permalink ?? ""));
       if (!parsed || seenIg.has(m.id) || seenCode.has(parsed.code)) continue;
       const caption = String(m.caption ?? "");

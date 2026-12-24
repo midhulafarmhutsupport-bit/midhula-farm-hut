@@ -486,7 +486,7 @@ import { syncInstagram } from "@/lib/instagram";
 export async function saveInstagram(f: FormData) {
   const me = await requireAdmin();
   const R = "/admin/reels";
-  const mx = Number(str(f, "ig_max", 4)); const ig_max = Number.isInteger(mx) && mx >= 1 && mx <= 500 ? mx : 8;
+  const mx = Number(str(f, "ig_max", 4)); const ig_max = Number.isInteger(mx) && mx >= 0 && mx <= 20 ? mx : 8;
   const reels_order = str(f, "reels_order", 8) === "manual" ? "manual" : "latest";
   const { error } = await userClient().from("settings").update({ ig_sync: f.get("ig_sync") === "on", ig_auto_publish: f.get("ig_auto_publish") === "on", show_reels: f.get("show_reels") === "on", ig_max, reels_order, updated_by: me.id }).eq("id", 1);
   if (error) return back(R, "Could not save", true);

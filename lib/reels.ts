@@ -24,6 +24,7 @@ export async function publicReels(): Promise<Reel[]> {
     const { data: st } = await db.from("settings").select("show_reels,ig_max,reels_order").eq("id", 1).maybeSingle();
     if (st && st.show_reels === false) return [];
     await syncInstagram().catch(() => {}); // only does anything when automatic sync is on and the last check was over 20 minutes ago
+    if (st?.ig_max === 0) return [];
     const { data, error } = await db.from("reels").select("*").eq("published", true).not("video_path", "is", null).order(st?.reels_order === "manual" ? "sort_order" : "pinned", { ascending: st?.reels_order === "manual" }).order("created_at", { ascending: false }).limit(st?.ig_max ?? 8);
     return error || !data ? [] : data.map(map);
   } catch { return []; }
