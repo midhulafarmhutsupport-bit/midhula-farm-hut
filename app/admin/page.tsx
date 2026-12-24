@@ -10,7 +10,7 @@ export default async function Dashboard(props: { searchParams: Promise<{ e?: str
   const sb = userClient();
   const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
   const cnt = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
-  const [today, week, month, fresh, out, few, recent, custom, soon, pending, offersOn, posts] = await Promise.all([
+  const [today, week, month, fresh, out, few, recent, custom, soon, pending, offersOn, posts, upd, reelsOn, trend, lastLead] = await Promise.all([
     cnt(sb.from("leads").select("id", { count: "exact", head: true }).gte("created_at", day(1))),
     cnt(sb.from("leads").select("id", { count: "exact", head: true }).gte("created_at", day(7))),
     cnt(sb.from("leads").select("id", { count: "exact", head: true }).gte("created_at", day(30))),
@@ -23,54 +23,94 @@ export default async function Dashboard(props: { searchParams: Promise<{ e?: str
     cnt(sb.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
     cnt(sb.from("offers").select("id", { count: "exact", head: true }).eq("active", true)),
     cnt(sb.from("posts").select("id", { count: "exact", head: true }).eq("status", "published")),
+    cnt(sb.from("updates").select("id", { count: "exact", head: true }).eq("status", "published")),
+    cnt(sb.from("reels").select("id", { count: "exact", head: true }).eq("published", true)),
+    sb.from("leads").select("created_at").gte("created_at", day(14)).limit(5000),
+    sb.from("leads").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const total = PRODUCTS.length + custom, available = Math.max(0, total - out - soon);
-  // Can the public website read your edits? It needs the server key (SUPABASE_SERVICE_ROLE_KEY) on Vercel.
   const conn = await diagnose();
-  const siteOk = conn.ok;
   const tally = new Map<string, number>();
   for (const r of recent.data ?? []) tally.set(r.product_name!, (tally.get(r.product_name!) ?? 0) + 1);
-  const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8), topMax = top[0]?.[1] ?? 1;
+  // taps per day for the last 14 days (India time), from the same leads table as the counts above
+  const ist = (t: number) => new Date(t + 5.5 * 36e5).toISOString().slice(0, 10);
+  const perDay = new Map<string, number>();
+  for (const r of (trend.data ?? []) as { created_at: string }[]) { const k = ist(Date.parse(r.created_at)); perDay.set(k, (perDay.get(k) ?? 0) + 1); }
+  const days = Array.from({ length: 14 }, (_, i) => { const t = Date.now() - (13 - i) * 864e5, k = ist(t); return { k, n: perDay.get(k) ?? 0 }; });
+  const dMax = Math.max(1, ...days.map((d) => d.n)), anyTap = days.some((d) => d.n > 0);
+  const now = new Date(Date.now() + 5.5 * 36e5), dateLabel = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const lastTap = lastLead.data?.created_at ? new Date(lastLead.data.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : null;
+  const quick: [string, string][] = [["/admin/products", "Add product"], ["/admin/reels", "Reels"], ["/admin/offers", "Offers"], ["/admin/reviews", "Reviews"], ["/admin/blog", "Blog"], ["/admin/hero", "Hero banner"]];
+  const stat = (label: string, n: number, href: string, note: string, tone = "") => <a className={"dsh-stat " + tone} href={href}><span>{label}</span><b>{n}</b><em>{note}</em></a>;
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.e === "owner" ? "Only the owner can open this page." : undefined }}>
-      <h1>Dashboard</h1>
-      {siteOk ? (
-        <div className="adm-msg ok" role="status">Website connection: working. Your edits and WhatsApp taps are being used and saved.</div>
-      ) : (
-        <div className="adm-msg err" role="alert">
-          Website connection: <b>not working</b>. The public site is still showing the built-in prices and not your edits, and button taps are not recorded.
-          <ul style={{ margin: "8px 0 0", paddingLeft: 20, fontWeight: 500 }}>{conn.lines.map((l) => <li key={l}>{l}</li>)}</ul>
-          <div style={{ marginTop: 8, fontWeight: 500 }}>Fix it in Vercel → Settings → Environment Variables (<code>SUPABASE_SERVICE_ROLE_KEY</code>), then Redeploy.</div>
+      <div className="dsh">
+        <header className="dsh-head">
+          <div><h1>Dashboard</h1><p>Store overview &middot; {dateLabel}</p></div>
+          <a className="btn sec" href="/" target="_blank" rel="noreferrer">View site</a>
+        </header>
+        {!conn.ok && (
+          <div className="adm-msg err" role="alert">
+            Website connection is not working. The public site shows built-in prices, and button taps are not recorded.
+            <ul style={{ margin: "8px 0 0", paddingLeft: 20, fontWeight: 500 }}>{conn.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+            <div style={{ marginTop: 8, fontWeight: 500 }}>Fix it in Vercel &rarr; Settings &rarr; Environment Variables (<code>SUPABASE_SERVICE_ROLE_KEY</code>), then redeploy.</div>
+          </div>
+        )}
+
+        <section className="dsh-sec" aria-labelledby="d-cat"><h2 id="d-cat">Catalogue</h2>
+          <div className="dsh-grid">
+            {stat("Total products", total, "/admin/products", "All fish, plants and more")}
+            {stat("Available", available, "/admin/products", "Excludes sold out and coming soon", "ok")}
+            {stat("Out of stock", out, "/admin/products", "Marked sold out", out ? "err" : "")}
+            {stat("Few left", few, "/admin/products", "Running low", few ? "warn" : "")}
+          </div>
+        </section>
+
+        <div className="dsh-two">
+          <section className="dsh-sec" aria-labelledby="d-att"><h2 id="d-att">Needs attention</h2>
+            <div className="dsh-grid c2">
+              {stat("New leads", fresh, "/admin/leads", fresh ? "Not followed up" : "All followed up", fresh ? "acc" : "")}
+              {stat("Pending reviews", pending, "/admin/reviews", pending ? "Waiting for approval" : "Nothing waiting", pending ? "acc" : "")}
+            </div>
+          </section>
+          <section className="dsh-sec" aria-labelledby="d-web"><h2 id="d-web">Website content</h2>
+            <div className="dsh-grid c2">
+              {stat("Active offers", offersOn, "/admin/offers", "Switched on")}
+              {stat("Published blogs", posts, "/admin/blog", "Blog posts")}
+              {stat("Published updates", upd, "/admin/updates", "Updates")}
+              {stat("Published reels", reelsOn, "/admin/reels", "With a video")}
+            </div>
+          </section>
         </div>
-      )}
-      <p className="adm-muted" style={{ margin: "0 0 18px" }}>A quick look at the shop. Every number below comes from your live data.</p>
-      <h2 style={{ marginTop: 4 }}>Catalogue</h2>
-      <div className="adm-grid">
-        <a className="adm-stat" href="/admin/products"><span>Total products</span><b>{total}</b><em>Manage products</em></a>
-        <a className="adm-stat s-ok" href="/admin/products"><span>Available</span><b>{available}</b><em>In stock or few left</em></a>
-        <a className="adm-stat s-err" href="/admin/products"><span>Out of stock</span><b>{out}</b><em>Marked sold out</em></a>
-        <a className="adm-stat s-warn" href="/admin/products"><span>Few left</span><b>{few}</b><em>Running low</em></a>
-      </div>
-      <h2>Needs your attention</h2>
-      <div className="adm-grid">
-        <a className="adm-stat s-acc" href="/admin/leads"><span>New leads</span><b>{fresh}</b><em>Not followed up yet</em></a>
-        <a className="adm-stat s-acc" href="/admin/reviews"><span>Pending reviews</span><b>{pending}</b><em>Waiting for approval</em></a>
-      </div>
-      <h2>Live on the website</h2>
-      <div className="adm-grid">
-        <a className="adm-stat" href="/admin/offers"><span>Active offers</span><b>{offersOn}</b><em>Switched on</em></a>
-        <a className="adm-stat" href="/admin/blog"><span>Published blogs</span><b>{posts}</b><em>Manage blog</em></a>
-      </div>
-      <h2>WhatsApp taps</h2>
-      <div className="adm-grid">
-        <div className="adm-stat"><span>Last 24 hours</span><b>{today}</b></div>
-        <div className="adm-stat"><span>Last 7 days</span><b>{week}</b></div>
-        <div className="adm-stat"><span>Last 30 days</span><b>{month}</b></div>
-      </div>
-      <div className="adm-card">
-        <h2 style={{ marginTop: 0 }}>Most asked-about fish (30 days)</h2>
-        {top.length ? <ol>{top.map(([n, c]) => <li key={n}>{n} <span className="adm-pill">{c}</span></li>)}</ol> : <p>No taps yet. They appear here when visitors press Order on WhatsApp.</p>}
-        <p className="adm-muted">A &ldquo;tap&rdquo; means a visitor pressed the button. It does not mean they sent the message or bought. Orders and payments are handled in WhatsApp.</p>
+
+        <section className="dsh-sec" aria-labelledby="d-wa"><h2 id="d-wa">WhatsApp button taps</h2>
+          <div className="dsh-card">
+            <div className="dsh-nums">
+              <div><span>Last 24 hours</span><b>{today}</b></div><div><span>Last 7 days</span><b>{week}</b></div><div><span>Last 30 days</span><b>{month}</b></div>
+            </div>
+            {anyTap ? (
+              <figure className="dsh-chart" aria-label="WhatsApp button taps per day, last 14 days">
+                <div className="dsh-bars">{days.map((d) => <div key={d.k} className="dsh-col" title={`${d.k}: ${d.n}`}><i style={{ height: `${Math.max(d.n ? 6 : 0, (d.n / dMax) * 100)}%` }} /><small>{d.k.slice(8)}</small></div>)}</div>
+                <figcaption>Taps per day, last 14 days{lastTap ? ` · latest tap ${lastTap}` : ""}</figcaption>
+              </figure>
+            ) : <p className="dsh-empty">No taps in the last 14 days.</p>}
+            <p className="dsh-note">A tap means a visitor pressed a WhatsApp button. It is not a confirmed order; orders and payments are handled in WhatsApp.</p>
+          </div>
+        </section>
+
+        <div className="dsh-two">
+          <section className="dsh-sec" aria-labelledby="d-top"><h2 id="d-top">Most asked-about products <small>30 days</small></h2>
+            <div className="dsh-card">
+              {top.length ? <ol className="dsh-top">{top.map(([n, c]) => (
+                <li key={n}><a href={`/admin/products?q=${encodeURIComponent(n)}`}>{n}</a><span className="dsh-meter"><i style={{ width: `${(c / topMax) * 100}%` }} /></span><b>{c} {c === 1 ? "tap" : "taps"}</b></li>
+              ))}</ol> : <p className="dsh-empty">No product taps yet.</p>}
+            </div>
+          </section>
+          <section className="dsh-sec" aria-labelledby="d-q"><h2 id="d-q">Quick actions</h2>
+            <div className="dsh-quick">{quick.map(([h, l]) => <a key={h} className="btn sec" href={h}>{l}</a>)}</div>
+          </section>
+        </div>
       </div>
     </AdminShell>
   );

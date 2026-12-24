@@ -855,6 +855,16 @@ export async function saveTankBg(path: string, cardPath: string, cards: boolean)
   return { ok: true };
 }
 
+/** Extra aquarium pictures visitors can switch to (up to 4). */
+export async function saveTankBgs(names: string[]): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (!Array.isArray(names) || names.length > 4 || !names.every((n) => typeof n === "string" && /^tank-[a-f0-9]{32}\.webp$/.test(n))) return { ok: false, error: "Bad file name" };
+  const { error } = await userClient().from("settings").update({ tank_bgs: names }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}
+
 /** The swimming cut-out of one fish (transparent picture made in the browser). path "" removes it. */
 export async function setCutout(slug: string, path: string, left: boolean): Promise<{ ok: boolean; error?: string }> {
   const me = await requireAdmin();
@@ -916,4 +926,21 @@ export async function saveAquarium(json: string): Promise<{ ok: boolean; error?:
   if (error) return { ok: false, error: "Could not save" };
   revalidatePath("/");
   return { ok: true };
+}
+
+/** Hides (or shows again) a photo that ships with the site, for one product. Nothing is deleted from the project, so it can always be brought back. */
+export async function toggleBuiltinPhoto(f: FormData) {
+  await requireAdmin();
+  const slug = str(f, "slug", 80), src = str(f, "src", 140), R = "/admin/products" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || !/^\/(photos|gallery)\/[A-Za-z0-9._-]{1,100}$/.test(src)) return back(R, "Bad request", true);
+  const sb = userClient();
+  const { data } = await sb.from("settings").select("hidden_media").eq("id", 1).maybeSingle();
+  const { cleanHidden } = await import("@/lib/content");
+  const cur = cleanHidden(data?.hidden_media), list = cur[slug] ?? [], was = list.includes(src);
+  const next = { ...cur, [slug]: was ? list.filter((x) => x !== src) : [...list, src] };
+  if (!next[slug].length) delete next[slug];
+  const { error } = await sb.from("settings").update({ hidden_media: next }).eq("id", 1);
+  if (error) return back(R, "Could not save", true);
+  revalidatePath("/");
+  return back(R, was ? "Photo is back on the website" : "Photo hidden from the website. You can show it again here.");
 }

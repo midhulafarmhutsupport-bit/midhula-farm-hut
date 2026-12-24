@@ -26,7 +26,7 @@ export default function AquariumForm({ initial, fish, cats }: { initial: Aquariu
       <b style={{ display: "block", marginTop: 14 }}>Featured fish (shown first, up to 12)</b>
       <p className="adm-muted" style={{ margin: "2px 0 8px" }}>{a.fish.length ? `${a.fish.length} chosen. The first one opens on its own; the rest lead the whole tank.` : "None chosen: the most popular fish lead."}</p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", maxHeight: 220, overflow: "auto" }}>
-        {fish.map((f) => <button type="button" key={f.slug} className={a.fish.includes(f.slug) ? "" : "sec"} aria-pressed={a.fish.includes(f.slug)} onClick={() => toggle(f.slug)}>{f.name}</button>)}
+        {fish.map((f) => <button type="button" key={f.slug} className={a.fish.includes(f.slug) ? "" : "sec"} aria-pressed={a.fish.includes(f.slug)} onClick={() => toggle(f.slug)}>{a.fish.includes(f.slug) ? "✓ " : ""}{f.name}</button>)}
       </div>
       <p><button type="button" disabled={pending} onClick={save}>Save aquarium</button>{" "}
         <button type="button" className="sec" onClick={() => { setA({ cat: "", fish: [], count: 0, speed: "normal" }); setMsg("Back to automatic. Press Save."); }}>Reset</button>{" "}

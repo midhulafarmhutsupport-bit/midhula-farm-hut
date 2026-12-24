@@ -159,11 +159,11 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const [tankId, setTankId] = useState(settings.tankBg ? "custom" : TANKS[0].id);
   useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && (v === "custom" ? !!settings.tankBg : TANKS.some((t) => t.id === v))) setTankId(v); } catch {} }, [settings.tankBg]);
   const photos = useMemo(() => { const m = { ...photos0 }; for (const p of products) if (p.cutout) m[slugify(p.name)] = { src: p.cutout, left: !!p.cutoutLeft }; return m; }, [photos0, products]);
-  const tankList = useMemo(() => (settings.tankBg ? [{ id: "custom", name: "Farm tank", src: settings.tankBg }, ...TANKS.filter((t) => t.src !== settings.tankBg)] : TANKS), [settings.tankBg]);
+  const tankList = useMemo(() => (settings.tankBg ? [{ id: "custom", name: "Farm tank", src: settings.tankBg }, ...settings.tankBgs.map((src, i) => ({ id: "extra" + i, name: "Farm tank " + (i + 2), src })), ...TANKS.filter((t) => t.src !== settings.tankBg)] : [...settings.tankBgs.map((src, i) => ({ id: "extra" + i, name: "Farm tank " + (i + 1), src })), ...TANKS]), [settings.tankBg, settings.tankBgs]);
   const tankBg = (tankList.find((t) => t.id === tankId) ?? tankList[0]).src;
   const nextTank = () => { const i = tankList.findIndex((t) => t.id === tankId); const n = tankList[(i + 1) % tankList.length]; setTankId(n.id); try { localStorage.setItem("mfh-tank", n.id); } catch {} };
-  const [sel, setSel] = useState<Product>(featured[0] ?? PRODUCTS.find((p) => p.name === "Red tuxedo") ?? PRODUCTS[0]);
-  const [single, setSingle] = useState(featured.length < 2);
+  const [sel, setSel] = useState<Product>(featured[0] ?? (aq.cat ? PRODUCTS.find((p) => isFish(p) && !p.mix && p.cat === cat) : undefined) ?? PRODUCTS.find((p) => p.name === "Red tuxedo") ?? PRODUCTS[0]);
+  const [single, setSingle] = useState(featured.length === 1 || (featured.length === 0 && !aq.cat));
   const [query, setQuery] = useState("");
   const [shopCat, setShopCat] = useState("All");
   const [sort, setSort] = useState<"new" | "name" | "low" | "high">("new"), [view, setView] = useState<"grid" | "list">("grid"), [page, setPage] = useState(1), [cimg, setCimg] = useState<Record<string, number>>({});

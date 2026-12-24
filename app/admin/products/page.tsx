@@ -10,7 +10,8 @@ import { kindOf } from "@/lib/kind";
 import { PRODUCTS, slugify } from "@/lib/data";
 import { loadGalleryAll, loadPhotos } from "@/lib/photos";
 import { allCategories } from "@/lib/admin/categories";
-import { addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
+import { cleanHidden } from "@/lib/content";
+import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
 type Row = { cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
@@ -19,11 +20,16 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const sb = userClient();
-  const [{ data }, { data: ph }, CATEGORIES] = await Promise.all([sb.from("products").select("*"), sb.from("product_photos").select("id,slug,path").order("sort_order").order("created_at"), allCategories()]);
+  const [{ data }, { data: ph }, CATEGORIES, { data: hm }] = await Promise.all([sb.from("products").select("*"), sb.from("product_photos").select("id,slug,path").order("sort_order").order("created_at"), allCategories(), sb.from("settings").select("hidden_media").eq("id", 1).maybeSingle()]);
+  const hidden = cleanHidden(hm?.hidden_media);
   const rows = new Map((data as Row[] | null ?? []).map((r) => [r.slug, r]));
   const up = new Map<string, { id: string; url: string }[]>();
   for (const r of (ph ?? []) as { id: string; slug: string; path: string }[]) { const u = imageUrl(r.path); if (u) up.set(r.slug, [...(up.get(r.slug) ?? []), { id: r.id, url: u }]); }
   const cutouts = loadPhotos(), gal = loadGalleryAll();
+  const bi = (slug: string, src: string, off?: boolean) => (
+    <form action={toggleBuiltinPhoto}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="src" value={src} /><input type="hidden" name="ret" value={ret} />
+      <button className={off ? "sec sm" : "danger sm"} type="submit" aria-label={off ? "Show this photo again" : "Remove this photo from the website"}>{off ? "Show again" : "Remove"}</button></form>
+  );
   const q = (searchParams.q ?? "").toLowerCase().slice(0, 60), cat = searchParams.cat ?? "";
   const list = [
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: p.name, cat: p.cat, base: p.price, custom: false })),
@@ -122,8 +128,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                     <details>
                       <summary>{total} photo{total === 1 ? "" : "s"} · manage</summary>
                       <div className="adm-pgrid">
-                        {cut && <figure><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption></figure>}
-                        {g.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption></figure>)}
+                        {cut && <figure style={hidden[p.slug]?.includes(cut.src) ? { opacity: .45 } : undefined}><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption>{bi(p.slug, cut.src, hidden[p.slug]?.includes(cut.src))}</figure>}
+                        {g.map((s, i) => <figure key={s} style={hidden[p.slug]?.includes(s) ? { opacity: .45 } : undefined}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption>{bi(p.slug, s, hidden[p.slug]?.includes(s))}</figure>)}
                         {mine.map((m) => (
                           <figure key={m.id}><img src={m.url} alt="" loading="lazy" />
                             <form action={deleteProductPhoto}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="ret" value={ret} /><button className="danger sm" type="submit" aria-label="Delete this photo">Delete</button></form>
