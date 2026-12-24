@@ -5,9 +5,10 @@ import { saveHero } from "@/app/admin/actions";
 import HeroSlider from "./HeroSlider";
 import { HERO_DEFAULT, heroImg, type Hero, type HeroSlide } from "@/lib/hero";
 import { ctaDefault } from "@/lib/hero";
+import HeroTexts from "./HeroTexts";
 import HeroCtas, { ctaProblems } from "./HeroCtas";
 
-const blank = (): HeroSlide => ({ img: "", mimg: "", pos: [50, 50], mpos: [50, 50], title: "", sub: "", tag: "", align: "left", overlay: 40, ovc: "#000000", v: "m", btns: [ctaDefault("Shop now", "#shop"), { ...ctaDefault("Order on WhatsApp", "wa:"), bg: "#16a34a", fg: "#ffffff" }] });
+const blank = (): HeroSlide => ({ img: "", mimg: "", pos: [50, 50], mpos: [50, 50], title: "", sub: "", tag: "", align: "left", overlay: 40, ovc: "#000000", v: "m", texts: [], btns: [ctaDefault("Shop now", "#shop"), { ...ctaDefault("Order on WhatsApp", "wa:"), bg: "#16a34a", fg: "#ffffff" }] });
 type Errs = Record<string, string>;
 
 function validate(h: Hero): Errs {
@@ -93,6 +94,8 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
         {err("slides")}
         <div className="hf-grid2">
           <div><span className="hf-lbl">Animation</span><Seg value={h.effect} onChange={(v) => setH({ ...h, effect: v })} label="Animation" options={[["fade", "Fade"], ["slide", "Slide"], ["zoom", "Zoom"]]} /></div>
+          <label><span className="hf-lbl">Exact height on computers {h.hpx ? h.hpx + "px" : "(uses size above)"}</span><input type="range" min={0} max={900} step={20} value={h.hpx} onChange={(e) => { const v = Number(e.target.value); setH({ ...h, hpx: v === 0 ? 0 : Math.max(200, v) }); }} /></label>
+          <label><span className="hf-lbl">Exact height on phones {h.mhpx ? h.mhpx + "px" : "(automatic)"}</span><input type="range" min={0} max={700} step={20} value={h.mhpx} onChange={(e) => { const v = Number(e.target.value); setH({ ...h, mhpx: v === 0 ? 0 : Math.max(160, v) }); }} /></label>
           <div><span className="hf-lbl">Banner height</span><Seg value={h.height} onChange={(v) => setH({ ...h, height: v })} label="Banner height" options={[["s", "Small"], ["m", "Medium"], ["l", "Large"]]} /></div>
         </div>
         <div className="hf-row"><label className="hf-switch"><input type="checkbox" checked={h.autoplay} onChange={(e) => setH({ ...h, autoplay: e.target.checked })} /><b>Autoplay</b></label></div>
@@ -148,6 +151,7 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
                   <label><span className="hf-lbl">Description <em>{s.sub.length}/200</em></span><textarea rows={3} value={s.sub} maxLength={200} onChange={(e) => upd(k, { sub: e.target.value })} /></label>
                   <div><span className="hf-lbl">Text alignment</span><Seg value={s.align} onChange={(v) => upd(k, { align: v })} label="Text alignment" options={[["left", "Left"], ["center", "Center"], ["right", "Right"]]} /></div>
                 </div>
+                <HeroTexts list={s.texts} onChange={(l) => upd(k, { texts: l })} />
                 <HeroCtas list={s.btns} title={s.title} onChange={(l) => upd(k, { btns: l })} />
               </div>
             )}

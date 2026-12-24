@@ -671,3 +671,14 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 
 .tk-rot{animation:tkrot .5s ease}@keyframes tkrot{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.tk-rot{animation:none}}
 .tk-static.al-right .tk-list{justify-content:flex-end}
+
+/* hero: custom heights, texts, full picture on phones */
+.hs { height: var(--hs-hd, var(--hs-h)); } .hs-txt { line-height: 1.15; text-shadow: 0 2px 12px rgba(0,0,0,.45); max-width: 28ch; } .hs-txt.al-center { text-align: center; } .hs-txt.al-right { text-align: right; }
+@media (max-width: 640px) {
+  .hs { height: var(--hs-hm, var(--hs-h)); } .hs.fit { height: auto; aspect-ratio: 12 / 5; }
+  .hs-slide.nom::before { content: ""; position: absolute; inset: -24px; background: var(--hs-bg) center / cover; filter: blur(22px) brightness(.65); }
+  .hs:not(.fit) .hs-slide.nom img { object-fit: contain; }
+  .hs-txt.hide-m { display: none; }
+}
+@media (min-width: 641px) { .hs-txt.hide-d { display: none; } }
+.hs.m { height: var(--hs-hm, var(--hs-h)); } .hs.m.fit { height: auto; aspect-ratio: 12 / 5; } .hs.m .hs-slide.nom::before { content: ""; position: absolute; inset: -24px; background: var(--hs-bg) center / cover; filter: blur(22px) brightness(.65); } .hs.m:not(.fit) .hs-slide.nom img { object-fit: contain; }
