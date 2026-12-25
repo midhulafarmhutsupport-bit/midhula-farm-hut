@@ -486,7 +486,8 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
           <ol>
             <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></i><b>Pick your fish</b><span>Browse the aquarium or the catalogue.</span></li>
             <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12z" /></svg></i><b>Tap Order on WhatsApp</b><span>The fish name is already in the message.</span></li>
-            <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></i><b>We confirm</b><span>Stock, size, packing and delivery, then you pay and we ship.</span></li>
+            <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></i><b>We confirm</b><span>Stock, size, packing and delivery.</span></li>
+            <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="18" r="1.6" /><circle cx="17" cy="18" r="1.6" /></svg></i><b>You pay, we ship</b><span>Once you pay, we send your order.</span></li>
           </ol>
         </section>
         )}
