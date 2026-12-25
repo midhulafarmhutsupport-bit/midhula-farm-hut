@@ -742,3 +742,6 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 /* the "View" button looks the same on fish, plants, food and accessories */
 .btn-plant, .btn-food, .btn-gear, :root[data-theme="dark"] .btn-food, :root[data-theme="dark"] .btn-gear { background: var(--panel); color: var(--fg); border: 1px solid var(--line); }
 .btn-plant:hover, .btn-food:hover, .btn-gear:hover, :root[data-theme="dark"] .btn-food:hover, :root[data-theme="dark"] .btn-gear:hover { border-color: var(--g); background: var(--g-light); color: var(--fg); }
+/* the "View" button follows the theme colour on fish, plants, food and accessories */
+.btn-fish, .btn-plant, .btn-food, .btn-gear, :root[data-theme="dark"] .btn-food, :root[data-theme="dark"] .btn-gear { background: var(--g-btn, var(--g)); color: #fff; border: 1px solid transparent; }
+.btn-fish:hover, .btn-plant:hover, .btn-food:hover, .btn-gear:hover, :root[data-theme="dark"] .btn-food:hover, :root[data-theme="dark"] .btn-gear:hover { background: var(--g-hover); color: #fff; border-color: transparent; }
