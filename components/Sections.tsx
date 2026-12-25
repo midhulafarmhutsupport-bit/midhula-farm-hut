@@ -47,7 +47,7 @@ export default function Sections({ sections, ...c }: { sections: Section[] } & C
     <div className="sx-wrap">
       {list.map((s) => (
         <section key={s.id} id={"sx-" + s.id} data-sx={s.id} className={`sx sx-${s.type} pad-${s.pad} al-${s.align}` + (s.wide ? " wide" : "") + (s.hideM ? " hide-m" : "") + (s.hideD ? " hide-d" : "") + (!s.on ? " off" : "")}
-          style={{ ...(s.bg ? { background: s.bg } : null), ...(s.fg ? { color: s.fg, "--sx-fg": s.fg } : null) } as CSSProperties} aria-label={s.title || s.name}>
+          style={{ ...(s.bg ? { background: s.bg } : null), ...(s.bgImg ? { backgroundImage: `linear-gradient(rgba(0,0,0,${s.bgOv / 100}), rgba(0,0,0,${s.bgOv / 100})), url(${secImg(s.bgImg)})`, backgroundSize: "cover", backgroundPosition: "center" } : null), ...(s.fg ? { color: s.fg, "--sx-fg": s.fg } : s.bgImg ? { color: "#fff", "--sx-fg": "#fff" } : null) } as CSSProperties} aria-label={s.title || s.name}>
           <div className={s.wide ? "sx-in full" : "sx-in wrap"}><Body s={s} c={c} /></div>
         </section>
       ))}

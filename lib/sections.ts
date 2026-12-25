@@ -9,7 +9,7 @@ export type Block = { id: string; title: string; text: string; img: string; url:
 export type Section = {
   id: string; type: SectionType; on: boolean; name: string;
   title: string; sub: string; img: string; imgRight: boolean; video: string;
-  bg: string; fg: string; pad: "s" | "m" | "l"; align: "left" | "center" | "right"; wide: boolean; hideM: boolean; hideD: boolean;
+  bg: string; bgImg: string; bgOv: number; fg: string; pad: "s" | "m" | "l"; align: "left" | "center" | "right"; wide: boolean; hideM: boolean; hideD: boolean;
   blocks: Block[];
 };
 const HEX = /^#[0-9a-fA-F]{6}$/, FILE = /^[a-z0-9][a-z0-9._-]{4,110}\.(webp|jpg|jpeg|png)$/i, ID = /^[a-z0-9]{4,16}$/;
@@ -21,7 +21,7 @@ export const youtubeEmbed = (v: string) => { const m = /^https:\/\/(?:www\.)?(?:
 export const blockDefault = (): Block => ({ id: uid(), title: "", text: "", img: "", url: "", label: "", icon: "", slug: "", newTab: false, style: "filled" });
 export function sectionDefault(type: SectionType): Section {
   const label = SECTION_TYPES.find((t) => t.id === type)!.label;
-  const s: Section = { id: uid(), type, on: true, name: label, title: "", sub: "", img: "", imgRight: false, video: "", bg: "", fg: "", pad: "m", align: "left", wide: false, hideM: false, hideD: false, blocks: [] };
+  const s: Section = { id: uid(), type, on: true, name: label, title: "", sub: "", img: "", imgRight: false, video: "", bg: "", bgImg: "", bgOv: 40, fg: "", pad: "m", align: "left", wide: false, hideM: false, hideD: false, blocks: [] };
   if (type === "features") { s.title = "Why choose us"; s.align = "center"; s.blocks = [0, 1, 2].map(() => blockDefault()); }
   if (type === "categories") s.title = "Shop by type";
   if (type === "offers") s.title = "Offers";
@@ -43,7 +43,7 @@ export function cleanSections(raw: unknown): Section[] {
     const img = T(o.img, 120);
     out.push({
       id, type, on: o.on !== false, name: T(o.name, 40) || SECTION_TYPES.find((t) => t.id === type)!.label, title: T(o.title, 100), sub: T(o.sub, 300), img: FILE.test(img) ? img : "", imgRight: o.imgRight === true, video: /^https:\/\/\S{5,200}$/.test(String(o.video ?? "")) ? String(o.video) : "",
-      bg: HEX.test(String(o.bg)) ? String(o.bg).toLowerCase() : "", fg: HEX.test(String(o.fg)) ? String(o.fg).toLowerCase() : "", pad: o.pad === "s" || o.pad === "l" ? o.pad : "m", align: o.align === "center" || o.align === "right" ? o.align : "left",
+      bg: HEX.test(String(o.bg)) ? String(o.bg).toLowerCase() : "", bgImg: FILE.test(T(o.bgImg, 120)) ? T(o.bgImg, 120) : "", bgOv: Math.max(0, Math.min(80, Math.round(Number(o.bgOv ?? 40)) || 0)), fg: HEX.test(String(o.fg)) ? String(o.fg).toLowerCase() : "", pad: o.pad === "s" || o.pad === "l" ? o.pad : "m", align: o.align === "center" || o.align === "right" ? o.align : "left",
       wide: o.wide === true, hideM: o.hideM === true, hideD: o.hideD === true, blocks: (Array.isArray(o.blocks) ? o.blocks : []).slice(0, 24).map(block),
     });
     if (out.length >= 20) break;

@@ -24,7 +24,7 @@ export default function HeroSlider({ hero, wa, onWa, preview }: { hero: Hero; wa
     const icon = c.icon ? <span aria-hidden="true">{c.icon}</span> : wa_ && !c.icon ? <WaGlyph size={18} /> : null;
     return <a key={c.id + xc} className={"hs-btn" + (c.hideM ? " hide-m" : "") + (c.hideD ? " hide-d" : "") + xc} style={st} href={href} {...(ext && !preview ? { target: "_blank", rel: "noreferrer" } : {})} onClick={(e) => { if (preview) e.preventDefault(); else if (wa_) onWa(title); }}>{!c.iconRight && icon}{c.label}{c.iconRight && icon}</a>;
   };
-  const txt = (t: Txt, xc = "") => <div key={t.id + xc} className={"hs-txt al-" + t.align + (t.hideM ? " hide-m" : "") + (t.hideD ? " hide-d" : "") + xc} style={{ fontFamily: FONT[t.font], fontSize: `clamp(${Math.round(t.size * 0.6)}px, ${(t.size / 14).toFixed(2)}vw + 8px, ${t.size}px)`, fontWeight: Number(t.weight), color: t.color }}>{t.text}</div>;
+  const txt = (t: Txt, xc = "") => <div key={t.id + xc} className={"hs-txt al-" + t.align + (t.hideM ? " hide-m" : "") + (t.hideD ? " hide-d" : "") + xc} style={{ fontFamily: FONT[t.font], fontSize: `clamp(${Math.round(t.size * 0.6)}px, ${(t.size / 14).toFixed(2)}vw + 8px, ${t.size}px)`, fontWeight: Number(t.weight), color: t.color, lineHeight: t.lh, letterSpacing: t.ls ? t.ls + "px" : undefined }}>{t.text}</div>;
   /** Everything that has its own place, split into a computer place and a phone place when they differ. */
   const placed = (s: (typeof hero.slides)[number]) => {
     const out: { pos: Pos9; el: React.ReactNode }[] = [];

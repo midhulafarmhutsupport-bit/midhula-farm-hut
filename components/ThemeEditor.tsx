@@ -110,6 +110,8 @@ function SectionPanel({ s, upd, sections, products, cats, onErr }: { s: Section;
       </div>}
       <details className="te-det"><summary>Look and spacing</summary>
         <Colour label="Background colour" value={s.bg} onChange={(v) => upd({ bg: v })} />
+        <Pic value={s.bgImg} onChange={(v) => upd({ bgImg: v })} label="Background picture" onErr={onErr} />
+        {s.bgImg && <label className="te-f"><span>Darkening over the picture {s.bgOv}%</span><input type="range" min={0} max={80} value={s.bgOv} onChange={(e) => upd({ bgOv: Number(e.target.value) })} /></label>}
         <Colour label="Text colour" value={s.fg} onChange={(v) => upd({ fg: v })} />
         <label className="te-f"><span>Space above and below</span><select value={s.pad} onChange={(e) => upd({ pad: e.target.value as Section["pad"] })}><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></label>
         <label className="te-f"><span>Text alignment</span><select value={s.align} onChange={(e) => upd({ align: e.target.value as Section["align"] })}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>

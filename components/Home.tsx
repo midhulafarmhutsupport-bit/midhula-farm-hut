@@ -269,6 +269,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   return (
     <>
       <SiteTheme theme={settings.theme} />
+      <a className="skip-link" href="#top">Skip to main content</a>
       {!settings.tickerStyle.sticky && tickerEl}
       <div className={"sticky-top" + (scrolled ? " scrolled" : "")}>
       {settings.tickerStyle.sticky && tickerEl}
@@ -532,6 +533,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
 
         {blocks.faq.length > 0 && (
         <section className="faq wrap" id="faq" aria-labelledby="faq-h">
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: blocks.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }).replace(/</g, "\\u003c") }} />
           <div className="faq-head"><h2 id="faq-h">Everything You Need to Know</h2><p>Helpful answers before choosing your next aquarium fish.</p></div>
           <div className="faq-list">
             {blocks.faq.map((f, i) => (
