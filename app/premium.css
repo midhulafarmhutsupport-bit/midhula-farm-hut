@@ -716,3 +716,18 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 }
 @media (max-width: 640px) { .hs.h-a { --hs-h: 360px; } }
 .hs.m.h-a { --hs-h: 360px; }
+
+/* Live offers: small cards get a proper picture, price row, tags and an order button */
+.lo-card { padding: 0; gap: 0; overflow: hidden; }
+.lo-pic { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--lo-card); cursor: pointer; overflow: hidden; display: grid; place-items: center; color: var(--lo-mut); font-size: 28px; font-weight: 800; }
+.lo-pic img { width: 100%; height: 100%; object-fit: cover; }
+.lo-pic .lo-tag { position: absolute; left: 10px; top: 10px; background: var(--lo-acc); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.lo-pic .offer-av { right: 10px; top: 10px; }
+.lo-card .lo-card-txt { padding: 12px 14px 4px; flex: 1; gap: 8px; }
+.lo-card h4 { font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+.lo-card-price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .lo-card-price b { font-size: 20px; } .lo-card-price s { margin: 0; }
+.lo-card-price em { font-style: normal; font: 700 11.5px var(--font-b); color: #fff; background: #16a34a; border-radius: 999px; padding: 3px 8px; }
+.lo-card .lo-card-foot { padding: 10px 14px 14px; }
+.lo-card-wa { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; background: #16a34a; color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
+.lo-card-wa:hover { background: #15803d; } .lo-card.sold .lo-pic img { opacity: .6; }
+.lo-card .lo-go { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; background: transparent; color: var(--lo-fg); border: 1px solid var(--lo-line); }

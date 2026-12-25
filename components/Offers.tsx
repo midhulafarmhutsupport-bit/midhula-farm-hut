@@ -98,22 +98,22 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
       {rest.length > 0 && (
         <div className="lo-row">
           {rest.map((o) => {
-            const t = tags(o).slice(0, 2), b = offBadge(o);
+            const t = tags(o).slice(0, 3), b = offBadge(o);
             return (
               <article className={"lo-card" + (sold(o) ? " sold" : "")} key={o.id}>
-                <div className="lo-card-in">
-                  <div className="lo-card-txt">
-                    {(/[a-z]/i.test(o.badge) || b) && <span className="lo-tag">{b || o.badge}</span>}
-                    <h4>{o.title}</h4>
-                    {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}</div>}
-                  </div>
-                  <button type="button" className="lo-thumb" onClick={() => setBig(o)} aria-label={`Open ${o.title}`}>
-                    {o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={o.image} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{o.title.slice(0, 1)}</span>}
-                  </button>
+                <button type="button" className="lo-pic" onClick={() => setBig(o)} aria-label={`Open ${o.title}`}>
+                  {o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={o.image} alt={o.title} loading="lazy" decoding="async" /> : <span aria-hidden="true">{o.title.slice(0, 1)}</span>}
+                  {(/[a-z]/i.test(o.badge) || b) && <span className="lo-tag">{b || o.badge}</span>}
+                  {o.availability && <span className={"offer-av av-" + o.availability}>{AV[o.availability]}</span>}
+                </button>
+                <div className="lo-card-txt">
+                  <h4>{o.title}</h4>
+                  {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}{discount(o) > 0 && !b && <em>{discount(o)}% off</em>}</div>}
+                  {t.length > 0 && <div className="lo-card-chips">{t.map((c) => <span key={c.key}>{c.name}</span>)}</div>}
                 </div>
                 <div className="lo-card-foot">
-                  <div className="lo-card-chips">{t.map((c) => <span key={c.key}>{c.name}</span>)}</div>
-                  <button type="button" className="lo-go" onClick={() => setBig(o)} aria-label={`See ${o.title}`}>&rarr;</button>
+                  <a className="lo-card-wa" target="_blank" rel="noreferrer" href={href(o)} onClick={() => onOrder(o)}><WaGlyph size={16} />{sold(o) ? "Ask when back" : label}</a>
+                  <button type="button" className="lo-go" onClick={() => setBig(o)} aria-label={`See details of ${o.title}`}>&rarr;</button>
                 </div>
               </article>
             );
