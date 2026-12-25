@@ -739,3 +739,6 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 .ft-credit{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);text-align:center;font-size:12px;opacity:.8}.ft-credit a,.ft-credit b{color:inherit;font-weight:700}
 .ft-bottom .ft-credit{flex:0 0 100%;order:3;margin-top:4px;color:#8fa6c0}
 .skip-link{position:absolute;left:12px;top:-60px;z-index:200;background:#fff;color:#111;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.3)}.skip-link:focus{top:12px}
+/* the "View" button looks the same on fish, plants, food and accessories */
+.btn-plant, .btn-food, .btn-gear, :root[data-theme="dark"] .btn-food, :root[data-theme="dark"] .btn-gear { background: var(--panel); color: var(--fg); border: 1px solid var(--line); }
+.btn-plant:hover, .btn-food:hover, .btn-gear:hover, :root[data-theme="dark"] .btn-food:hover, :root[data-theme="dark"] .btn-gear:hover { border-color: var(--g); background: var(--g-light); color: var(--fg); }
