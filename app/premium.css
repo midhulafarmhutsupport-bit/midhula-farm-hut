@@ -745,3 +745,8 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 /* the "View" button follows the theme colour on fish, plants, food and accessories */
 .btn-fish, .btn-plant, .btn-food, .btn-gear, :root[data-theme="dark"] .btn-food, :root[data-theme="dark"] .btn-gear { background: var(--g-btn, var(--g)); color: #fff; border: 1px solid transparent; }
 .btn-fish:hover, .btn-plant:hover, .btn-food:hover, .btn-gear:hover, :root[data-theme="dark"] .btn-food:hover, :root[data-theme="dark"] .btn-gear:hover { background: var(--g-hover); color: #fff; border-color: transparent; }
+
+/* Card View button: same theme-coloured fill for every kind (beats the older .card .btn.btn-fish rule) */
+.card .btn.btn-fish, .card .btn.btn-plant, .card .btn.btn-food, .card .btn.btn-gear { background: var(--g-btn, var(--g)); color: #fff; border: 1px solid transparent; }
+.card .btn.btn-fish:hover, .card .btn.btn-plant:hover, .card .btn.btn-food:hover, .card .btn.btn-gear:hover { background: var(--g-hover); color: #fff; border-color: transparent; }
+.card .btn-fish svg { color: #fff; }
