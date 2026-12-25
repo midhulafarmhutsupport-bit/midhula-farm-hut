@@ -10,7 +10,7 @@ type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata(props: P): Promise<Metadata> {
   const { slug } = await props.params;
   const p = await getPage(slug);
-  return p ? { title: `${p.title} | Midhula Farm Hut`, description: p.body.replace(/[#\-\n]+/g, " ").slice(0, 150) } : {};
+  return p ? { title: `${p.title} | Midhula Farm Hut`, description: p.body.replace(/[#\-\n]+/g, " ").slice(0, 150), alternates: { canonical: `/p/${p.slug}` } } : {};
 }
 
 export default async function Page(props: P) {

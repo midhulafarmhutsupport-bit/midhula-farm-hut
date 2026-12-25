@@ -1,5 +1,7 @@
 import { offerImageUrl } from "@/lib/offerTypes";
 import Home from "@/components/Home";
+import type { Metadata } from "next";
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { loadPhotos, loadBackdrop, loadGallery } from "@/lib/photos";
 import { getContent } from "@/lib/content";
 import { getReviews } from "@/lib/reviews";

@@ -14,7 +14,7 @@ export async function generateMetadata(props: P): Promise<Metadata> {
   if (!p) return {};
   const desc = p.seo_description || p.excerpt || p.body.replace(/[#\-\n]+/g, " ").slice(0, 155);
   const img = coverUrl(p.cover_path);
-  return { title: `${p.seo_title || p.title} | Midhula Farm Hut`, description: desc, openGraph: { title: p.seo_title || p.title, description: desc, type: "article", ...(img ? { images: [img] } : {}) } };
+  return { title: `${p.seo_title || p.title} | Midhula Farm Hut`, description: desc, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { title: p.seo_title || p.title, description: desc, type: "article", ...(img ? { images: [img] } : {}) } };
 }
 
 export default async function Post(props: P) {

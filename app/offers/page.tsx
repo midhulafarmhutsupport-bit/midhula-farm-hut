@@ -7,7 +7,7 @@ import { getContent } from "@/lib/content";
 import Ticker from "@/components/Ticker";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Live offers | Midhula Farm Hut", description: "Limited time offers from Midhula Farm Hut. Order on WhatsApp." };
+export const metadata: Metadata = { title: "Live offers | Midhula Farm Hut", description: "Limited time offers from Midhula Farm Hut. Order on WhatsApp.", alternates: { canonical: "/offers" } };
 /** Every live offer in one list. Each card opens the offer's own page, which has the WhatsApp button. */
 export default async function AllOffers() {
   const [{ offers }, theme, { settings }] = await Promise.all([liveOffers(), siteTheme(), getContent()]);

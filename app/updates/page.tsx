@@ -5,7 +5,7 @@ import SiteTheme from "@/components/SiteTheme";
 import { UpdateCard } from "@/components/Updates";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Updates | Midhula Farm Hut", description: "New arrivals, farm news, videos and notices from Midhula Farm Hut." };
+export const metadata: Metadata = { title: "Updates | Midhula Farm Hut", description: "New arrivals, farm news, videos and notices from Midhula Farm Hut.", alternates: { canonical: "/updates" } };
 export default async function UpdatesPage() {
   const [all, theme] = await Promise.all([publicUpdates(60), siteTheme()]);
   const items = all.filter((u) => u.placements.includes("updates"));

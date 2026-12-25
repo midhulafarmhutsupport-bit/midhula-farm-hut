@@ -55,7 +55,7 @@ export default function HeroSlider({ hero, wa, onWa, preview }: { hero: Hero; wa
             <div className="hs-shade" style={{ opacity: s.overlay / 100, ...(s.ovc !== "#000000" ? { background: `linear-gradient(90deg, ${s.ovc} 0%, color-mix(in srgb, ${s.ovc} 55%, transparent) 55%, transparent 100%)` } : null) }} />
             <div className={"hs-copy al-" + s.align + " v-" + s.v}>
               {s.tag && <span className="hs-tag">{s.tag}</span>}
-              {s.title && (k === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>)}
+              {s.title && (k === 0 && !hero.aquarium ? <h1>{s.title}</h1> : <h2>{s.title}</h2>)}
               {s.sub && <p>{s.sub}</p>}
               {k === i && placed(s).some((x) => x.pos === "flow") && <div className="hs-btns">{placed(s).filter((x) => x.pos === "flow").map((x) => x.el)}</div>}
             </div>

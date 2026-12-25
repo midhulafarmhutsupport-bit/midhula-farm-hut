@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: "Midhula Farm Hut | Ornamental fish in Thrissur, Kerala",
   description: "Guppies, platies, swordtails, cichlids, shrimp, aquarium plants and fish food from Midhula Farm Hut, Nooluvally, Thrissur. Pick your fish and order on WhatsApp.",
-  alternates: { canonical: "/" },
   keywords: ["ornamental fish Kerala", "guppy fish Kerala", "aquarium fish Thrissur", "Midhula Farm Hut", "freshwater ornamental fish"],
   openGraph: { title: "Midhula Farm Hut", description: "Ornamental fish farm in Thrissur, Kerala. Order on WhatsApp.", type: "website", url: SITE, images: ["/logo.png"] },
   twitter: { card: "summary", title: "Midhula Farm Hut", description: "Ornamental fish farm in Thrissur, Kerala.", images: ["/logo.png"] },

@@ -4,7 +4,7 @@ import { siteTheme } from "@/lib/pages";
 import SiteTheme from "@/components/SiteTheme";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Blog | Midhula Farm Hut", description: "Care guides, aquarium setup tips, new arrivals and farm updates from Midhula Farm Hut." };
+export const metadata: Metadata = { title: "Blog | Midhula Farm Hut", description: "Care guides, aquarium setup tips, new arrivals and farm updates from Midhula Farm Hut.", alternates: { canonical: "/blog" } };
 
 export default async function BlogIndex() {
   const [posts, theme] = await Promise.all([publicPosts(), siteTheme()]);

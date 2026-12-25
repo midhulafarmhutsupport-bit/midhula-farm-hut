@@ -13,7 +13,7 @@ export async function generateMetadata(props: P): Promise<Metadata> {
   const u = await getUpdate((await props.params).slug);
   if (!u) return {};
   const desc = u.excerpt || u.body.replace(/[#\-\n]+/g, " ").slice(0, 155);
-  return { title: `${u.title} | Midhula Farm Hut`, description: desc, openGraph: { title: u.title, description: desc, ...(u.images[0] ? { images: [u.images[0]] } : {}) } };
+  return { title: `${u.title} | Midhula Farm Hut`, description: desc, alternates: { canonical: `/updates/${u.slug}` }, openGraph: { title: u.title, description: desc, ...(u.images[0] ? { images: [u.images[0]] } : {}) } };
 }
 export default async function UpdatePage(props: P) {
   const { slug } = await props.params;
