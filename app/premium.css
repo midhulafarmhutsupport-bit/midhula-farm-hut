@@ -750,3 +750,36 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 .card .btn.btn-fish, .card .btn.btn-plant, .card .btn.btn-food, .card .btn.btn-gear { background: var(--g-btn, var(--g)); color: #fff; border: 1px solid transparent; }
 .card .btn.btn-fish:hover, .card .btn.btn-plant:hover, .card .btn.btn-food:hover, .card .btn.btn-gear:hover { background: var(--g-hover); color: #fff; border-color: transparent; }
 .card .btn-fish svg { color: #fff; }
+
+/* offer fish tags: amount under/after the name */
+.lo-chips i, .lo-card-chips i { font-style: normal; font-weight: 700; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.12); font-size: .82em; white-space: nowrap; }
+
+/* ---- Footer: deep-blue aquarium seabed (water, light rays, sand, rocks, plants along the bottom and side edges) ---- */
+footer.ft, :root[data-theme] footer.ft { background:
+  radial-gradient(1100px 420px at 50% -12%, rgba(40,150,210,.30), transparent 65%),
+  linear-gradient(180deg, #0b2d52 0%, #082443 38%, #061a31 72%, #04101f 100%); }
+.ft-glow { inset: 0; height: auto; z-index: 0; background:
+  radial-gradient(circle at 8% 62%, rgba(190,235,255,.55) 0 1.5px, transparent 2.5px),
+  radial-gradient(circle at 12% 40%, rgba(190,235,255,.4) 0 1px, transparent 2px),
+  radial-gradient(circle at 17% 74%, rgba(190,235,255,.45) 0 2px, transparent 3px),
+  radial-gradient(circle at 90% 52%, rgba(190,235,255,.5) 0 1.5px, transparent 2.5px),
+  radial-gradient(circle at 94% 30%, rgba(190,235,255,.4) 0 1px, transparent 2px),
+  radial-gradient(circle at 86% 70%, rgba(190,235,255,.4) 0 2px, transparent 3px),
+  radial-gradient(circle at 30% 22%, rgba(150,215,255,.25) 0 1px, transparent 2px),
+  radial-gradient(circle at 70% 18%, rgba(150,215,255,.25) 0 1px, transparent 2px),
+  conic-gradient(from 168deg at 50% -18%, transparent 0 4deg, rgba(120,200,255,.13) 7deg, transparent 11deg, transparent 17deg, rgba(120,200,255,.10) 20deg, transparent 25deg, transparent 31deg, rgba(120,200,255,.12) 35deg, transparent 40deg, transparent 47deg, rgba(120,200,255,.09) 50deg, transparent 56deg, transparent 360deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, rgba(0,0,0,.5) 100%); mask-image: linear-gradient(180deg, #000 0%, #000 55%, rgba(0,0,0,.5) 100%); pointer-events: none; }
+footer.ft::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background:
+  radial-gradient(ellipse 62% 78% at 50% 46%, rgba(4,14,28,.92) 0%, rgba(4,14,28,.72) 55%, rgba(4,14,28,0) 100%),
+  url(/footer/seabed-left.svg) left bottom / 440px 280px no-repeat,
+  url(/footer/seabed-right.svg) right bottom / 440px 280px no-repeat,
+  url(/footer/seabed-sand.svg) left bottom / 400px 60px repeat-x; opacity: .96; }
+.ft-grid, .ft-bottom { z-index: 1; }
+footer.ft .ft-map { color: #c5d3e3; font-weight: 600; } footer.ft .ft-map:hover { color: #fff; }
+@media (max-width: 900px) { footer.ft::after { background:
+  radial-gradient(ellipse 80% 80% at 50% 44%, rgba(4,14,28,.94) 0%, rgba(4,14,28,.78) 60%, rgba(4,14,28,.1) 100%),
+  url(/footer/seabed-left.svg) left bottom / 260px 166px no-repeat,
+  url(/footer/seabed-right.svg) right bottom / 260px 166px no-repeat,
+  url(/footer/seabed-sand.svg) left bottom / 300px 45px repeat-x; } }
+@media (prefers-reduced-motion: no-preference) { .ft-glow { animation: ftRays 14s ease-in-out infinite alternate; } }
+@keyframes ftRays { from { opacity: .75; } to { opacity: 1; } }

@@ -25,6 +25,7 @@ import Offers from "./Offers";
 import { UpdatesSection, UpdateBanner, UpdatePopup } from "./Updates";
 import type { PublicUpdate } from "@/lib/updateTypes";
 import type { Offer } from "@/lib/offers";
+import { chipParts } from "@/lib/offerTypes";
 import { careFor } from "@/lib/care";
 import { kindOf, isFish, VIEW_LABEL } from "@/lib/kind";
 import ProductPreview from "./ProductPreview";
@@ -380,7 +381,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
           fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
           onFish={(sl) => { const p = products.find((x) => (x.slug ?? slugify(x.name)) === sl); if (p) pick(p, true); }}
-          href={(o) => { const names = o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hello Midhula Farm Hut, I am interested in the ${o.title}.${names.length ? " Products: " + names.join(", ") + "." : ""}${o.price ? " Offer price: " + o.price + "." : ""}${o.waText ? " " + o.waText : ""} Please confirm availability and delivery details. Offer link: ${origin}/#offers`); }} />}
+          href={(o) => { const names = o.chips.length ? o.chips.map((c) => { const t = chipParts(c); return t.qty ? `${t.name} (${t.qty})` : t.name; }) : o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hello Midhula Farm Hut, I am interested in the ${o.title}.${names.length ? " Products: " + names.join(", ") + "." : ""}${o.price ? " Offer price: " + o.price + "." : ""}${o.waText ? " " + o.waText : ""} Please confirm availability and delivery details. Offer link: ${origin}/#offers`); }} />}
         <UpdatesSection items={updates.filter((u) => u.placements.includes("home")).slice(0, 4)} />
 
         <section className="cats wrap" aria-labelledby="cats-h">

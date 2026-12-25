@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { offBadge, pctOff, saved, type Offer } from "@/lib/offerTypes";
+import { offBadge, pctOff, saved, chipParts, type Offer } from "@/lib/offerTypes";
 import type { LiveStyle } from "@/lib/liveStyle";
 import LiveBadge from "./LiveBadge";
 import { WaGlyph } from "./SocialIcon";
@@ -65,7 +65,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
       {discount(o) > 0 && <span className="offer-off">{discount(o)}% off</span>}
     </div>
   );
-  const tags = (o: Offer) => (o.chips.length ? o.chips.map((c) => ({ key: c, name: c, slug: "" })) : fishFor(o).map((f) => ({ key: f.slug, name: f.name, slug: f.slug })));
+  const tags = (o: Offer) => (o.chips.length ? o.chips.map((c) => ({ key: c, name: chipParts(c).name, qty: chipParts(c).qty, slug: "" })) : fishFor(o).map((f) => ({ key: f.slug, name: f.name, qty: "", slug: f.slug })));
   const sold = (o: Offer) => o.availability === "sold_out";
   const fb = offBadge(feat), ft = tags(feat);
   return (
@@ -86,7 +86,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
           <span className="lo-kicker">{/[a-z]/i.test(feat.badge) ? feat.badge : "Limited time offer"}</span>
           <h3>{feat.title}</h3>
           {feat.body && <p className="lo-body">{feat.body}</p>}
-          {ft.length > 0 && <div className="lo-chips" aria-label="Included">{ft.map((c) => c.slug ? <button type="button" key={c.key} onClick={() => onFish(c.slug)}>{c.name}</button> : <span key={c.key}>{c.name}</span>)}</div>}
+          {ft.length > 0 && <div className="lo-chips" aria-label="Included">{ft.map((c) => c.slug ? <button type="button" key={c.key} onClick={() => onFish(c.slug)}>{c.name}{c.qty && <i>{c.qty}</i>}</button> : <span key={c.key}>{c.name}{c.qty && <i>{c.qty}</i>}</span>)}</div>}
           {feat.highlights.length > 0 && <div className="lo-stats">{feat.highlights.map((h, i) => <div key={i}><b>{h.v}</b><span>{h.l}</span></div>)}</div>}
           <div className="lo-buy">
             {(feat.price || feat.original) && <div className="lo-price">{fb && <em>{fb}</em>}<div>{feat.price && <b>{feat.price}</b>}{feat.original && <s>{feat.original}</s>}{feat.showDiscount && saved(feat) > 0 && <small>You save ₹{saved(feat)}</small>}</div></div>}
@@ -109,7 +109,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
                 <div className="lo-card-txt">
                   <h4>{o.title}</h4>
                   {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}{discount(o) > 0 && !b && <em>{discount(o)}% off</em>}</div>}
-                  {t.length > 0 && <div className="lo-card-chips">{t.map((c) => <span key={c.key}>{c.name}</span>)}</div>}
+                  {t.length > 0 && <div className="lo-card-chips">{t.map((c) => <span key={c.key}>{c.name}{c.qty && <i>{c.qty}</i>}</span>)}</div>}
                 </div>
                 <div className="lo-card-foot">
                   <a className="lo-card-wa" target="_blank" rel="noreferrer" href={href(o)} onClick={() => onOrder(o)}><WaGlyph size={16} />{sold(o) ? "Ask when back" : label}</a>

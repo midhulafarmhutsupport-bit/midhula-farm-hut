@@ -1,4 +1,5 @@
 "use client";
+import ChipEditor from "./ChipEditor";
 import { saveOffer } from "@/app/admin/actions";
 import type { OfferRow } from "@/lib/offerTypes";
 import OfferImage from "./OfferImage";
@@ -32,7 +33,7 @@ export default function OfferForm({ o, fish }: { o?: OfferRow; fish: FishOpt[] }
       <div style={{ display: "grid", gap: 10 }}>
         <b>Big card details (shown when this is the featured offer)</b>
         <label>Four small boxes, one per line as &ldquo;big text | small text&rdquo;<textarea name="highlights_text" rows={4} maxLength={400} defaultValue={(o?.highlights as { v: string; l: string }[] | undefined)?.map((h) => `${h.v} | ${h.l}`).join("\n") ?? ""} placeholder={"6 | Babies\n3 | Varieties\n1 Inch | Size\nHealthy | & Active"} /></label>
-        <label>Product tags, separated by commas (leave empty to use the fish chosen below)<input name="chips_text" maxLength={300} defaultValue={(o?.chips as string[] | undefined)?.join(", ") ?? ""} placeholder="Turquoise Blue Jewel, Red Jewel, Rainbow Cichlid" /></label>
+        <ChipEditor initial={(o?.chips as string[] | undefined) ?? []} />
         <label>Discount badge words (leave empty to work it out from the prices)<input name="badge_text" maxLength={20} defaultValue={o?.badge_text ?? ""} placeholder="₹100 OFF" /></label>
         <label className="inl"><input type="checkbox" name="show_discount" defaultChecked={o ? o.show_discount !== false : true} /> Show the discount percentage automatically (from offer and original price)</label>
         <label className="inl"><input type="checkbox" name="show_countdown" defaultChecked={o ? o.show_countdown !== false : true} /> Show &ldquo;Offer ends in&rdquo; countdown (needs an end date)</label>
@@ -44,7 +45,7 @@ export default function OfferForm({ o, fish }: { o?: OfferRow; fish: FishOpt[] }
       <p style={{ margin: 0, display: "flex", gap: 16, flexWrap: "wrap" }}>
         <label className="inl"><input type="checkbox" name="active" defaultChecked={o ? o.active : true} /> ON (untick to pause)</label>
         <label className="inl"><input type="checkbox" name="draft" defaultChecked={o?.draft} /> Draft (not public yet)</label>
-        <label className="inl"><input type="checkbox" name="in_ticker" defaultChecked={o?.in_ticker} /> Show in the moving bar</label>
+        <label className="inl"><input type="checkbox" name="in_ticker" defaultChecked={o?.in_ticker} /> Show this offer in the top moving bar (untick to hide it there)</label>
         <label className="inl"><input type="checkbox" name="pinned" defaultChecked={o?.pinned} /> Put first</label>
       </p>
       <div><button type="submit">{o ? "Save changes" : "Add offer"}</button></div>
