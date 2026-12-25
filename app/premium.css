@@ -754,17 +754,17 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 /* offer fish tags: amount under/after the name */
 .lo-chips i, .lo-card-chips i { font-style: normal; font-weight: 700; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.12); font-size: .82em; white-space: nowrap; }
 
-/* ---- Footer: planted-aquarium seabed picture (public/footer/seabed-*.webp) ---- */
-footer.ft, :root[data-theme] footer.ft { --sea-h: 235px; padding-bottom: calc(var(--sea-h) * .62); background:
-  linear-gradient(180deg, rgba(4,16,32,.94) 0%, rgba(4,16,32,.86) calc(100% - var(--sea-h) - 40px), rgba(4,16,32,.42) calc(100% - var(--sea-h) * .55), rgba(4,16,32,0) 100%),
-  linear-gradient(90deg, rgba(4,16,32,.62) 0%, rgba(4,16,32,0) 22%, rgba(4,16,32,0) 78%, rgba(4,16,32,.62) 100%),
+/* ---- Footer: the aquarium picture IS the footer background (one unified section) ---- */
+footer.ft, :root[data-theme] footer.ft { padding-bottom: 0; background:
+  linear-gradient(180deg, rgba(4,16,32,.88) 0%, rgba(4,16,32,.78) 55%, rgba(4,16,32,.6) 100%),
   url(/footer/seabed-desktop.webp) center bottom / cover no-repeat, #061a31; }
 .ft-glow { display: none; }
 footer.ft::after { content: none; }
-.ft-grid, .ft-bottom { z-index: 1; }
+.ft-grid, .ft-bottom { position: relative; z-index: 1; }
 footer.ft .ft-map { color: #c5d3e3; font-weight: 600; } footer.ft .ft-map:hover { color: #fff; }
-footer.ft .ft-bottom p, footer.ft .ft-credit { text-shadow: 0 1px 6px rgba(2,10,20,.9); }
-@media (max-width: 900px) { footer.ft, :root[data-theme] footer.ft { --sea-h: 190px; padding-bottom: calc(var(--sea-h) * .55); background:
-  linear-gradient(180deg, rgba(4,16,32,.95) 0%, rgba(4,16,32,.9) calc(100% - var(--sea-h) - 20px), rgba(4,16,32,.4) calc(100% - var(--sea-h) * .5), rgba(4,16,32,0) 100%),
-  url(/footer/seabed-mobile.webp) center bottom / 100% auto no-repeat, #061a31; } }
-@media (min-width: 901px) { footer.ft, :root[data-theme] footer.ft { --sea-h: clamp(240px, 24vw, 340px); } }
+footer.ft .ft-bottom p, footer.ft .ft-credit, footer.ft .ft-credit a, footer.ft .ft-credit b { color: #d5e3f2; text-shadow: 0 1px 6px rgba(2,10,20,.95); opacity: 1; }
+footer.ft .ft-bottom p { color: #b9cbe0; }
+@media (max-width: 900px) { footer.ft, :root[data-theme] footer.ft { background:
+  radial-gradient(ellipse 45% 22% at 50% 100%, rgba(4,16,32,.55), rgba(4,16,32,0)),
+  linear-gradient(180deg, rgba(4,16,32,.9) 0%, rgba(4,16,32,.8) 62%, rgba(4,16,32,.55) 100%),
+  url(/footer/seabed-mobile.webp) center bottom / cover no-repeat, #061a31; } }
