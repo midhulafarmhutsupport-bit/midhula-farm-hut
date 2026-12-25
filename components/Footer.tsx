@@ -29,6 +29,7 @@ export default function Footer({ logo, explore, policies, phoneTxt, waHref, onWa
       </div>
       <div className="wrap ft-bottom">
         <p>&copy; <span suppressHydrationWarning>{year}</span> Midhula Farm Hut. All rights reserved.</p>
+        {soc.credit.on && soc.credit.name && <p className="ft-credit">{soc.credit.lead} {soc.credit.url ? <a href={soc.credit.url} target="_blank" rel="noreferrer">{soc.credit.name}</a> : <b>{soc.credit.name}</b>}</p>}
         <p className="ft-ai"><span aria-hidden="true">✦</span> All pictures on this website are AI-generated illustrations.</p>
       </div>
     </footer>

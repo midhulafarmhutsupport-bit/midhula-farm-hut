@@ -6,8 +6,8 @@ import { kindOf, KIND_NAME } from "@/lib/kind";
 
 type Fact = [string, string];
 /** One preview for plants, fish food and accessories (fish use the aquarium). Content depends on the category only. */
-export default function ProductPreview({ p, images, price, avail, orderHref, orderLabel, onOrder, onClose, facts = [], level, tips = [], note }: {
-  p: Product; images: string[]; price: React.ReactNode; avail: string | null; orderHref: string; orderLabel: string; onOrder: () => void; onClose: () => void; facts?: Fact[]; level?: string; tips?: string[]; note?: string;
+export default function ProductPreview({ p, images, price, avail, orderHref, orderLabel, onOrder, onClose, facts = [], level, tips = [], related = [], onRelated, note }: {
+  p: Product; images: string[]; price: React.ReactNode; avail: string | null; orderHref: string; orderLabel: string; onOrder: () => void; onClose: () => void; facts?: Fact[]; level?: string; tips?: string[]; related?: string[]; onRelated?: (name: string) => void; note?: string;
 }) {
   const [i, setI] = useState(0);
   const kind = kindOf(p.cat), n = images.length;
@@ -43,6 +43,7 @@ export default function ProductPreview({ p, images, price, avail, orderHref, ord
           {rows.length > 0 && <dl className="pv-facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
           {kind === "gear" && p.specs && <div className="pv-specs"><h3>Specifications</h3><ul>{p.specs.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => <li key={l}>{l}</li>)}</ul></div>}
           {tips.length > 0 && <div className="pv-specs"><h3>Care tips</h3><ul>{tips.map((t) => <li key={t}>{t}</li>)}</ul><small className="pv-gen">Typical care for this kind of fish, not a promise about one fish.</small></div>}
+          {related.length > 0 && <div className="pv-rel"><h3>More from this group</h3><div>{related.map((n) => <button key={n} type="button" onClick={() => onRelated?.(n)}>{n}</button>)}</div></div>}
           {note && <p className="pv-note">{note}</p>}
           <a className="btn btn-wa pv-order" href={orderHref} target="_blank" rel="noreferrer" onClick={onOrder}><WaGlyph size={16} />{orderLabel}</a>
         </div>

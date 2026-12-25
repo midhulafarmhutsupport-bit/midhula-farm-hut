@@ -69,6 +69,16 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
               ))}
               <label htmlFor="s-posts">Instagram posts (optional, e.g. 1,560+)</label>
               <input id="s-posts" name="posts_count" defaultValue={soc.posts} maxLength={12} style={{ width: "100%", maxWidth: 220 }} />
+              <fieldset style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 12, margin: 0, display: "grid", gap: 8 }}>
+                <legend><b>Developer credit (bottom of the footer)</b></legend>
+                <label><input type="checkbox" name="credit_on" defaultChecked={soc.credit.on} /> Show the credit line</label>
+                <label htmlFor="s-cl">Small text before the name</label>
+                <input id="s-cl" name="credit_lead" defaultValue={soc.credit.lead} maxLength={60} style={{ width: "100%" }} />
+                <label htmlFor="s-cn">Company name</label>
+                <input id="s-cn" name="credit_name" defaultValue={soc.credit.name} maxLength={60} style={{ width: "100%" }} />
+                <label htmlFor="s-cu">Company website (optional, opens in a new tab)</label>
+                <input id="s-cu" name="credit_url" defaultValue={soc.credit.url} maxLength={300} inputMode="url" placeholder="https://…" style={{ width: "100%" }} />
+              </fieldset>
               <div className="adm-set-save"><button type="submit">Save social media</button></div>
             </div>
           </div>

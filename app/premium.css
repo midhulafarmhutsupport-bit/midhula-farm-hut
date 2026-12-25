@@ -731,3 +731,10 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 .lo-card-wa { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; background: #16a34a; color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
 .lo-card-wa:hover { background: #15803d; } .lo-card.sold .lo-pic img { opacity: .6; }
 .lo-card .lo-go { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 12px; background: transparent; color: var(--lo-fg); border: 1px solid var(--lo-line); }
+
+.cat-go { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--g); }
+.shop-clear { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--fg); font-weight: 600; cursor: pointer; } .shop-clear:hover { border-color: var(--g); color: var(--g); }
+.grid .empty { grid-column: 1 / -1; text-align: center; padding: 28px 12px; color: var(--muted); display: grid; gap: 12px; justify-items: center; }
+.pv-rel h3{font-size:14px;margin:10px 0 6px}.pv-rel div{display:flex;flex-wrap:wrap;gap:8px}.pv-rel button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font-weight:600;cursor:pointer}.pv-rel button:hover{border-color:var(--g);color:var(--g)}
+.ft-credit{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);text-align:center;font-size:12px;opacity:.8}.ft-credit a,.ft-credit b{color:inherit;font-weight:700}
+.ft-bottom .ft-credit{flex:0 0 100%;order:3;margin-top:4px;color:#8fa6c0}

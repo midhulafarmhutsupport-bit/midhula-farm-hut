@@ -1,7 +1,9 @@
 import { SOCIAL } from "./social";
 export type SocialKey = "instagram" | "youtube" | "facebook" | "threads";
 export type SocialItem = { url: string; count: string };
-export type SocialCfg = Record<SocialKey, SocialItem> & { posts: string };
+export type Credit = { on: boolean; lead: string; name: string; url: string };
+export type SocialCfg = Record<SocialKey, SocialItem> & { posts: string; credit: Credit };
+export const CREDIT_DEFAULT: Credit = { on: true, lead: "Website Designed & Developed by", name: "Zoraak Technologies", url: "" };
 export const SOCIAL_KEYS: SocialKey[] = ["instagram", "youtube", "facebook", "threads"];
 export const SOCIAL_LABEL: Record<SocialKey, string> = { instagram: "Instagram", youtube: "YouTube", facebook: "Facebook", threads: "Threads" };
 export const SOCIAL_NOUN: Record<SocialKey, string> = { instagram: "followers", youtube: "subscribers", facebook: "followers", threads: "followers" };
@@ -17,7 +19,7 @@ export const COUNT_RE = /^[0-9][0-9.,]*\s?[KkMm]?\+?$/;
 /** Starting values are the farm's own links and the numbers the site already showed. Admin → Settings changes them. */
 export const SOCIAL_DEFAULT: SocialCfg = {
   instagram: { url: SOCIAL.instagram, count: "28.7K+" }, youtube: { url: SOCIAL.youtube, count: "75K+" },
-  facebook: { url: SOCIAL.facebook, count: "" }, threads: { url: SOCIAL.threads, count: "" }, posts: "1,560+",
+  facebook: { url: SOCIAL.facebook, count: "" }, threads: { url: SOCIAL.threads, count: "" }, posts: "1,560+", credit: CREDIT_DEFAULT,
 };
 const T = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f<>"]/g, "").trim().slice(0, n);
 export function cleanSocial(raw: unknown, legacyYoutube?: string | null): SocialCfg {
@@ -31,5 +33,7 @@ export function cleanSocial(raw: unknown, legacyYoutube?: string | null): Social
   }
   const posts = o ? T(o.posts, 12) : SOCIAL_DEFAULT.posts;
   out.posts = COUNT_RE.test(posts) ? posts : "";
+  const c = (o?.credit ?? null) as Record<string, unknown> | null, url = c ? T(c.url, 300) : "";
+  out.credit = c ? { on: c.on !== false, lead: T(c.lead, 60) || CREDIT_DEFAULT.lead, name: T(c.name, 60) || CREDIT_DEFAULT.name, url: /^https:\/\/\S+$/.test(url) ? url : "" } : CREDIT_DEFAULT;
   return out;
 }

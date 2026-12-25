@@ -391,7 +391,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               return (
                 <button key={c.key} type="button" className="cat-card" onClick={() => { setShopCat(c.key); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>
                   <div className={"cat-art" + (darkPic(rep) ? " dark" : "")}><Pic p={rep} photos={photos} /></div>
-                  <b>{c.label}</b><small>{c.blurb} &middot; {counts[c.key]} {counts[c.key] === 1 ? "item" : "items"}</small>
+                  <b>{c.label}</b><small>{c.blurb} &middot; {counts[c.key]} {counts[c.key] === 1 ? "item" : "items"}</small><span className="cat-go" aria-hidden="true">Explore &rarr;</span>
                 </button>
               );
             })}
@@ -409,6 +409,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               <select value={shopCat} onChange={(e) => { setShopCat(e.target.value); setPage(1); }}><option value="All">All Categories</option>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
             <label className="sel"><span className="sr">Sort</span>
               <select value={sort} onChange={(e) => { setSort(e.target.value as typeof sort); setPage(1); }}><option value="new">Sort: Newest</option><option value="name">Name: A to Z</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></label>
+            {(shopCat !== "All" || sort !== "new") && <button type="button" className="shop-clear" onClick={() => { setShopCat("All"); setSort("new"); setPage(1); }}>Clear filters</button>}
             <div className="vw" role="group" aria-label="Layout">
               <button type="button" className={view === "grid" ? "on" : ""} aria-pressed={view === "grid"} onClick={() => setView("grid")} aria-label="Grid view"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg></button>
               <button type="button" className={view === "list" ? "on" : ""} aria-pressed={view === "list"} onClick={() => setView("list")} aria-label="List view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
@@ -446,7 +447,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               </article>
               );
             })}
-            {!shop.length && <p className="empty">Nothing matches that search. Try another word.</p>}
+            {!shop.length && <p className="empty">Nothing matches that filter. <button type="button" className="shop-clear" onClick={() => { setShopCat("All"); setSort("new"); setPage(1); }}>Show everything</button></p>}
           </div>
           {shopPages > 1 && (
             <nav className="pager" aria-label="Catalogue pages">
@@ -545,7 +546,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       </main>
 
       {prev && (() => { const k = slugify(prev.name), imgs = Array.from(new Set([...(prev.imgs ?? []), ...(prev.img ? [prev.img] : []), ...(gallery[k] ?? []), ...(photos[k] ? [photos[k].src] : [])])); const c = careFor(prev);
-        return <ProductPreview p={prev} images={imgs} price={<><Price p={prev} show={showP} v={varOf(prev)} /><VariantPicker p={prev} value={varOf(prev)} onChange={(n) => setVsel((m) => ({ ...m, [prev.name]: n }))} />{qtyPick(prev)}</>} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? (c.facts as [string, string][]) : []} level={c?.level} tips={c?.tips} note={(() => { const n = updates.find((u) => u.placements.includes("product") && u.productSlug === (prev.slug ?? slugify(prev.name))); return n ? "News: " + n.title : undefined; })()} />; })()}
+        return <ProductPreview p={prev} images={imgs} price={<><Price p={prev} show={showP} v={varOf(prev)} /><VariantPicker p={prev} value={varOf(prev)} onChange={(n) => setVsel((m) => ({ ...m, [prev.name]: n }))} />{qtyPick(prev)}</>} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? (c.facts as [string, string][]) : []} level={c?.level} tips={c?.tips} related={PRODUCTS.filter((x) => x.cat === prev.cat && x.name !== prev.name && !x.mix).slice(0, 4).map((x) => x.name)} onRelated={(n) => { const x = PRODUCTS.find((y) => y.name === n); if (x) setPrev(x); }} note={(() => { const n = updates.find((u) => u.placements.includes("product") && u.productSlug === (prev.slug ?? slugify(prev.name))); return n ? "News: " + n.title : undefined; })()} />; })()}
       <UpdatePopup u={updates.find((u) => u.placements.includes("popup"))} />
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}
       <Footer logo={logo} social={settings.social} phoneTxt={phoneTxt} waHref={wa("Hi Midhula Farm Hut")} onWa={() => track(null, "footer")}

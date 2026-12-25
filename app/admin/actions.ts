@@ -911,6 +911,9 @@ export async function saveSocial(f: FormData) {
   const posts = str(f, "posts_count", 12);
   if (posts && !COUNT_RE.test(posts)) return back(R, "Posts: write the number like 1,560+", true);
   out.posts = posts;
+  const cUrl = str(f, "credit_url", 300);
+  if (cUrl && !/^https:\/\/\S+$/.test(cUrl)) return back(R, "Developer credit: the website link must start with https://", true);
+  out.credit = { on: f.get("credit_on") === "on", lead: str(f, "credit_lead", 60), name: str(f, "credit_name", 60), url: cUrl };
   const { error } = await userClient().from("settings").update({ social: out, updated_by: me.id }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
