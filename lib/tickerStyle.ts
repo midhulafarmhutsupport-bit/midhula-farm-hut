@@ -2,7 +2,7 @@
 export type TickerStyle = {
   dir: "ltr" | "rtl"; speed: "slow" | "normal" | "fast";
   font: "body" | "display" | "serif" | "mono" | "script" | "poppins" | "inter" | "roboto" | "system"; size: "s" | "m" | "l"; weight: "500" | "700" | "800"; upper: boolean;
-  text: string; bg1: string; bg2: string; border: string; borderW: 0 | 1 | 2 | 3; borderStyle: "solid" | "dashed" | "dotted" | "double" | "glow";
+  text: string; bg1: string; bg2: string; bgMid: string; border: string; border2: string; borderW: 0 | 1 | 2 | 3; borderStyle: "solid" | "dashed" | "dotted" | "double" | "glow";
   blink: "none" | "soft" | "flash" | "glow"; icon: "star" | "dot" | "fish" | "none";
   mode: "scroll" | "static" | "rotate"; rotateSecs: number; align: "left" | "center" | "right"; letter: number; lh: number; barH: number; pad: number; sticky: boolean; pauseHover: boolean; onMobile: boolean; onDesktop: boolean;
   msgs: { text: string; href: string; icon: string; tab: boolean; on: boolean }[]; // extra messages typed here (the Settings announcement and offers still run too)
@@ -11,7 +11,7 @@ export type TickerStyle = {
 };
 export const TICKER_DEFAULT: TickerStyle = {
   dir: "ltr", speed: "slow", font: "body", size: "s", weight: "500", upper: false,
-  text: "#ffffff", bg1: "#0a6fa3", bg2: "#0a6fa3", border: "#d92383", borderW: 0, borderStyle: "solid", blink: "none", icon: "none",
+  text: "#ffffff", bg1: "#0a6fa3", bg2: "#0a6fa3", bgMid: "", border: "#d92383", border2: "", borderW: 0, borderStyle: "solid", blink: "none", icon: "none",
   mode: "scroll", rotateSecs: 4, align: "center", letter: 0, lh: 1.4, barH: 0, pad: 0, sticky: true, pauseHover: true, onMobile: true, onDesktop: true,
   msgs: [], start: "", end: "", pages: "home",
 };
@@ -36,6 +36,19 @@ export const TICKER_PRESETS: { name: string; s: Partial<TickerStyle> }[] = [
   { name: "Sunset coral", s: { text: "#ffffff", bg1: "#e0533d", bg2: "#c13c2b", border: "#ffd0c4", borderW: 0, borderStyle: "solid", blink: "none", upper: false, weight: "700" } },
   { name: "Luxury dark", s: { text: "#dfe3ee", bg1: "#0d1018", bg2: "#121722", border: "#283046", borderW: 1, borderStyle: "solid", blink: "none", upper: false, weight: "500" } },
 ];
+/** Famous gradients: background (left, optional middle, right) and a matching gradient border. */
+export const TICKER_GRADIENTS: { name: string; s: Partial<TickerStyle> }[] = [
+  { name: "Instagram", s: { text: "#ffffff", bg1: "#833ab4", bgMid: "#fd1d1d", bg2: "#fcb045", border: "#fcb045", border2: "#833ab4" } },
+  { name: "Sunset", s: { text: "#ffffff", bg1: "#ff512f", bgMid: "", bg2: "#dd2476", border: "#ffb199", border2: "#ff0844" } },
+  { name: "Ocean", s: { text: "#ffffff", bg1: "#2193b0", bgMid: "", bg2: "#6dd5ed", border: "#6dd5ed", border2: "#2193b0" } },
+  { name: "Aurora", s: { text: "#ffffff", bg1: "#00c6ff", bgMid: "", bg2: "#0072ff", border: "#00c6ff", border2: "#0072ff" } },
+  { name: "Mint fresh", s: { text: "#06210f", bg1: "#11998e", bgMid: "", bg2: "#38ef7d", border: "#38ef7d", border2: "#11998e" } },
+  { name: "Royal purple", s: { text: "#ffffff", bg1: "#4e54c8", bgMid: "", bg2: "#8f94fb", border: "#8f94fb", border2: "#4e54c8" } },
+  { name: "Gold rush", s: { text: "#2a1b00", bg1: "#f7971e", bgMid: "", bg2: "#ffd200", border: "#7a5200", border2: "#f7971e" } },
+  { name: "Cotton candy", s: { text: "#3a0a2a", bg1: "#ff9a9e", bgMid: "", bg2: "#fad0c4", border: "#ff6a88", border2: "#ff99ac" } },
+  { name: "Midnight", s: { text: "#ffffff", bg1: "#0f2027", bgMid: "#203a43", bg2: "#2c5364", border: "#6dd5ed", border2: "#2c5364" } },
+  { name: "Pink to orange", s: { text: "#ffffff", bg1: "#ee0979", bgMid: "", bg2: "#ff6a00", border: "#ffd0c4", border2: "#ee0979" } },
+];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const num = (v: unknown, lo: number, hi: number, d: number) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.round(n * 10) / 10)) : d; };
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (typeof v === "string" && (ok as readonly string[]).includes(v) ? (v as T) : d);
@@ -47,7 +60,7 @@ export function cleanTicker(raw: unknown): TickerStyle {
     dir: pick(r.dir, ["ltr", "rtl"], D.dir), speed: pick(r.speed, ["slow", "normal", "fast"], D.speed),
     font: pick(r.font, ["body", "display", "serif", "mono", "script", "poppins", "inter", "roboto", "system"], D.font), size: pick(r.size, ["s", "m", "l"], D.size),
     weight: pick(r.weight, ["500", "700", "800"], D.weight), upper: r.upper === true,
-    text: hex(r.text, D.text), bg1: hex(r.bg1, D.bg1), bg2: hex(r.bg2, D.bg2), border: hex(r.border, D.border),
+    text: hex(r.text, D.text), bg1: hex(r.bg1, D.bg1), bg2: hex(r.bg2, D.bg2), bgMid: hex(r.bgMid, ""), border: hex(r.border, D.border), border2: hex(r.border2, ""),
     borderW: (w === 0 || w === 1 || w === 2 || w === 3 ? w : D.borderW) as 0 | 1 | 2 | 3,
     borderStyle: pick(r.borderStyle, ["solid", "dashed", "dotted", "double", "glow"], D.borderStyle),
     blink: pick(r.blink, ["none", "soft", "flash", "glow"], D.blink), icon: r.icon === "star" || r.icon === "fish" ? r.icon : "none", // the old automatic dot is gone: only an icon you choose is shown

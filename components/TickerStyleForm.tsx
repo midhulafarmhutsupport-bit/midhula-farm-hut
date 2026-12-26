@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { saveTickerStyle } from "@/app/admin/actions";
-import { TICKER_DEFAULT, TICKER_FONTS, TICKER_PRESETS, TEXT_COLOURS, contrast, normHex, cleanTicker, tickerMsgItems, type TickerStyle } from "@/lib/tickerStyle";
+import { TICKER_DEFAULT, TICKER_FONTS, TICKER_PRESETS, TICKER_GRADIENTS, TEXT_COLOURS, contrast, normHex, cleanTicker, tickerMsgItems, type TickerStyle } from "@/lib/tickerStyle";
 import Ticker from "./Ticker";
 
 const SAMPLE = [{ text: "Combo offer: 6 cichlid babies only ₹499", href: "#" }, { text: "New guppies arrived. Ask for today's price", href: "#" }];
@@ -97,6 +97,10 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
           <small className="adm-muted" style={{ alignSelf: "center" }}>Quick looks:</small>
           {TICKER_PRESETS.map((p) => <button key={p.name} type="button" className="sec sm" onClick={() => { setS({ ...s, ...p.s }); if (p.s.text) setHexIn(p.s.text); setMsg(""); }}>{p.name}</button>)}
         </div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "0 0 12px" }}>
+          <small className="adm-muted" style={{ alignSelf: "center" }}>Famous gradients:</small>
+          {TICKER_GRADIENTS.map((p) => <button key={p.name} type="button" className="sec sm" style={{ background: `linear-gradient(90deg, ${p.s.bg1}, ${p.s.bgMid ? p.s.bgMid + ", " : ""}${p.s.bg2})`, color: p.s.text, border: "2px solid transparent", borderImage: `linear-gradient(90deg, ${p.s.border}, ${p.s.border2}) 1`, borderRadius: 0 }} onClick={() => { setS({ ...s, ...p.s, borderW: s.borderW || 2, borderStyle: "solid", blink: "none" }); if (p.s.text) setHexIn(p.s.text); setMsg(""); }}>{p.name}</button>)}
+        </div>
         <fieldset className="tk-text" style={{ border: 0, padding: 0, margin: "0 0 14px" }}>
           <legend style={{ fontWeight: 700, marginBottom: 6 }}>Text colour <span className="tk-hex">{s.text.toUpperCase()}</span></legend>
           <div className="tk-sw" role="radiogroup" aria-label="Text colour presets">
@@ -118,7 +122,7 @@ export default function TickerStyleForm({ initial, announcement, embedded }: { i
           </p>
         </fieldset>
         <div className="adm-tkgrid" style={grid}>
-          {col("bg1", "Background (left)")}{col("bg2", "Background (right)")}{col("border", "Border colour")}
+          {col("bg1", "Background (left)")}{s.bgMid ? <label>Background (middle)<span style={{ display: "flex", gap: 6 }}><input type="color" value={s.bgMid} onChange={(e) => set("bgMid", e.target.value)} style={{ padding: 2, height: 40, flex: 1 }} /><button type="button" className="sec sm" onClick={() => set("bgMid", "")}>&times;</button></span></label> : <label>Background (middle)<button type="button" className="sec" style={{ height: 40 }} onClick={() => set("bgMid", s.bg1)}>+ Add a middle colour</button></label>}{col("bg2", "Background (right)")}{col("border", "Border colour")}{s.border2 ? <label>Border colour 2 (gradient)<span style={{ display: "flex", gap: 6 }}><input type="color" value={s.border2} onChange={(e) => set("border2", e.target.value)} style={{ padding: 2, height: 40, flex: 1 }} /><button type="button" className="sec sm" onClick={() => set("border2", "")}>&times;</button></span></label> : <label>Border gradient<button type="button" className="sec" style={{ height: 40 }} onClick={() => set("border2", s.border)}>+ Add 2nd border colour</button></label>}
           {sel("borderW", "Border thickness", [["0", "No border"], ["1", "Thin"], ["2", "Medium"], ["3", "Thick"]])}
           {sel("borderStyle", "Border style", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["double", "Double"], ["glow", "Glowing"]])}
         </div>

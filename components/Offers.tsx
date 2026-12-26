@@ -78,7 +78,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
         <a className="lo-all" href="/offers">View all offers <span aria-hidden="true">&rarr;</span></a>
       </div>
       <article className={"lo-feat" + (sold(feat) ? " sold" : "")}>
-        <button type="button" className="lo-poster" onClick={() => setBig(feat)} aria-label={`Open ${feat.title}`}>
+        <button type="button" className={"lo-poster" + (feat.video ? " has-v" : "")} style={feat.image && !feat.video ? ({ "--bgi": `url("${feat.image}")` } as React.CSSProperties) : undefined} onClick={() => setBig(feat)} aria-label={`Open ${feat.title}`}>
           {feat.video ? <Clip src={feat.video} poster={feat.image} /> : feat.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={feat.image} alt={feat.title} loading="lazy" decoding="async" /> : <span className="lo-noimg" aria-hidden="true">{feat.title}</span>}
           {feat.availability && <span className={"offer-av av-" + feat.availability}>{AV[feat.availability]}</span>}
         </button>
@@ -125,7 +125,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
         <div className="offer-lb" role="dialog" aria-modal="true" aria-label={big.title} onClick={() => setBig(null)}>
           <div className="offer-dt" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="lb-x" onClick={() => setBig(null)} aria-label="Close">&times;</button>
-            {(big.image || big.video) && <div className="offer-dt-media">{big.video
+            {(big.image || big.video) && <div className={"offer-dt-media" + (big.video ? " has-v" : "")} style={big.image && !big.video ? ({ "--bgi": `url("${big.image}")` } as React.CSSProperties) : undefined}>{big.video
               // eslint-disable-next-line jsx-a11y/media-has-caption
               ? <video src={big.video} poster={big.image ?? undefined} controls playsInline preload="metadata" />
               : /* eslint-disable-next-line @next/next/no-img-element */ <img src={big.image!} alt={big.title} />}</div>}

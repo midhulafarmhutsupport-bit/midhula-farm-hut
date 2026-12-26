@@ -36,9 +36,10 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
   const bw = look.borderStyle === "glow" ? 1 : look.borderW;
   const style = {
     "--tk-text": look.text, "--tk-border": look.border, color: look.text,
-    background: `linear-gradient(90deg, ${look.bg1}, ${look.bg2})`,
+    background: `linear-gradient(90deg, ${look.bg1}, ${look.bgMid ? look.bgMid + ", " : ""}${look.bg2})`,
     borderBottom: bw ? `${look.borderStyle === "double" ? Math.max(3, bw) : bw}px ${look.borderStyle === "glow" ? "solid" : look.borderStyle} ${look.border}` : "none",
     fontFamily: TICKER_FONTS[look.font].css, letterSpacing: look.letter ? look.letter + "px" : undefined, lineHeight: look.lh, minHeight: look.barH || undefined, display: look.barH ? "flex" : undefined, alignItems: look.barH ? "center" : undefined, paddingInline: look.pad || undefined, fontSize: SIZE[look.size], fontWeight: Number(look.weight), textTransform: look.upper ? "uppercase" : "none",
+    ...(bw && look.border2 && look.borderStyle === "solid" ? { borderBottom: `${bw}px solid transparent`, borderImage: `linear-gradient(90deg, ${look.border}, ${look.border2}) 1` } : {}),
     boxShadow: look.borderStyle === "glow" ? `0 0 14px -2px ${look.border}, 0 6px 18px -10px ${look.border}` : undefined,
   } as React.CSSProperties;
   return (

@@ -798,3 +798,14 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .card-off { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 5px 11px; border-radius: 999px; background: var(--g-btn, var(--g)); color: #fff; font: 700 12px/1 var(--font-b); letter-spacing: .02em; box-shadow: 0 6px 14px -8px rgba(0,0,0,.5); pointer-events: none; }
 .price .was { color: var(--muted); font-weight: 500; font-size: .82em; text-decoration: line-through; margin-right: 2px; opacity: .85; }
 .price .now { font-weight: 800; color: var(--g-btn, var(--g)); }
+
+/* Offer picture/video fill the card: no empty side space. A picture is shown whole over its own blurred copy; a video covers the frame. */
+.lo-poster, .offer-dt-media { position: relative; overflow: hidden; }
+.lo-poster:not(.has-v)::before, .offer-dt-media:not(.has-v)::before { content: ""; position: absolute; inset: -24px; background: var(--bgi) center / cover no-repeat; filter: blur(22px) saturate(1.2); opacity: .9; }
+.lo-poster:not(.has-v) img, .offer-dt-media:not(.has-v) img { position: relative; }
+.lo-poster:not(.has-v) { padding: 0; }
+.lo-poster:not(.has-v) img { border-radius: 0; box-shadow: 0 0 40px rgba(0,0,0,.35); }
+.lo-poster.has-v { padding: 0; }
+.lo-poster.has-v video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; }
+.lo-poster.has-v { min-height: 320px; }
+.offer-dt-media.has-v video { width: 100%; height: 100%; min-height: 320px; max-height: 88vh; object-fit: cover; }

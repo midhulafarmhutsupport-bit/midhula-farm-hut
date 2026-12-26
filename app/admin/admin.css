@@ -411,9 +411,9 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 
 /* offer fish tags with quantity */
 .chip-ed { display: grid; gap: 8px; }
-.chip-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px auto; gap: 8px; align-items: center; }
+.chip-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px 120px auto; gap: 8px; align-items: center; }
 .adm .chip-row input { min-width: 0; width: 100%; }
-@media (max-width: 520px) { .chip-row { grid-template-columns: minmax(0, 1fr) 56px 80px auto; } }
+@media (max-width: 640px) { .chip-row { grid-template-columns: minmax(0, 1fr) 56px 80px auto; } .chip-row > :first-child { grid-column: 1 / -1; } .chip-row > :nth-child(4) { grid-column: 3 / 4; } }
 
 /* product name edited right in its row */
 .adm .pn-edit { width: 100%; min-width: 0; font: 700 15px var(--font-b, inherit); padding: 4px 8px; margin: 0 0 2px -8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; }

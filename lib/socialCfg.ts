@@ -7,7 +7,7 @@ export type SocialCfg = Record<SocialKey, SocialItem> & { posts: string; credit:
 /** Only a real WhatsApp group invite address is accepted. */
 export const GROUP_RE = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/;
 export const GROUP_DEFAULT: Group = { on: true, url: "https://chat.whatsapp.com/Epiw5ooUKa93PlulNhQ05l" };
-export const CREDIT_DEFAULT: Credit = { on: true, lead: "Website Designed & Developed by", name: "Zoraak Technologies", url: "" };
+export const CREDIT_DEFAULT: Credit = { on: true, lead: "Website Designed & Developed by", name: "Zoraak Technologies", url: "https://www.ZoraakTechnologies.com" };
 export const SOCIAL_KEYS: SocialKey[] = ["instagram", "youtube", "facebook", "threads"];
 export const SOCIAL_LABEL: Record<SocialKey, string> = { instagram: "Instagram", youtube: "YouTube", facebook: "Facebook", threads: "Threads" };
 export const SOCIAL_NOUN: Record<SocialKey, string> = { instagram: "followers", youtube: "subscribers", facebook: "followers", threads: "followers" };
@@ -38,7 +38,7 @@ export function cleanSocial(raw: unknown, legacyYoutube?: string | null): Social
   const posts = o ? T(o.posts, 12) : SOCIAL_DEFAULT.posts;
   out.posts = COUNT_RE.test(posts) ? posts : "";
   const c = (o?.credit ?? null) as Record<string, unknown> | null, url = c ? T(c.url, 300) : "";
-  out.credit = c ? { on: c.on !== false, lead: T(c.lead, 60) || CREDIT_DEFAULT.lead, name: T(c.name, 60) || CREDIT_DEFAULT.name, url: /^https:\/\/\S+$/.test(url) ? url : "" } : CREDIT_DEFAULT;
+  out.credit = c ? { on: c.on !== false, lead: T(c.lead, 60) || CREDIT_DEFAULT.lead, name: T(c.name, 60) || CREDIT_DEFAULT.name, url: /^https:\/\/\S+$/.test(url) ? url : CREDIT_DEFAULT.url } : CREDIT_DEFAULT;
   const g = (o?.group ?? null) as Record<string, unknown> | null, gu = g ? T(g.url, 200).split("?")[0] : GROUP_DEFAULT.url;
   out.group = g ? { on: g.on !== false && GROUP_RE.test(gu), url: GROUP_RE.test(gu) ? gu : "" } : GROUP_DEFAULT;
   return out;
