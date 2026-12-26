@@ -72,8 +72,8 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
   }, [big]);
   if (!offers.length) return null;
   const feat = offers.find((o) => o.layout === "featured") ?? offers[0];
-  const rest = offers.filter((o) => o !== feat).slice(0, 3);
-  const more = offers.length > 4;
+  const rest = offers.filter((o) => o !== feat).slice(0, 4);
+  const more = offers.length > 5;
   const price = (o: Offer) => (o.price || o.original) && (
     <div className="offer-meta">
       {o.price && <b className="offer-price">{o.price}</b>}

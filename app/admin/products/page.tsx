@@ -98,6 +98,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
       </details>
       <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Pricing decides what visitors see: Ask price (no number), Fixed price (uses Price/Offer) or Options (Male/Female/Pair with their own prices). Untick Visible to hide a product.</p>
       <div className="adm-scroll">
+        <datalist id="size-opts">{["Small", "Medium", "Big", "1 inch", "1.5 inch", "2 inch", "3 inch", "4 inch"].map((x) => <option key={x} value={x} />)}</datalist>
         <table className="adm-tbl">
           <thead><tr><th>Product</th><th>Photos</th><th>Pricing</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th>On website</th><th></th></tr></thead>
           <tbody>
@@ -120,6 +121,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       <small className="adm-muted">One per line: name | price | out. Leave the price empty to ask on WhatsApp. Used when Pricing is &ldquo;Options&rdquo;.</small>
                       <label>Description</label><textarea form={fid} name="description" defaultValue={r?.description ?? ""} maxLength={1000} rows={3} />
                       {kindOf(r?.cat ?? p.cat) === "food" && <><label>Brand</label><input form={fid} name="brand" defaultValue={r?.brand ?? ""} maxLength={60} /><label>Pack size</label><input form={fid} name="pack_size" defaultValue={r?.pack_size ?? ""} maxLength={40} /></>}
+                      {kindOf(r?.cat ?? p.cat) !== "food" && <><label>Size (shown on the card, e.g. 1 inch, Small, Medium, Big)</label><input form={fid} name="pack_size" list="size-opts" defaultValue={r?.pack_size ?? ""} maxLength={40} placeholder="1 inch" /></>}
                       {kindOf(r?.cat ?? p.cat) === "gear" && <><label>Specifications (one per line)</label><textarea form={fid} name="specs" defaultValue={r?.specs ?? ""} maxLength={800} rows={3} /></>}
                       <small className="adm-muted">Click Save at the end of the row.</small>
                     </details></td>

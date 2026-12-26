@@ -141,7 +141,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const varOf = (p: Product): Variant | undefined => p.mode === "variants" && p.variants?.length ? (p.variants.find((x) => x.name === vsel[p.name]) ?? p.variants.find((x) => x.avail !== "out_of_stock") ?? p.variants[0]) : undefined;
   const waItem = (p: Product) => {
     const v = varOf(p);
-    const q = qtyOf(p), photo = (q ? `\n\nQuantity: ${soldText(p, q)}` : "") + (photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : "");
+    const q = qtyOf(p), photo = (p.pack && kindOf(p.cat) !== "food" ? `\n\nSize: ${p.pack}` : "") + (q ? `\n\nQuantity: ${soldText(p, q)}` : "") + (photoUrl(p) ? `\n\nPhoto: ${photoUrl(p)}` : "");
     if (p.avail === "out_of_stock") return wa(`Hi Midhula Farm Hut, when will ${p.name} be back in stock?` + photo);
     if (p.avail === "coming_soon") return wa(`Hi Midhula Farm Hut, please tell me when ${p.name} is available.` + photo);
     if (v) return v.avail === "out_of_stock" ? wa(`Hello, I am interested in ${p.name} – ${v.name}. When will it be available?` + photo) : wa(`Hello, I am interested in ${p.name} – ${v.name}. Please share availability and price.` + photo);
@@ -457,6 +457,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                 )}
                 <div className="card-body">
                   <h3 title={p.name}>{p.name}</h3>
+                  {p.pack && kindOf(p.cat) !== "food" && <span className="card-size">{p.pack}</span>}
                   <div className="card-price"><Price p={p} show={showP} /></div>
                   {qtyPick(p)}
                   <div className="card-act">

@@ -18,6 +18,7 @@ export default function ProductPreview({ p, images, price, avail, orderHref, ord
   }, [n, onClose]);
   const rows: Fact[] = [];
   if (kind === "food") { if (p.brand) rows.push(["Brand", p.brand]); if (p.pack) rows.push(["Pack size", p.pack]); }
+  if (kind !== "food" && p.pack) rows.push(["Size", p.pack]);
   rows.push(...facts);
   return (
     <div className="pv-back" role="dialog" aria-modal="true" aria-labelledby="pv-h" onClick={onClose}>
