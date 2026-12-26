@@ -21,7 +21,7 @@ const endLabel = (end: string | null) => {
 
 /** Offer posts: a poster, a price and one tap to order on WhatsApp. Shown right under the aquarium so they are seen first. */
 /** Offer video: plays muted by itself while it is on screen (like the reels). */
-function Clip({ src, poster }: { src: string; poster?: string | null }) {
+function Clip({ src, poster, onMeta }: { src: string; poster?: string | null; onMeta?: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current; if (!v || typeof IntersectionObserver === "undefined") return;
@@ -29,7 +29,23 @@ function Clip({ src, poster }: { src: string; poster?: string | null }) {
     io.observe(v); return () => io.disconnect();
   }, []);
   // eslint-disable-next-line jsx-a11y/media-has-caption
-  return <video ref={ref} src={src} poster={poster ?? undefined} muted loop playsInline preload="metadata" />;
+  return <video ref={ref} src={src.includes("#") ? src : src + "#t=0.1"} poster={poster ?? undefined} muted loop playsInline preload="metadata" onLoadedMetadata={(e) => onMeta?.(e.currentTarget.videoWidth, e.currentTarget.videoHeight)} />;
+}
+
+/** The picture or video of an offer, shown whole at its own shape (the card adapts to it), over a soft blurred copy of the picture so no space is ever empty.
+ *  An offer with neither gets a small fish drawing, never a letter. */
+function Pic({ o, cls, onClick, children }: { o: Offer; cls: string; onClick: () => void; children?: React.ReactNode }) {
+  const [ar, setAr] = useState<number | null>(null);
+  const r = ar ? Math.min(1.8, Math.max(0.7, ar)) : 0.8;
+  const style = { "--ar": String(r), ...(o.image ? { "--bgi": `url("${o.image}")` } : {}) } as React.CSSProperties;
+  return (
+    <button type="button" className={cls + (o.video ? " has-v" : "") + (o.image || o.video ? "" : " none")} style={style} onClick={onClick} aria-label={`Open ${o.title}`}>
+      {o.video ? <Clip src={o.video} poster={o.image} onMeta={(w, h) => h && setAr(w / h)} />
+        : o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={o.image} alt={o.title} loading="lazy" decoding="async" onLoad={(e) => e.currentTarget.naturalHeight && setAr(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />
+        : <svg className="lo-noimg" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 20c9-14 24-16 36-6l14-8-4 14 4 14-14-8C28 36 13 34 4 20z" fill="currentColor" opacity=".35" /><circle cx="18" cy="17" r="2.2" fill="currentColor" /></svg>}
+      {children}
+    </button>
+  );
 }
 
 const discount = (o: Offer) => (o.showDiscount ? pctOff(o) : 0);
@@ -56,8 +72,8 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
   }, [big]);
   if (!offers.length) return null;
   const feat = offers.find((o) => o.layout === "featured") ?? offers[0];
-  const rest = offers.filter((o) => o !== feat).slice(0, 4);
-  const more = offers.length > 5;
+  const rest = offers.filter((o) => o !== feat).slice(0, 3);
+  const more = offers.length > 4;
   const price = (o: Offer) => (o.price || o.original) && (
     <div className="offer-meta">
       {o.price && <b className="offer-price">{o.price}</b>}
@@ -73,15 +89,14 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
       <div className="lo-head">
         <div>
           <div className="lo-title">{live && live.on !== false && (live.where === "offers" || live.where === "both") ? <LiveBadge look={live} /> : null}<h2 id="offers-h">Live Offers</h2></div>
-          <p>Limited time offers from the farm. Order now on WhatsApp!</p>
+          <p>Limited-time offers from the farm. Order now on WhatsApp!</p>
         </div>
         <a className="lo-all" href="/offers">View all offers <span aria-hidden="true">&rarr;</span></a>
       </div>
       <article className={"lo-feat" + (sold(feat) ? " sold" : "")}>
-        <button type="button" className={"lo-poster" + (feat.video ? " has-v" : "")} style={feat.image && !feat.video ? ({ "--bgi": `url("${feat.image}")` } as React.CSSProperties) : undefined} onClick={() => setBig(feat)} aria-label={`Open ${feat.title}`}>
-          {feat.video ? <Clip src={feat.video} poster={feat.image} /> : feat.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={feat.image} alt={feat.title} loading="lazy" decoding="async" /> : <span className="lo-noimg" aria-hidden="true">{feat.title}</span>}
+        <Pic o={feat} cls="lo-poster" onClick={() => setBig(feat)}>
           {feat.availability && <span className={"offer-av av-" + feat.availability}>{AV[feat.availability]}</span>}
-        </button>
+        </Pic>
         <div className="lo-info">
           <span className="lo-kicker">{/[a-z]/i.test(feat.badge) ? feat.badge : "Limited time offer"}</span>
           <h3>{feat.title}</h3>
@@ -96,16 +111,15 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
         </div>
       </article>
       {rest.length > 0 && (
-        <div className="lo-row">
+        <div className={"lo-row n" + rest.length}>
           {rest.map((o) => {
             const t = tags(o).slice(0, 3), b = offBadge(o);
             return (
               <article className={"lo-card" + (sold(o) ? " sold" : "")} key={o.id}>
-                <button type="button" className="lo-pic" onClick={() => setBig(o)} aria-label={`Open ${o.title}`}>
-                  {o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={o.image} alt={o.title} loading="lazy" decoding="async" /> : <span aria-hidden="true">{o.title.slice(0, 1)}</span>}
+                <Pic o={o} cls="lo-pic" onClick={() => setBig(o)}>
                   {(/[a-z]/i.test(o.badge) || b) && <span className="lo-tag">{b || o.badge}</span>}
                   {o.availability && <span className={"offer-av av-" + o.availability}>{AV[o.availability]}</span>}
-                </button>
+                </Pic>
                 <div className="lo-card-txt">
                   <h4>{o.title}</h4>
                   {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}{discount(o) > 0 && !b && <em>{discount(o)}% off</em>}</div>}
