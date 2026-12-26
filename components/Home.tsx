@@ -405,7 +405,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
           <h2 id="cats-h">Shop by type</h2>
           <div className="cat-grid">
             {CATEGORIES.map((c) => {
-              const rep = PRODUCTS.find((p) => p.cat === c.key);
+              const pickSlug = settings.aquarium.catPics?.[c.key], rep = (pickSlug && products.find((p) => (p.slug ?? slugify(p.name)) === pickSlug && p.cat === c.key)) || PRODUCTS.find((p) => p.cat === c.key);
               if (!rep) return null;
               return (
                 <button key={c.key} type="button" className="cat-card" onClick={() => { setShopCat(c.key); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>

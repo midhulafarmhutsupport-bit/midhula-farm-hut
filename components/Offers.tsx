@@ -71,9 +71,8 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
     window.addEventListener("keydown", k); return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
   }, [big]);
   if (!offers.length) return null;
-  const feat = offers.find((o) => o.layout === "featured") ?? offers[0];
-  const rest = offers.filter((o) => o !== feat).slice(0, 4);
-  const more = offers.length > 5;
+  const list = offers.slice(0, 6);
+  const more = offers.length > 6;
   const price = (o: Offer) => (o.price || o.original) && (
     <div className="offer-meta">
       {o.price && <b className="offer-price">{o.price}</b>}
@@ -83,7 +82,6 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
   );
   const tags = (o: Offer) => (o.chips.length ? o.chips.map((c) => ({ key: c, name: chipParts(c).name, qty: chipParts(c).qty, slug: "" })) : fishFor(o).map((f) => ({ key: f.slug, name: f.name, qty: "", slug: f.slug })));
   const sold = (o: Offer) => o.availability === "sold_out";
-  const fb = offBadge(feat), ft = tags(feat);
   return (
     <section className="offers lo wrap" id="offers" aria-labelledby="offers-h">
       <div className="lo-head">
@@ -93,47 +91,29 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
         </div>
         <a className="lo-all" href="/offers">View all offers <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <article className={"lo-feat" + (sold(feat) ? " sold" : "")}>
-        <Pic o={feat} cls="lo-poster" onClick={() => setBig(feat)}>
-          {feat.availability && <span className={"offer-av av-" + feat.availability}>{AV[feat.availability]}</span>}
-        </Pic>
-        <div className="lo-info">
-          <span className="lo-kicker">{/[a-z]/i.test(feat.badge) ? feat.badge : "Limited time offer"}</span>
-          <h3>{feat.title}</h3>
-          {feat.body && <p className="lo-body">{feat.body}</p>}
-          {ft.length > 0 && <div className="lo-chips" aria-label="Included">{ft.map((c) => c.slug ? <button type="button" key={c.key} onClick={() => onFish(c.slug)}>{c.name}{c.qty && <i>{c.qty}</i>}</button> : <span key={c.key}>{c.name}{c.qty && <i>{c.qty}</i>}</span>)}</div>}
-          {feat.highlights.length > 0 && <div className="lo-stats">{feat.highlights.map((h, i) => <div key={i}><b>{h.v}</b><span>{h.l}</span></div>)}</div>}
-          <div className="lo-buy">
-            {(feat.price || feat.original) && <div className="lo-price">{fb && <em>{fb}</em>}<div>{feat.price && <b>{feat.price}</b>}{feat.original && <s>{feat.original}</s>}{feat.showDiscount && saved(feat) > 0 && <small>You save ₹{saved(feat)}</small>}</div></div>}
-            {feat.showCountdown && feat.endsOn && <Countdown end={feat.endsOn} />}
-          </div>
-          <a className="lo-wa" target="_blank" rel="noreferrer" href={href(feat)} onClick={() => onOrder(feat)}><WaGlyph size={20} />{sold(feat) ? "Ask when back" : label}</a>
-        </div>
-      </article>
-      {rest.length > 0 && (
-        <div className={"lo-row n" + rest.length}>
-          {rest.map((o) => {
-            const t = tags(o).slice(0, 3), b = offBadge(o);
-            return (
-              <article className={"lo-card" + (sold(o) ? " sold" : "")} key={o.id}>
-                <Pic o={o} cls="lo-pic" onClick={() => setBig(o)}>
-                  {(/[a-z]/i.test(o.badge) || b) && <span className="lo-tag">{b || o.badge}</span>}
-                  {o.availability && <span className={"offer-av av-" + o.availability}>{AV[o.availability]}</span>}
-                </Pic>
-                <div className="lo-card-txt">
-                  <h4>{o.title}</h4>
-                  {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}{discount(o) > 0 && !b && <em>{discount(o)}% off</em>}</div>}
-                  {t.length > 0 && <div className="lo-card-chips">{t.map((c) => <span key={c.key}>{c.name}{c.qty && <i>{c.qty}</i>}</span>)}</div>}
-                </div>
-                <div className="lo-card-foot">
-                  <a className="lo-card-wa" target="_blank" rel="noreferrer" href={href(o)} onClick={() => onOrder(o)}><WaGlyph size={16} />{sold(o) ? "Ask when back" : label}</a>
-                  <button type="button" className="lo-go" onClick={() => setBig(o)} aria-label={`See details of ${o.title}`}>&rarr;</button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+      <div className={"lo-row n" + Math.min(list.length, 3)}>
+        {list.map((o) => {
+          const t = tags(o).slice(0, 4), tag = offBadge(o) || (/[a-z]/i.test(o.badge) ? o.badge : ""), sv = o.showDiscount ? saved(o) : 0;
+          return (
+            <article className={"lo-card" + (sold(o) ? " sold" : "")} key={o.id}>
+              <Pic o={o} cls="lo-pic" onClick={() => setBig(o)}>
+                {tag && <span className="lo-tag">{tag}</span>}
+                {o.availability && <span className={"offer-av av-" + o.availability}>{AV[o.availability]}</span>}
+              </Pic>
+              <div className="lo-card-txt">
+                <h4>{o.title}</h4>
+                {t.length > 0 && <div className="lo-card-chips">{t.map((c) => <span key={c.key}>{c.name}{c.qty && <i>{c.qty}</i>}</span>)}</div>}
+                {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}{sv > 0 && <small>You save ₹{sv}</small>}</div>}
+                {o.showCountdown && o.endsOn && <Countdown end={o.endsOn} />}
+              </div>
+              <div className="lo-card-foot">
+                <a className="lo-card-wa" target="_blank" rel="noreferrer" href={href(o)} onClick={() => onOrder(o)}><WaGlyph size={17} />{sold(o) ? "Ask when back" : label}</a>
+                <button type="button" className="lo-go" onClick={() => setBig(o)} aria-label={`See details of ${o.title}`}>&rarr;</button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
       {more && <p className="lo-more"><a href="/offers">See all {offers.length} offers</a></p>}
       {big && (
         <div className="offer-lb" role="dialog" aria-modal="true" aria-label={big.title} onClick={() => setBig(null)}>

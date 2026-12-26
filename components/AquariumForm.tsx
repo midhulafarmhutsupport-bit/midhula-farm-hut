@@ -6,7 +6,7 @@ import type { Aquarium } from "@/lib/aquarium";
 type Fish = { slug: string; name: string; cat: string };
 
 /** Which fish the aquarium shows when the website opens, how many, and how fast they swim. */
-export default function AquariumForm({ initial, fish, cats }: { initial: Aquarium; fish: Fish[]; cats: string[] }) {
+export default function AquariumForm({ initial, fish, cats, shop = [] }: { initial: Aquarium; fish: Fish[]; cats: string[]; shop?: { key: string; label: string; items: { slug: string; name: string }[] }[] }) {
   const [a, setA] = useState<Aquarium>(initial), [msg, setMsg] = useState(""), [pending, start] = useTransition();
   const up = (p: Partial<Aquarium>) => { setA({ ...a, ...p }); setMsg(""); };
   const toggle = (s: string) => up({ fish: a.fish.includes(s) ? a.fish.filter((x) => x !== s) : a.fish.length < 12 ? [...a.fish, s] : a.fish });
@@ -38,8 +38,20 @@ export default function AquariumForm({ initial, fish, cats }: { initial: Aquariu
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", maxHeight: 220, overflow: "auto" }}>
         {fish.map((f) => <button type="button" key={f.slug} className={a.fish.includes(f.slug) ? "" : "sec"} aria-pressed={a.fish.includes(f.slug)} onClick={() => toggle(f.slug)}>{a.fish.includes(f.slug) ? "✓ " : ""}{f.name}</button>)}
       </div>
+      {shop.length > 0 && <>
+        <b style={{ display: "block", marginTop: 14 }}>Pictures in &ldquo;Shop by type&rdquo;</b>
+        <p className="adm-muted" style={{ margin: "2px 0 8px" }}>Choose which product&rsquo;s photo each type card shows. Automatic keeps the standard picture.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 8 }}>
+          {shop.map((c) => (
+            <label key={c.key}>{c.label}
+              <select value={a.catPics[c.key] ?? ""} onChange={(e) => { const m = { ...a.catPics }; if (e.target.value) m[c.key] = e.target.value; else delete m[c.key]; up({ catPics: m }); }}>
+                <option value="">Automatic</option>{c.items.map((i) => <option key={i.slug} value={i.slug}>{i.name}</option>)}
+              </select></label>
+          ))}
+        </div>
+      </>}
       <p><button type="button" disabled={pending} onClick={save}>Save aquarium</button>{" "}
-        <button type="button" className="sec" onClick={() => { setA({ cat: "", fish: [], mix: [], count: 0, speed: "normal" }); setMsg("Back to automatic. Press Save."); }}>Reset</button>{" "}
+        <button type="button" className="sec" onClick={() => { setA({ cat: "", fish: [], mix: [], count: 0, catPics: {}, speed: "normal" }); setMsg("Back to automatic. Press Save."); }}>Reset</button>{" "}
         <small role="status" className="adm-muted">{msg}</small></p>
     </div>
   );
