@@ -11,6 +11,7 @@ import { PRODUCTS, slugify } from "@/lib/data";
 import { loadGalleryAll, loadPhotos } from "@/lib/photos";
 import { allCategories } from "@/lib/admin/categories";
 import { cleanHidden } from "@/lib/content";
+import ProductSearchBox from "@/components/ProductSearchBox";
 import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
 type Row = { cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
@@ -31,6 +32,11 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
       <button className="danger sm" type="submit" aria-label="Delete this photo">Delete</button></form>
   );
   const q = (searchParams.q ?? "").toLowerCase().slice(0, 60), cat = searchParams.cat ?? "";
+  const catLabel = new Map(CATEGORIES.map((c) => [c.key, c.label]));
+  const suggest = [
+    ...PRODUCTS.map((p) => { const slug = slugify(p.name), r = rows.get(slug); return { slug, name: r?.name?.trim() || p.name, label: catLabel.get(r?.cat ?? p.cat) ?? "", img: up.get(slug)?.[0]?.url ?? cutouts[slug]?.src }; }),
+    ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, label: catLabel.get(r.cat ?? "") ?? "", img: up.get(r.slug)?.[0]?.url })),
+  ];
   const list = [
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false })),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true })),
@@ -53,7 +59,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Products</h1>
       <form className="adm-filters" method="get">
-        <input name="q" placeholder="Search" defaultValue={searchParams.q ?? ""} />
+        <ProductSearchBox initial={searchParams.q ?? ""} items={suggest} />
         <select name="cat" defaultValue={cat}><option value="">All types</option>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
         <button className="sec" type="submit">Filter</button>
         <a className="btn sec" href="/admin/export/products">Export CSV</a>

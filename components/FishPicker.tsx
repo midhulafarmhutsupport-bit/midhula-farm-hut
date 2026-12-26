@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
+import ProductSuggest from "./ProductSuggest";
 
-export type FishOpt = { slug: string; name: string; cat: string };
+export type FishOpt = { slug: string; name: string; cat: string; label?: string; img?: string };
 /** Search the catalogue and tick the fish that belong to an offer (up to 6). Visitors see them as chips on the offer and the WhatsApp message lists them. */
 export default function FishPicker({ fish, initial }: { fish: FishOpt[]; initial?: string[] }) {
   const [sel, setSel] = useState<string[]>((initial ?? []).slice(0, 6)), [q, setQ] = useState("");
   const by = new Map(fish.map((f) => [f.slug, f]));
-  const term = q.trim().toLowerCase();
-  const hits = term ? fish.filter((f) => !sel.includes(f.slug) && (f.name.toLowerCase().includes(term) || f.cat.toLowerCase().includes(term))).slice(0, 8) : [];
+  const items = fish.map((f) => ({ slug: f.slug, name: f.name, label: f.label ?? f.cat, img: f.img }));
   return (
     <div>
       <input type="hidden" name="product_slugs" value={sel.join(",")} />
@@ -18,13 +18,7 @@ export default function FishPicker({ fish, initial }: { fish: FishOpt[]; initial
         ))}
         {!sel.length && <small style={{ color: "var(--muted)" }}>No fish added yet.</small>}
       </div>
-      {sel.length < 6 ? <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a fish, plant or food to add…" aria-label="Search the catalogue" style={{ width: "100%" }} /> : <small style={{ color: "var(--muted)" }}>6 is the maximum.</small>}
-      {hits.length > 0 && (
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
-          {hits.map((f) => <button key={f.slug} type="button" className="sec sm" onClick={() => { setSel([...sel, f.slug]); setQ(""); }}>+ {f.name}</button>)}
-        </div>
-      )}
-      {term && !hits.length && <small style={{ color: "var(--muted)", display: "block", marginTop: 6 }}>Nothing found.</small>}
+      {sel.length < 6 ? <ProductSuggest items={items} value={q} onChange={setQ} skip={sel} onPick={(f) => { setSel([...sel, f.slug]); setQ(""); }} placeholder="Search a fish, plant or food to add…" ariaLabel="Search the catalogue" inputType="search" /> : <small style={{ color: "var(--muted)" }}>6 is the maximum.</small>}
     </div>
   );
 }

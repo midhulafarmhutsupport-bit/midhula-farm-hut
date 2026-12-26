@@ -9,6 +9,7 @@ import TickerStyleForm from "@/components/TickerStyleForm";
 import { getContent } from "@/lib/content";
 import { cleanTicker } from "@/lib/tickerStyle";
 import { slugify } from "@/lib/data";
+import { loadPhotos } from "@/lib/photos";
 import type { OfferRow } from "@/lib/offers";
 
 export const dynamic = "force-dynamic";
@@ -18,8 +19,9 @@ export default async function Offers(props: { searchParams: Promise<{ ok?: strin
   const me = await requireAdmin();
   const { data } = await userClient().from("offers").select("*").order("created_at", { ascending: false });
   const rows = (data ?? []) as OfferRow[];
-  const [{ products, settings }, { data: st }] = await Promise.all([getContent(), userClient().from("settings").select("ticker_style,live_style").eq("id", 1).maybeSingle()]);
-  const fish = products.map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name, cat: p.cat }));
+  const [{ products, settings, categories }, { data: st }] = await Promise.all([getContent(), userClient().from("settings").select("ticker_style,live_style").eq("id", 1).maybeSingle()]);
+  const cutouts = loadPhotos(), lab = new Map(categories.map((c) => [c.key, c.label]));
+  const fish = products.map((p) => { const slug = p.slug ?? slugify(p.name); return { slug, name: p.name, cat: p.cat, label: lab.get(p.cat) ?? p.cat, img: p.img ?? p.cutout ?? cutouts[slug]?.src }; });
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
       <h1>Offers and news</h1>
