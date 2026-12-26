@@ -46,7 +46,7 @@ export default function ThemeForm({ initial }: { initial: Theme }) {
         <small style={{ color: "var(--muted)" }}>Font preview (real fonts)</small>
         <h3 style={{ fontFamily: `${HEAD_FONTS[t.fontHead].css}, ${HEAD_FONTS[t.fontHead].fb}`, margin: "6px 0" }}>Find Your Perfect Aquarium Fish</h3>
         <p style={{ fontFamily: `${BODY_FONTS[t.fontBody].css}, ${BODY_FONTS[t.fontBody].fb}`, margin: 0 }}>Discover beautiful aquarium fish at Midhula Farm Hut.</p>
-        <small style={{ color: "var(--muted)" }}>Recommended: Inter for body text and Manrope for headings. Pick the same font in both to use one font everywhere.</small>
+        <small style={{ color: "var(--muted)" }}>Montserrat is the site font. Pick the same font in both boxes to use one font everywhere.</small>
       </div>
       <p style={{ color: "var(--muted)", fontSize: 13 }}>The light screen always uses white and soft grey; your main and second colour and the fonts carry over to it.</p>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>

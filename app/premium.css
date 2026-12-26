@@ -7,7 +7,7 @@
   --green: #159b58; --leaf: #159b58; --deep: #087443; --blue: #3158d5; --violet: #3158d5;
   --wa: #25d366; --wa-ink: #04230f;
   --sh: 0 2px 10px rgba(32, 35, 41, .05); --sh-hover: 0 8px 24px rgba(32, 35, 41, .09);
-  --font-d: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif; --font-b: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-d: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif; --font-b: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;

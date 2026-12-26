@@ -4,11 +4,11 @@ export type Theme = {
   fontHead: keyof typeof HEAD_FONTS; fontBody: keyof typeof BODY_FONTS; mode: "dark" | "light" | "auto";
 };
 export const HEAD_FONTS = {
-  manrope: { label: "Manrope (default)", css: '"Manrope"', g: "Manrope:wght@500;600;700;800", fb: "system-ui, sans-serif" },
+  manrope: { label: "Manrope", css: '"Manrope"', g: "Manrope:wght@500;600;700;800", fb: "system-ui, sans-serif" },
   jakarta: { label: "Plus Jakarta Sans", css: '"Plus Jakarta Sans"', g: "Plus+Jakarta+Sans:wght@500;600;700;800", fb: "system-ui, sans-serif" },
   bricolage: { label: "Bricolage Grotesque", css: '"Bricolage Grotesque"', g: "Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800", fb: '"Trebuchet MS", system-ui, sans-serif' },
   poppins: { label: "Poppins", css: '"Poppins"', g: "Poppins:wght@500;600;700", fb: "system-ui, sans-serif" },
-  montserrat: { label: "Montserrat (clean, wide)", css: '"Montserrat"', g: "Montserrat:wght@500;700;800", fb: "system-ui, sans-serif" },
+  montserrat: { label: "Montserrat (default)", css: '"Montserrat"', g: "Montserrat:wght@400;500;600;700;800", fb: "system-ui, sans-serif" },
   outfit: { label: "Outfit (modern)", css: '"Outfit"', g: "Outfit:wght@500;700;800", fb: "system-ui, sans-serif" },
   space: { label: "Space Grotesk (techy)", css: '"Space Grotesk"', g: "Space+Grotesk:wght@500;700", fb: "system-ui, sans-serif" },
   playfair: { label: "Playfair Display (elegant serif)", css: '"Playfair Display"', g: "Playfair+Display:wght@500;700;800", fb: "Georgia, serif" },
@@ -22,19 +22,19 @@ export const HEAD_FONTS = {
 } as const;
 export const BODY_FONTS = {
   dm: { label: "DM Sans", css: '"DM Sans"', g: "DM+Sans:wght@400;500;700", fb: "system-ui, -apple-system, 'Segoe UI', sans-serif" },
-  inter: { label: "Inter (default)", css: '"Inter"', g: "Inter:wght@400;500;600;700", fb: "system-ui, sans-serif" },
+  inter: { label: "Inter", css: '"Inter"', g: "Inter:wght@400;500;600;700", fb: "system-ui, sans-serif" },
+  montserrat: { label: "Montserrat (default)", css: '"Montserrat"', g: "Montserrat:wght@400;500;600;700;800", fb: "system-ui, sans-serif" },
   nunito: { label: "Nunito (soft)", css: '"Nunito"', g: "Nunito:wght@400;500;700", fb: "system-ui, sans-serif" },
   mulish: { label: "Mulish (clear)", css: '"Mulish"', g: "Mulish:wght@400;500;700", fb: "system-ui, sans-serif" },
   jakarta: { label: "Plus Jakarta Sans", css: '"Plus Jakarta Sans"', g: "Plus+Jakarta+Sans:wght@400;500;600;700", fb: "system-ui, sans-serif" },
   poppins: { label: "Poppins", css: '"Poppins"', g: "Poppins:wght@400;500;600;700", fb: "system-ui, sans-serif" },
   nunitosans: { label: "Nunito Sans", css: '"Nunito Sans"', g: "Nunito+Sans:wght@400;600;700", fb: "system-ui, sans-serif" },
-  montserrat: { label: "Montserrat", css: '"Montserrat"', g: "Montserrat:wght@400;500;600", fb: "system-ui, sans-serif" },
   outfit: { label: "Outfit", css: '"Outfit"', g: "Outfit:wght@400;500;600", fb: "system-ui, sans-serif" },
   roboto: { label: "Roboto", css: '"Roboto"', g: "Roboto:wght@400;500;700", fb: "system-ui, sans-serif" },
   opensans: { label: "Open Sans", css: '"Open Sans"', g: "Open+Sans:wght@400;600;700", fb: "system-ui, sans-serif" },
   lora: { label: "Lora (serif)", css: '"Lora"', g: "Lora:wght@400;500;700", fb: "Georgia, serif" },
 } as const;
-export const THEME_DEFAULT: Theme = { accent: "#d92383", accent2: "#c01e73", bg: "#16181c", panel: "#202329", text: "#f2f5f2", fontHead: "manrope", fontBody: "inter", mode: "light" };
+export const THEME_DEFAULT: Theme = { accent: "#d92383", accent2: "#c01e73", bg: "#16181c", panel: "#202329", text: "#f2f5f2", fontHead: "montserrat", fontBody: "montserrat", mode: "light" };
 export const THEME_PRESETS: { name: string; t: Partial<Theme> }[] = [
   { name: "Midhula brand (default)", t: { accent: "#d92383", accent2: "#c01e73", bg: "#16181c", panel: "#202329", text: "#f2f5f2" } },
   { name: "Aquarium green", t: { accent: "#159b58", accent2: "#087443", bg: "#0b1210", panel: "#111a16", text: "#ecf5ef" } },

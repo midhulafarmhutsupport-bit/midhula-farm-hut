@@ -7,8 +7,8 @@
   --ink: #090c12; --panel: #121722; --panel2: #1a2030; --line: #283046; --fg: #f3f4f8; --muted: #a2a9bb; --silver: #dfe3ee; --leaf: #28a653; --blue: #3158d5;
   --amber: #d52a91; --magenta: #bf2680; --violet: #d52a91; --wa: #25d366; --wa-ink: #04230f;
   --grad: linear-gradient(100deg, #d52a91, #bf2680 48%, #a81f72);
-  --font-d: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
-  --font-b: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-d: "Montserrat", system-ui, sans-serif;
+  --font-b: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
