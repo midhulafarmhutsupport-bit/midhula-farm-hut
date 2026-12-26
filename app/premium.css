@@ -799,22 +799,24 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .price .was { color: var(--muted); font-weight: 500; font-size: .82em; text-decoration: line-through; margin-right: 2px; opacity: .85; }
 .price .now { font-weight: 800; color: var(--g-btn, var(--g)); }
 
-/* Live offers: the picture or video keeps its own shape and the card adapts to it; a soft blurred copy fills any spare room. */
-.lo-feat { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); align-items: stretch; }
-.lo-poster, .lo-pic { position: relative; overflow: hidden; border: 0; padding: 0; background: var(--lo-card); isolation: isolate; }
-.lo-poster { aspect-ratio: var(--ar, .8); align-self: stretch; width: 100%; min-height: 0; max-height: none; display: block; }
-.lo-poster::before, .lo-pic::before { content: ""; position: absolute; inset: -24px; background: var(--bgi, none) center / cover no-repeat; filter: blur(22px) saturate(1.15); opacity: .85; z-index: -1; }
-.lo-poster img, .lo-poster video, .lo-pic img, .lo-pic video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; object-position: center; border-radius: 0; display: block; }
+/* Live offers: the picture or video fills its frame (no grey panels); the frame follows the media's own shape, within a gentle range. */
+.lo-feat { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); align-items: stretch; }
+.lo-poster, .lo-pic { position: relative; overflow: hidden; border: 0; padding: 0; background: var(--lo-card); }
+.lo-poster { aspect-ratio: var(--ar, 1); align-self: stretch; width: 100%; min-height: 0; max-height: 600px; display: block; }
+.lo-poster img, .lo-poster video, .lo-pic img, .lo-pic video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center 40%; border-radius: 0; display: block; }
 .lo-pic { aspect-ratio: 4 / 3; }
-.lo-pic img { width: 100%; height: 100%; object-fit: contain; }
 .lo-poster .lo-noimg, .lo-pic .lo-noimg { position: absolute; inset: 0; margin: auto; width: 40%; height: auto; padding: 0; color: var(--lo-acc); }
 .lo-poster.none { aspect-ratio: 4 / 3; }
 .lo-info { align-self: center; }
 .lo-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lo-row.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.lo-row.n1 { grid-template-columns: minmax(0, 420px); }
+.lo-row.n1 { grid-template-columns: minmax(0, 1fr); }
+.lo-row.n1 .lo-card { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); grid-template-areas: "pic txt" "pic foot"; grid-template-rows: 1fr auto; }
+.lo-row.n1 .lo-pic { grid-area: pic; aspect-ratio: auto; min-height: 260px; } .lo-row.n1 .lo-card-txt { grid-area: txt; padding: 22px 24px 4px; justify-content: center; } .lo-row.n1 .lo-card-foot { grid-area: foot; padding: 0 24px 22px; }
+.lo-row.n1 .lo-card h4 { font-size: 22px; min-height: 0; }
+@media (max-width: 640px) { .lo-row.n1 .lo-card { display: flex; } .lo-row.n1 .lo-pic { aspect-ratio: 4 / 3; min-height: 0; } }
 .lo-row.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 1100px) { .lo-row, .lo-row.n3, .lo-row.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lo-row.n1 { grid-template-columns: minmax(0, 420px); } }
+@media (max-width: 1100px) { .lo-row, .lo-row.n3, .lo-row.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lo-row.n1 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .lo-feat { grid-template-columns: 1fr; } .lo-poster { align-self: auto; } }
 @media (max-width: 400px) { .lo-row, .lo-row.n2, .lo-row.n3, .lo-row.n4 { grid-template-columns: 1fr; } }
 .lo-page .lo-row { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }

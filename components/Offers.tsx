@@ -36,8 +36,8 @@ function Clip({ src, poster, onMeta }: { src: string; poster?: string | null; on
  *  An offer with neither gets a small fish drawing, never a letter. */
 function Pic({ o, cls, onClick, children }: { o: Offer; cls: string; onClick: () => void; children?: React.ReactNode }) {
   const [ar, setAr] = useState<number | null>(null);
-  const r = ar ? Math.min(1.8, Math.max(0.7, ar)) : 0.8;
-  const style = { "--ar": String(r), ...(o.image ? { "--bgi": `url("${o.image}")` } : {}) } as React.CSSProperties;
+  const r = ar ? Math.min(1.25, Math.max(0.8, ar)) : 1;
+  const style = { "--ar": String(r) } as React.CSSProperties;
   return (
     <button type="button" className={cls + (o.video ? " has-v" : "") + (o.image || o.video ? "" : " none")} style={style} onClick={onClick} aria-label={`Open ${o.title}`}>
       {o.video ? <Clip src={o.video} poster={o.image} onMeta={(w, h) => h && setAr(w / h)} />
@@ -139,7 +139,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
         <div className="offer-lb" role="dialog" aria-modal="true" aria-label={big.title} onClick={() => setBig(null)}>
           <div className="offer-dt" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="lb-x" onClick={() => setBig(null)} aria-label="Close">&times;</button>
-            {(big.image || big.video) && <div className={"offer-dt-media" + (big.video ? " has-v" : "")} style={big.image && !big.video ? ({ "--bgi": `url("${big.image}")` } as React.CSSProperties) : undefined}>{big.video
+            {(big.image || big.video) && <div className={"offer-dt-media" + (big.video ? " has-v" : "")}>{big.video
               // eslint-disable-next-line jsx-a11y/media-has-caption
               ? <video src={big.video} poster={big.image ?? undefined} controls playsInline preload="metadata" />
               : /* eslint-disable-next-line @next/next/no-img-element */ <img src={big.image!} alt={big.title} />}</div>}
