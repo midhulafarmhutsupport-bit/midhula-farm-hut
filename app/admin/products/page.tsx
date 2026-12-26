@@ -148,7 +148,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                   </td>
                   <td><select form={fid} name="pricing_mode" defaultValue={r?.pricing_mode ?? "ask"} aria-label={`${p.name} pricing mode`}><option value="ask">Ask price</option><option value="fixed">Fixed price</option><option value="variants">Options</option></select></td>
                   <td><input form={fid} className="num" name="price" inputMode="decimal" defaultValue={r?.price ?? ""} placeholder={p.base ? String(p.base) : "ask"} aria-label={`${p.name} price`} /></td>
-                  <td><input form={fid} className="num" name="offer_price" inputMode="decimal" defaultValue={r?.offer_price ?? ""} aria-label={`${p.name} offer price`} /></td>
+                  <td><input form={fid} className="num" name="offer_price" inputMode="decimal" defaultValue={r?.offer_price ?? ""} aria-label={`${p.name} offer price`} />
+                    {r?.price && r?.offer_price && r.offer_price < r.price ? (r.pricing_mode === "fixed" ? <small className="adm-pill ok" style={{ display: "block", marginTop: 4 }}>{Math.round((1 - r.offer_price / r.price) * 100)}% OFF on the website</small> : <small className="adm-muted" style={{ display: "block", marginTop: 4 }}>Set Pricing to &ldquo;Fixed price&rdquo; to show this</small>) : null}</td>
                   <td><input form={fid} className="num" name="stock" inputMode="numeric" defaultValue={r?.stock ?? ""} aria-label={`${p.name} stock`} /></td>
                   <td>
                     <select form={fid} name="availability" defaultValue={r?.availability ?? "in_stock"} aria-label={`${p.name} availability`}>

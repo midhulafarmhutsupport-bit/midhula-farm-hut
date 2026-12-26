@@ -37,6 +37,8 @@ const SETTINGS_FALLBACK = "Hi Midhula Farm Hut, I'm interested in: {product}{pri
 const rupee = (n: number) => "₹" + n.toLocaleString("en-IN");
 
 const AVAIL_TXT: Record<string, string> = { in_stock: "", few_left: "Few left", out_of_stock: "Sold out", coming_soon: "Coming soon" };
+/** Whole-number percentage off when the owner set a fixed price and a lower offer price, else 0. */
+const offPct = (p: Product) => (p.mode === "fixed" && p.price && p.offer && p.offer < p.price ? Math.max(1, Math.round((1 - p.offer / p.price) * 100)) : 0);
 function Price({ p, show, v }: { p: Product; show: boolean; v?: Variant }) {
   const out = v?.avail === "out_of_stock";
   const tag = out ? <span className="avail avail-out_of_stock">Out of stock</span> : p.avail && p.avail !== "in_stock" ? <span className={"avail avail-" + p.avail}>{p.avail === "few_left" && p.left ? `Only ${p.left} left` : AVAIL_TXT[p.avail]}</span> : null;
@@ -47,7 +49,7 @@ function Price({ p, show, v }: { p: Product; show: boolean; v?: Variant }) {
     return prices.length ? <span className="price">From {rupee(Math.min(...prices))}{tag}</span> : <span className="price ask">Ask price on WhatsApp{tag}</span>;
   }
   if (p.mode === "fixed" && p.price) {
-    if (p.offer && p.offer < p.price) return <span className="price"><s className="was">{rupee(p.price)}</s> {rupee(p.offer)}{tag}</span>;
+    if (p.offer && p.offer < p.price) return <span className="price"><s className="was">{rupee(p.price)}</s> <b className="now">{rupee(p.offer)}</b>{tag}</span>;
     return <span className="price">{rupee(p.price)}{tag}</span>;
   }
   return <span className="price ask">Ask price on WhatsApp{tag}</span>;
@@ -441,6 +443,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                   <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${viewLabel(p)}: ${p.name}`}>
                     {ai === 0 || !multi ? <Pic p={p} photos={photos} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
                   </button>
+                  {showP && offPct(p) > 0 && <span className="card-off">{offPct(p)}% OFF</span>}
                 </div>
                 {multi && (
                   <div className="card-thumbs" role="group" aria-label={`Photos of ${p.name}`}>
