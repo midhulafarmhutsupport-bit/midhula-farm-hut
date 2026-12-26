@@ -33,7 +33,7 @@ export default function OfferForm({ o, fish }: { o?: OfferRow; fish: FishOpt[] }
       <div style={{ display: "grid", gap: 10 }}>
         <b>Big card details (shown when this is the featured offer)</b>
         <label>Four small boxes, one per line as &ldquo;big text | small text&rdquo;<textarea name="highlights_text" rows={4} maxLength={400} defaultValue={(o?.highlights as { v: string; l: string }[] | undefined)?.map((h) => `${h.v} | ${h.l}`).join("\n") ?? ""} placeholder={"6 | Babies\n3 | Varieties\n1 Inch | Size\nHealthy | & Active"} /></label>
-        <ChipEditor initial={(o?.chips as string[] | undefined) ?? []} />
+        <ChipEditor initial={(o?.chips as string[] | undefined) ?? []} fish={fish} />
         <label>Discount badge words (leave empty to work it out from the prices)<input name="badge_text" maxLength={20} defaultValue={o?.badge_text ?? ""} placeholder="₹100 OFF" /></label>
         <label className="inl"><input type="checkbox" name="show_discount" defaultChecked={o ? o.show_discount !== false : true} /> Show the discount percentage automatically (from offer and original price)</label>
         <label className="inl"><input type="checkbox" name="show_countdown" defaultChecked={o ? o.show_countdown !== false : true} /> Show &ldquo;Offer ends in&rdquo; countdown (needs an end date)</label>

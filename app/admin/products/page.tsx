@@ -32,7 +32,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   );
   const q = (searchParams.q ?? "").toLowerCase().slice(0, 60), cat = searchParams.cat ?? "";
   const list = [
-    ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: p.name, cat: p.cat, base: p.price, custom: false })),
+    ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false })),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true })),
   ].filter((p) => (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
   const ret = new URLSearchParams({ ...(searchParams.q ? { q: searchParams.q } : {}), ...(cat ? { cat } : {}) }).toString();
