@@ -90,6 +90,7 @@ export default function HeroForm({ initial, embedded }: { initial: Hero; embedde
 
       <section className="adm-card hf-set">
         <div className="hf-row"><label className="hf-switch"><input type="checkbox" checked={h.aquarium} onChange={(e) => setH({ ...h, aquarium: e.target.checked })} /><b>Show the live aquarium section on the website</b></label></div>
+        <div className="hf-row"><label className="hf-switch"><input type="checkbox" checked={h.aqFirst} onChange={(e) => setH({ ...h, aqFirst: e.target.checked })} /><b>Show the aquarium above the hero banner</b></label><small className="adm-muted">Off: the hero banner is first and the aquarium is below it. On: the aquarium is first and the hero banner follows it.</small></div>
         <div className="hf-row"><label className="hf-switch"><input type="checkbox" checked={h.on} onChange={(e) => setH({ ...h, on: e.target.checked })} /><b>Show the hero banner on the website</b></label></div>
         {err("slides")}
         <div className="hf-grid2">

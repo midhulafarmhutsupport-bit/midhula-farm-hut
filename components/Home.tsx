@@ -87,7 +87,7 @@ function VariantPicker({ p, value, onChange }: { p: Product; value?: Variant; on
 /** Packshots of food and accessories have a black background, so their frame is black too instead of a dark box in a light card. */
 const darkPic = (p: Product) => /^\/(food|accessories)\//.test(p.img ?? "");
 function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
-  const ph = photos[slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
+  const ph = photos[p.slug ?? slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
   // eslint-disable-next-line @next/next/no-img-element
   if (p.img) return <img src={p.img} alt={p.name} className="photo" loading="lazy" />;
   return ph ? <img src={ph.src} alt={p.name} className="photo" loading="lazy" decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
@@ -128,9 +128,9 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const [prev, setPrev] = useState<Product | null>(null);
   const wa = (text: string) => `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`;
   // Photos uploaded in the admin panel come first, then the ones shipped with the site. A gallery needs 2 or more.
-  const gal = (p: Product) => { const l = p.mix ? p.mix.map((n) => photos[slugify(n)]?.src).filter((x): x is string => !!x) : [...(p.imgs ?? []), ...(gallery[slugify(p.name)] ?? [])]; return l.length >= 2 ? l : undefined; };
+  const gal = (p: Product) => { const l = p.mix ? p.mix.map((n) => photos[slugify(n)]?.src).filter((x): x is string => !!x) : [...(p.imgs ?? []), ...(gallery[p.slug ?? slugify(p.name)] ?? [])]; return l.length >= 2 ? l : undefined; };
   // WhatsApp links cannot attach a file, so the message carries a link to the product photo; WhatsApp shows it as a preview.
-  const photoUrl = (p: Product) => { const k = slugify(p.name); const src = p.img ?? gallery[k]?.[0] ?? photos[k]?.src; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
+  const photoUrl = (p: Product) => { const k = p.slug ?? slugify(p.name); const src = p.img ?? gallery[k]?.[0] ?? photos[k]?.src; return src ? (src.startsWith("http") ? src : origin + src) : ""; };
   const priceTxt = (p: Product) => (showP && (p.offer || p.price) ? " (" + rupee(p.offer && p.price && p.offer < p.price ? p.offer : p.price!) + ")" : "");
   const [vsel, setVsel] = useState<Record<string, string>>({});
   const [qsel, setQsel] = useState<Record<string, number | "other">>({}), [qcus, setQcus] = useState<Record<string, string>>({});
@@ -151,7 +151,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const track = (p: Product | null, source: string, offer?: Offer) => { try { navigator.sendBeacon("/api/lead", new Blob([JSON.stringify({ offer: offer?.id ?? null, slug: p ? (p.slug ?? slugify(p.name)) : null, source, variant: p ? varOf(p)?.name ?? null : null, page: window.location.pathname })], { type: "application/json" })); } catch {} };
   const openGal = (p: Product, i = 0) => { const g = cardImgs(p); if (g.length >= 2) setLb({ name: p.name, imgs: g, i }); };
   /** Every picture of a product, the main one first, no repeats. */
-  const mainSrc = (p: Product) => p.img ?? (photos[slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined))?.src;
+  const mainSrc = (p: Product) => p.img ?? (photos[p.slug ?? slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined))?.src;
   const cardImgs = (p: Product): string[] => { const m = mainSrc(p); return [...new Set([...(m ? [m] : []), ...(gal(p) ?? [])])]; };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const aq = settings.aquarium;
@@ -170,7 +170,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   useEffect(() => { setOrigin(window.location.origin); }, []);
   const [tankId, setTankId] = useState(settings.tankBg ? "custom" : TANKS[0].id);
   useEffect(() => { try { const v = localStorage.getItem("mfh-tank"); if (v && (v === "custom" ? !!settings.tankBg : TANKS.some((t) => t.id === v))) setTankId(v); } catch {} }, [settings.tankBg]);
-  const photos = useMemo(() => { const m = { ...photos0 }; for (const p of products) if (p.cutout) m[slugify(p.name)] = { src: p.cutout, left: !!p.cutoutLeft }; return m; }, [photos0, products]);
+  const photos = useMemo(() => { const m = { ...photos0 }; for (const p of products) if (p.cutout) m[p.slug ?? slugify(p.name)] = { src: p.cutout, left: !!p.cutoutLeft }; return m; }, [photos0, products]);
   const tankList = useMemo(() => (settings.tankBg ? [{ id: "custom", name: "Farm tank", src: settings.tankBg }, ...settings.tankBgs.map((src, i) => ({ id: "extra" + i, name: "Farm tank " + (i + 2), src })), ...TANKS.filter((t) => t.src !== settings.tankBg)] : [...settings.tankBgs.map((src, i) => ({ id: "extra" + i, name: "Farm tank " + (i + 1), src })), ...TANKS]), [settings.tankBg, settings.tankBgs]);
   const tankBg = (tankList.find((t) => t.id === tankId) ?? tankList[0]).src;
   const nextTank = () => { const i = tankList.findIndex((t) => t.id === tankId); const n = tankList[(i + 1) % tankList.length]; setTankId(n.id); try { localStorage.setItem("mfh-tank", n.id); } catch {} };
@@ -185,7 +185,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
 
   const inCat = useMemo(() => PRODUCTS.filter((p) => isFish(p) && p.cat === cat), [cat]); // eslint-disable-line react-hooks/exhaustive-deps
   // In the whole-tank view show only fish that have real photos once there are enough of them, so photos and drawings do not mix.
-  const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
+  const photoFish = inCat.filter((p) => photos[p.slug ?? slugify(p.name)]);
   // Whole Aquarium shows a few fish at a time: the most popular first (orders, likes, views), then the newest. "Next fish" shows the following group.
   const pool = custom ? featured : photoFish.length >= 3 ? photoFish : inCat;
   const ranked = useMemo(() => pool.filter((p) => !p.mix).map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => { const fa = featKeys.indexOf(a.p.slug ?? slugify(a.p.name)), fb = featKeys.indexOf(b.p.slug ?? slugify(b.p.name)); if ((fa >= 0) !== (fb >= 0)) return fa >= 0 ? -1 : 1; if (fa >= 0 && fb >= 0) return fa - fb; return b.sc - a.sc || b.i - a.i; }).map((x) => x.p), [pool, rank, featKeys]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -314,8 +314,10 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       </header>
       </div>
       <UpdateBanner u={updates.find((u) => u.placements.includes("banner"))} />
+      {!settings.hero.aqFirst && <>
       <HeroSlider hero={settings.hero} wa={wa} onWa={(t) => track(null, "hero")} />
       <Sections sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} onTap={() => track(null, "section")} />
+      </>}
 
       <main id="top">
         {settings.hero.aquarium && <section className="hero" id="aquarium" ref={stage as any}>
@@ -386,6 +388,10 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
             </div>
           </div>
         </section>}
+        {settings.hero.aqFirst && <>
+        <HeroSlider hero={settings.hero} wa={wa} onWa={(t) => track(null, "hero")} />
+        <Sections sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} onTap={() => track(null, "section")} />
+        </>}
 
         {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
           fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
@@ -558,7 +564,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         )}
       </main>
 
-      {prev && (() => { const k = slugify(prev.name), imgs = Array.from(new Set([...(prev.imgs ?? []), ...(prev.img ? [prev.img] : []), ...(gallery[k] ?? []), ...(photos[k] ? [photos[k].src] : [])])); const c = careFor(prev);
+      {prev && (() => { const k = prev.slug ?? slugify(prev.name), imgs = Array.from(new Set([...(prev.imgs ?? []), ...(prev.img ? [prev.img] : []), ...(gallery[k] ?? []), ...(photos[k] ? [photos[k].src] : [])])); const c = careFor(prev);
         return <ProductPreview p={prev} images={imgs} price={<><Price p={prev} show={showP} v={varOf(prev)} /><VariantPicker p={prev} value={varOf(prev)} onChange={(n) => setVsel((m) => ({ ...m, [prev.name]: n }))} />{qtyPick(prev)}</>} avail={prev.avail === "out_of_stock" ? "Out of stock" : prev.avail === "coming_soon" ? "Coming soon" : prev.avail === "few_left" ? (prev.left ? `Only ${prev.left} left` : "Few left") : "In stock"} orderHref={waItem(prev)} orderLabel={orderLabel(prev)} onOrder={() => track(prev, "preview")} onClose={() => setPrev(null)} facts={c ? (c.facts as [string, string][]) : []} level={c?.level} tips={c?.tips} related={PRODUCTS.filter((x) => x.cat === prev.cat && x.name !== prev.name && !x.mix).slice(0, 4).map((x) => x.name)} onRelated={(n) => { const x = PRODUCTS.find((y) => y.name === n); if (x) setPrev(x); }} note={(() => { const n = updates.find((u) => u.placements.includes("product") && u.productSlug === (prev.slug ?? slugify(prev.name))); return n ? "News: " + n.title : undefined; })()} />; })()}
       <UpdatePopup u={updates.find((u) => u.placements.includes("popup"))} />
       {lb && <Lightbox name={lb.name} imgs={lb.imgs} start={lb.i} onClose={() => setLb(null)} />}

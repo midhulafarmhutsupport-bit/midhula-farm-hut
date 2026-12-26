@@ -786,3 +786,10 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 /* Header search box: soft off-white field (light theme) */
 [data-theme="light"] .search input { background: #f3f5f2; border: 1px solid #e2e7e3; border-radius: 18px; color: #17212a; }
 [data-theme="light"] .search input::placeholder { color: #9aa3a5; }
+
+/* Soft flowing water-wave background for the Why and How-to-order sections (one shared effect) */
+.why, .how { position: relative; isolation: isolate; }
+.why::before, .how::before { content: ""; position: absolute; inset: -16px -12px; z-index: -1; border-radius: 26px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 300%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 70 C180 20 330 120 560 70 S960 10 1200 70 V0 H0Z%22 fill=%22%23e6f1fb%22/%3E%3Cpath d=%22M0 190 C200 130 380 250 620 190 S1000 130 1200 200 V300 H0Z%22 fill=%22%23dfedf9%22/%3E%3Cpath d=%22M0 235 C220 190 420 285 660 235 S1020 190 1200 245 V300 H0Z%22 fill=%22%23cfe3f6%22/%3E%3C/svg%3E") center / 100% 100% no-repeat, linear-gradient(180deg, #f8fbfe, #eef5fb); }
+[data-theme="dark"] .why::before, [data-theme="dark"] .how::before { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 300%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 70 C180 20 330 120 560 70 S960 10 1200 70 V0 H0Z%22 fill=%22rgba%2856%2C132%2C200%2C.10%29%22/%3E%3Cpath d=%22M0 190 C200 130 380 250 620 190 S1000 130 1200 200 V300 H0Z%22 fill=%22rgba%2856%2C132%2C200%2C.16%29%22/%3E%3Cpath d=%22M0 235 C220 190 420 285 660 235 S1020 190 1200 245 V300 H0Z%22 fill=%22rgba%2856%2C132%2C200%2C.24%29%22/%3E%3C/svg%3E") center / 100% 100% no-repeat, linear-gradient(180deg, rgba(10,32,58,.55), rgba(8,26,48,.35)); }
+@media (max-width: 640px) { .why::before, .how::before { inset: -12px -10px; border-radius: 20px; } }

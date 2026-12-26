@@ -141,7 +141,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
         }
         const sg = strips.current[s.p.name];
         if (sg && !reduce) {
-          const left = !!photos[slugify(s.p.name)]?.left, moving = s.mv ?? (s.k === "swim" ? 1 : .5);
+          const left = !!photos[s.p.slug ?? slugify(s.p.name)]?.left, moving = s.mv ?? (s.k === "swim" ? 1 : .5);
           const swp = s.w / N, cs: number[] = [], pre: number[] = [0];
           for (let k = 0; k < N; k++) { const uu = (k + .5) / N, tk = left ? uu : 1 - uu, th = Math.PI * Math.max(0, Math.min(1, (s.turn - .3 * tk) / .66)); let c = Math.cos(th); if (Math.abs(c) < .12) c = c < 0 ? -.12 : .12; cs.push(s.turn > 0 ? c : 1); pre.push(pre[k] + cs[k] * swp); }
           const X0 = s.w / 2 - pre[N] / 2;
@@ -158,7 +158,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
         const lg = legs.current[s.p.name];
         if (lg && !reduce) { const amp = s.sm === "pause" ? .25 : 1; for (let k = 0; k < lg.length; k++) { if (!lg[k]) continue; const ph2 = s.ph * 11 + k * .42; { const py = s.w * .26; lg[k].setAttribute("transform", `translate(${(Math.sin(ph2 + 1.2) * s.w * .004 * amp).toFixed(2)} ${(py - Math.max(0, Math.sin(ph2 + 1.6)) * s.w * .003 * amp).toFixed(1)}) skewX(${(Math.sin(ph2) * 3 * amp).toFixed(2)}) translate(0 ${(-py).toFixed(1)})`); } } }
         const bob = 0;
-        const sq = 1, fx0 = (s.k === "swim" ? (Math.abs(s.fd ?? s.face) < .14 ? ((s.fd ?? s.face) < 0 ? -.14 : .14) : (s.fd ?? s.face)) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[slugify(s.p.name)]?.left ? -fx0 : fx0;
+        const sq = 1, fx0 = (s.k === "swim" ? (Math.abs(s.fd ?? s.face) < .14 ? ((s.fd ?? s.face) < 0 ? -.14 : .14) : (s.fd ?? s.face)) : s.dir >= 0 ? 1 : -1) * sq, fx = photos[s.p.slug ?? slugify(s.p.name)]?.left ? -fx0 : fx0;
         g.setAttribute("transform", `translate(${s.x + s.w / 2} ${s.y + s.h / 2 + bob}) scale(${fx} 1) rotate(${(s.pitch + (s.k === "swim" ? (s.tp ?? 0) * (s.face >= 0 ? 1 : 1) : 0)).toFixed(1)}) translate(${-s.w / 2} ${-s.h / 2})`);
       });
       raf = requestAnimationFrame(loop);
@@ -174,7 +174,7 @@ export default function Tank({ items: itemsAll, selectedName, single, onPick, ph
       <svg viewBox={`0 0 ${W} ${H}`} className="tank-svg tank-front" role="group" aria-label="Aquarium. Tap the water, the fish will come." onClick={(e) => { if ((e.target as Element).closest(".tank-item")) return; const r = e.currentTarget.getBoundingClientRect(); feedRef.current?.((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H); setHint(false); }}>
         <defs><linearGradient id="glass-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f2fbff" stopOpacity=".7" /><stop offset=".5" stopColor="#bfe9f5" stopOpacity=".25" /><stop offset="1" stopColor="#f2fbff" stopOpacity=".6" /></linearGradient><filter id="fish-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="3" floodColor="#001418" floodOpacity=".16" /></filter></defs>
         {items.map((p, i) => {
-          const sel = p.name === selectedName, ph = photos[slugify(p.name)], w = sizeOf(p, i, single, Z);
+          const sel = p.name === selectedName, ph = photos[p.slug ?? slugify(p.name)], w = sizeOf(p, i, single, Z);
           return (
             <g key={p.name} ref={(el) => { if (el) refs.current[p.name] = el; }} className={"tank-item" + (sel ? " sel" : "")} onClick={() => onPick(p)} tabIndex={0} role="button" aria-label={p.name}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(p); } }}>

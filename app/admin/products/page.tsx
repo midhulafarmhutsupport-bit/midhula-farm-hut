@@ -103,6 +103,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                 <tr key={p.slug}>
                   <td><b>{p.name}</b><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
                     <details><summary>Type and details</summary>
+                      <label>Name on the website</label><input form={fid} name="name" defaultValue={p.name} maxLength={80} required aria-label={`${p.name} name`} />
                       <label>Type</label><select form={fid} name="cat" defaultValue={r?.cat ?? p.cat}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
                       <label>Quantity choice on the website</label>
                       <select form={fid} name="sold_as" defaultValue={(r as { sold_as?: string } | undefined)?.sold_as ?? ""} aria-label={`${p.name} sold as`}><option value="">No quantity choice</option><option value="piece">Sold by pieces</option><option value="pair">Sold as pairs</option><option value="pack">Sold as packs</option></select>

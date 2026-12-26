@@ -80,6 +80,7 @@ export function cleanVariants(v: unknown): Variant[] {
 }
 let VALID_CATS = new Set<string>();
 function apply(p: Product, r: Row): Product {
+  if (r.name && r.name.trim()) p = { ...p, name: r.name.trim().slice(0, 80) }; // the owner can rename a product; its slug (and so its photos, offers and links) stays the same
   const mode = r.pricing_mode === "fixed" || r.pricing_mode === "variants" ? r.pricing_mode : "ask";
   const variants = mode === "variants" ? cleanVariants(r.variants) : [];
   const price = mode === "fixed" ? num(r.price) : undefined;

@@ -78,8 +78,11 @@ export async function saveProduct(f: FormData) {
   const sold = f.has("sold_as") ? str(f, "sold_as", 6) : null;
   if (sold !== null && !["", "piece", "pair", "pack"].includes(sold)) return back(back_, "Bad quantity type", true);
   const qtyList = f.has("qty_text") ? Array.from(new Set(str(f, "qty_text", 60).split(/[,\s]+/).map((x) => Math.round(Number(x))).filter((n) => Number.isFinite(n) && n >= 1 && n <= 999))).slice(0, 8) : null;
+  let nm: string | null | undefined;
+  if (f.has("name")) { nm = str(f, "name", 80) || null; if (!nm && existing?.is_custom) return back(back_, "A product needs a name", true); }
   const row = {
     slug, price, offer_price: offer, stock, availability,
+    ...(nm !== undefined ? { name: nm } : {}),
     ...(sold !== null ? { sold_as: sold, qty_custom: f.get("qty_custom") === "on" } : {}),
     ...(qtyList ? { qty_options: qtyList } : {}),
     ...(mode ? { pricing_mode: mode } : {}),
