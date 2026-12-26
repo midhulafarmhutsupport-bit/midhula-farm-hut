@@ -14,7 +14,7 @@ import SiteTheme from "./SiteTheme";
 import ThemeToggle from "./ThemeToggle";
 import Ticker from "./Ticker";
 import { tickerMsgItems } from "@/lib/tickerStyle";
-import { SocialTile, WaGlyph } from "./SocialIcon";
+import { SocialTile, WaGlyph, WaTile } from "./SocialIcon";
 import Footer from "./Footer";
 import { SPEED } from "@/lib/aquarium";
 import { SOCIAL_KEYS, SOCIAL_LABEL, SOCIAL_NOUN, SOCIAL_CTA } from "@/lib/socialCfg";
@@ -155,7 +155,16 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const cardImgs = (p: Product): string[] => { const m = mainSrc(p); return [...new Set([...(m ? [m] : []), ...(gal(p) ?? [])])]; };
   const showP = settings.showPrices && !settings.enquiryOnly;
   const aq = settings.aquarium;
-  const featured = useMemo(() => aq.fish.map((s) => products.find((p) => (p.slug ?? slugify(p.name)) === s)).filter((p): p is Product => !!p && isFish(p) && !p.mix), [aq.fish, products]);
+  // Featured fish: the ones the owner picked by name, then the first few of each group in the owner's "mix" (for example 2 guppies + 2 platies).
+  const featured = useMemo(() => {
+    const key = (p: Product) => p.slug ?? slugify(p.name);
+    const out = aq.fish.map((s) => products.find((p) => key(p) === s)).filter((p): p is Product => !!p && isFish(p) && !p.mix);
+    const seen = new Set(out.map(key));
+    for (const m of aq.mix) for (const p of products.filter((x) => isFish(x) && !x.mix && x.cat === m.cat && !seen.has(key(x))).slice(0, m.n)) { out.push(p); seen.add(key(p)); }
+    return out;
+  }, [aq.fish, aq.mix, products]);
+  const featKeys = useMemo(() => featured.map((p) => p.slug ?? slugify(p.name)), [featured]);
+  const [custom, setCustom] = useState(aq.mix.length > 0 && featured.length > 1); // the opening tank is the owner's mix until the visitor picks a group
   const [cat, setCat] = useState(featured[0]?.cat ?? (aq.cat && PRODUCTS.some((p) => isFish(p) && p.cat === aq.cat) ? aq.cat : "Guppy"));
   const [origin, setOrigin] = useState(process.env.NEXT_PUBLIC_SITE_URL || "https://midhula-farm-hut-cyan.vercel.app");
   useEffect(() => { setOrigin(window.location.origin); }, []);
@@ -178,8 +187,8 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   // In the whole-tank view show only fish that have real photos once there are enough of them, so photos and drawings do not mix.
   const photoFish = inCat.filter((p) => photos[slugify(p.name)]);
   // Whole Aquarium shows a few fish at a time: the most popular first (orders, likes, views), then the newest. "Next fish" shows the following group.
-  const pool = photoFish.length >= 3 ? photoFish : inCat;
-  const ranked = useMemo(() => pool.filter((p) => !p.mix).map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => { const fa = aq.fish.indexOf(a.p.slug ?? slugify(a.p.name)), fb = aq.fish.indexOf(b.p.slug ?? slugify(b.p.name)); if ((fa >= 0) !== (fb >= 0)) return fa >= 0 ? -1 : 1; if (fa >= 0 && fb >= 0) return fa - fb; return b.sc - a.sc || b.i - a.i; }).map((x) => x.p), [pool, rank, aq.fish]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pool = custom ? featured : photoFish.length >= 3 ? photoFish : inCat;
+  const ranked = useMemo(() => pool.filter((p) => !p.mix).map((p, i) => ({ p, i, sc: rank[p.slug ?? slugify(p.name)] ?? 0 })).sort((a, b) => { const fa = featKeys.indexOf(a.p.slug ?? slugify(a.p.name)), fb = featKeys.indexOf(b.p.slug ?? slugify(b.p.name)); if ((fa >= 0) !== (fb >= 0)) return fa >= 0 ? -1 : 1; if (fa >= 0 && fb >= 0) return fa - fb; return b.sc - a.sc || b.i - a.i; }).map((x) => x.p), [pool, rank, featKeys]); // eslint-disable-line react-hooks/exhaustive-deps
   const [perView, setPerView] = useState(9), [wp, setWp] = useState(0);
   useEffect(() => { const f = () => setPerView(aq.count || (window.innerWidth < 700 ? 6 : 9)); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, [aq.count]);
   const nPages = Math.max(1, Math.ceil(ranked.length / perView)), wpage = Math.min(wp, nPages - 1);
@@ -258,7 +267,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 10), behavior: "smooth" });
   };
   const viewLabel = (p: Product) => (kindOf(p.cat) === "fish" && !settings.hero.aquarium ? "View fish" : VIEW_LABEL[kindOf(p.cat)]); // no aquarium on the page: fish open their details like plants
-  const pick = (p: Product, scroll?: boolean) => { if (!isFish(p) || !settings.hero.aquarium) { setPrev(p); return; } /* plants, food and accessories never enter the aquarium */ setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
+  const pick = (p: Product, scroll?: boolean) => { if (!isFish(p) || !settings.hero.aquarium) { setPrev(p); return; } /* plants, food and accessories never enter the aquarium */ setCustom(false); setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
   const step = (d: number) => { const i = inCat.findIndex((p) => p.name === sel.name); pick(inCat[(i + d + inCat.length) % inCat.length]); };
   const d = settings.whatsapp; const phoneTxt = d.startsWith("91") && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d;
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;
@@ -362,7 +371,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
             </div>
 
             <div className="tabs" role="tablist" aria-label="Fish type">
-              {FISH_CATS.map((c) => <button key={c.key} role="tab" aria-selected={cat === c.key} className={"tab" + (cat === c.key ? " on" : "")} onClick={() => { setCat(c.key); const f = PRODUCTS.find((p) => isFish(p) && p.cat === c.key); if (f) { setSel(f); setSingle(true); } }}>{c.label}</button>)}
+              {FISH_CATS.map((c) => <button key={c.key} role="tab" aria-selected={!custom && cat === c.key} className={"tab" + (!custom && cat === c.key ? " on" : "")} onClick={() => { setCustom(false); setCat(c.key); const f = PRODUCTS.find((p) => isFish(p) && p.cat === c.key); if (f) { setSel(f); setSingle(true); } }}>{c.label}</button>)}
             </div>
             <div className="rail">
               {inCat.map((p) => (
@@ -462,7 +471,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
 
         {settings.showReviews && <Reviews reviews={reviews} />}
 
-        {settings.showFollow && SOCIAL_KEYS.some((k) => settings.social[k].url) && (
+        {settings.showFollow && (SOCIAL_KEYS.some((k) => settings.social[k].url) || (settings.social.group.on && !!settings.social.group.url)) && (
         <section className="follow wrap" aria-labelledby="follow-h">
           <div className="fw-head"><h2 id="follow-h">Watch the Farm. See the Fish.</h2><p>New batches, tank tours and farm life, shared by the farm on {SOCIAL_KEYS.filter((k) => settings.social[k].url).map((k) => SOCIAL_LABEL[k]).reduce((t, n, i, a) => (i === 0 ? n : i === a.length - 1 ? `${t} and ${n}` : `${t}, ${n}`), "")}.</p></div>
           <div className="fw-grid">
@@ -474,8 +483,8 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                 <a className="btn fw-btn" href={settings.social[k].url} target="_blank" rel="noreferrer">{SOCIAL_CTA[k]}</a>
               </div>
             ))}
-            {settings.social.posts && settings.social.instagram.url && (
-              <div className="fw-card fw-posts"><b>{settings.social.posts}</b><span>Instagram posts</span><a className="btn fw-btn fw-ghost" href={settings.social.instagram.url} target="_blank" rel="noreferrer">See the posts</a></div>
+            {settings.social.group.on && settings.social.group.url && (
+              <div className="fw-card fw-whatsapp"><span className="fw-ic"><WaTile size={52} /></span><b className="fw-name">WhatsApp</b><span>Join the farm&apos;s group</span><a className="btn fw-btn btn-wa" href={settings.social.group.url} target="_blank" rel="noreferrer" onClick={() => track(null, "group")}>Join WhatsApp group</a></div>
             )}
           </div>
         </section>

@@ -23,13 +23,23 @@ export default function AquariumForm({ initial, fish, cats }: { initial: Aquariu
         <label style={{ flex: "1 1 200px" }}>Swimming speed
           <select value={a.speed} onChange={(e) => up({ speed: e.target.value as Aquarium["speed"] })}><option value="slow">Slow and relaxed</option><option value="normal">Normal</option><option value="fast">Lively</option></select></label>
       </div>
+      <b style={{ display: "block", marginTop: 14 }}>Mix of groups when the website opens</b>
+      <p className="adm-muted" style={{ margin: "2px 0 8px" }}>Choose how many fish of each group to show together, for example 2 Guppy and 2 Platy. The tank opens with this mix. When a visitor picks a group, that group opens instead.</p>
+      {a.mix.map((m, i) => (
+        <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
+          <select aria-label="Group" value={m.cat} onChange={(e) => up({ mix: a.mix.map((x, j) => (j === i ? { ...x, cat: e.target.value } : x)) })}>{cats.map((c) => <option key={c}>{c}</option>)}</select>
+          <select aria-label="How many" value={m.n} onChange={(e) => up({ mix: a.mix.map((x, j) => (j === i ? { ...x, n: Number(e.target.value) } : x)) })}>{[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} fish</option>)}</select>
+          <button type="button" className="sec sm" aria-label={`Remove ${m.cat}`} onClick={() => up({ mix: a.mix.filter((_, j) => j !== i) })}>&times;</button>
+        </div>
+      ))}
+      {a.mix.length < 8 && cats.length > 0 && <button type="button" className="sec sm" onClick={() => up({ mix: [...a.mix, { cat: cats.find((c) => !a.mix.some((x) => x.cat === c)) ?? cats[0], n: 2 }] })}>+ Add a group</button>}
       <b style={{ display: "block", marginTop: 14 }}>Featured fish (shown first, up to 12)</b>
       <p className="adm-muted" style={{ margin: "2px 0 8px" }}>{a.fish.length ? `${a.fish.length} chosen. The first one opens on its own; the rest lead the whole tank.` : "None chosen: the most popular fish lead."}</p>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", maxHeight: 220, overflow: "auto" }}>
         {fish.map((f) => <button type="button" key={f.slug} className={a.fish.includes(f.slug) ? "" : "sec"} aria-pressed={a.fish.includes(f.slug)} onClick={() => toggle(f.slug)}>{a.fish.includes(f.slug) ? "✓ " : ""}{f.name}</button>)}
       </div>
       <p><button type="button" disabled={pending} onClick={save}>Save aquarium</button>{" "}
-        <button type="button" className="sec" onClick={() => { setA({ cat: "", fish: [], count: 0, speed: "normal" }); setMsg("Back to automatic. Press Save."); }}>Reset</button>{" "}
+        <button type="button" className="sec" onClick={() => { setA({ cat: "", fish: [], mix: [], count: 0, speed: "normal" }); setMsg("Back to automatic. Press Save."); }}>Reset</button>{" "}
         <small role="status" className="adm-muted">{msg}</small></p>
     </div>
   );

@@ -67,8 +67,12 @@ export default async function Settings(props: { searchParams: Promise<{ ok?: str
                   <input id={`s-${k}-c`} name={`${k}_count`} defaultValue={soc[k].count} maxLength={12} placeholder="28.7K+" style={{ width: "100%", maxWidth: 220 }} />
                 </fieldset>
               ))}
-              <label htmlFor="s-posts">Instagram posts (optional, e.g. 1,560+)</label>
-              <input id="s-posts" name="posts_count" defaultValue={soc.posts} maxLength={12} style={{ width: "100%", maxWidth: 220 }} />
+              <fieldset style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 12, margin: 0, display: "grid", gap: 8 }}>
+                <legend><b>WhatsApp group</b></legend>
+                <label><input type="checkbox" name="group_on" defaultChecked={soc.group.on} /> Show &ldquo;Join our WhatsApp group&rdquo; on the website (in the &ldquo;Watch the Farm&rdquo; cards and as an icon in the footer)</label>
+                <label htmlFor="s-gu">Group invite link</label>
+                <input id="s-gu" name="group_url" defaultValue={soc.group.url} maxLength={200} inputMode="url" placeholder="https://chat.whatsapp.com/…" style={{ width: "100%" }} />
+              </fieldset>
               <fieldset style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 12, margin: 0, display: "grid", gap: 8 }}>
                 <legend><b>Developer credit (bottom of the footer)</b></legend>
                 <label><input type="checkbox" name="credit_on" defaultChecked={soc.credit.on} /> Show the credit line</label>

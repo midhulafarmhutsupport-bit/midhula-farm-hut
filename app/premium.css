@@ -778,3 +778,11 @@ footer.ft .ft-bottom p { color: #aebfd3; }
   .ft-ai { padding: 5px 12px; font-size: 13px; }
   .ft-bottom .ft-credit { margin-top: 2px; padding-top: 8px; }
 }
+
+/* WhatsApp group card (replaces the Instagram posts count) */
+.fw-card.fw-whatsapp::before { background: #25d366; }
+.fw-card .btn-wa { background: #16a34a; color: #fff; } .fw-card .btn-wa:hover { background: #15803d; }
+
+/* Header search box: soft off-white field (light theme) */
+[data-theme="light"] .search input { background: #f3f5f2; border: 1px solid #e2e7e3; border-radius: 18px; color: #17212a; }
+[data-theme="light"] .search input::placeholder { color: #9aa3a5; }

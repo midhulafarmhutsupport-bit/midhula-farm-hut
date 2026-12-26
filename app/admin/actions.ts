@@ -908,12 +908,14 @@ export async function saveSocial(f: FormData) {
     if (count && !COUNT_RE.test(count)) return back(R, `${SOCIAL_LABEL[k]}: write the number like 1250 or 28.7K+`, true);
     out[k] = { url, count };
   }
-  const posts = str(f, "posts_count", 12);
-  if (posts && !COUNT_RE.test(posts)) return back(R, "Posts: write the number like 1,560+", true);
-  out.posts = posts;
+  out.posts = "";
   const cUrl = str(f, "credit_url", 300);
   if (cUrl && !/^https:\/\/\S+$/.test(cUrl)) return back(R, "Developer credit: the website link must start with https://", true);
   out.credit = { on: f.get("credit_on") === "on", lead: str(f, "credit_lead", 60), name: str(f, "credit_name", 60), url: cUrl };
+  const { GROUP_RE } = await import("@/lib/socialCfg");
+  const gUrl = str(f, "group_url", 200).split("?")[0];
+  if (gUrl && !GROUP_RE.test(gUrl)) return back(R, "WhatsApp group: paste the invite link that starts with https://chat.whatsapp.com/", true);
+  out.group = { on: f.get("group_on") === "on" && !!gUrl, url: gUrl };
   const { error } = await userClient().from("settings").update({ social: out, updated_by: me.id }).eq("id", 1);
   if (error) return back(R, "Could not save", true);
   revalidatePath("/");
