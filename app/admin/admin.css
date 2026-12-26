@@ -414,3 +414,8 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .chip-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 96px auto; gap: 8px; align-items: center; }
 .adm .chip-row input { min-width: 0; width: 100%; }
 @media (max-width: 520px) { .chip-row { grid-template-columns: minmax(0, 1fr) 56px 80px auto; } }
+
+/* product name edited right in its row */
+.adm .pn-edit { width: 100%; min-width: 0; font: 700 15px var(--font-b, inherit); padding: 4px 8px; margin: 0 0 2px -8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; }
+.adm .pn-edit:hover { border-color: var(--line, #d8dee6); background: rgba(127,127,127,.06); }
+.adm .pn-edit:focus { border-color: var(--accent, #d92383); background: var(--panel, #fff); outline: none; box-shadow: 0 0 0 3px rgba(217,35,131,.15); }
