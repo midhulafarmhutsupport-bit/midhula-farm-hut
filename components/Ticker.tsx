@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import LiveBadge from "./LiveBadge";
 import type { LiveStyle } from "@/lib/liveStyle";
 import { TICKER_DEFAULT, TICKER_FONTS, tickerInWindow, type TickerStyle } from "@/lib/tickerStyle";
@@ -18,13 +18,19 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
   const [paused, setPaused] = useState(false), [now, setNow] = useState(0);
   useEffect(() => { setNow(Date.now()); }, []);
   void setPaused;
+  const viewRef = useRef<HTMLDivElement>(null), listRef = useRef<HTMLUListElement>(null), [reps, setReps] = useState(1);
+  // Repeat the messages until one set is wider than the bar, so the bar is never half empty while it moves.
+  useLayoutEffect(() => {
+    const m = () => { const v = viewRef.current?.clientWidth ?? 0, l = listRef.current?.scrollWidth ?? 0; if (v && l) setReps(Math.min(12, Math.max(1, Math.ceil(v / l)))); };
+    m(); window.addEventListener("resize", m); return () => window.removeEventListener("resize", m);
+  }, [items, look.font, look.size, look.weight, look.letter, look.icon, look.mode]);
   const [ri, setRi] = useState(0), [hold, setHold] = useState(false), many = items.length;
   useEffect(() => { if (look.mode !== "rotate" || many < 2 || hold) return; const t = setInterval(() => setRi((v) => (v + 1) % many), look.rotateSecs * 1000); return () => clearInterval(t); }, [look.mode, look.rotateSecs, many, hold]);
   const gf = ({ poppins: "Poppins:wght@400;500;700;800", inter: "Inter:wght@400;500;700;800", roboto: "Roboto:wght@400;500;700;900" } as Record<string, string>)[look.font];
   if (!items.length || (!preview && !tickerInWindow(look, now || undefined))) return null;
-  const secs = Math.max(14, Math.round(items.reduce((n, i) => n + i.text.length, 0) * SPEED[look.speed]));
-  const row = (hidden: boolean) => (
-    <ul className="tk-list" aria-hidden={hidden || undefined}>
+  const secs = Math.max(14, Math.round(items.reduce((n, i) => n + i.text.length, 0) * SPEED[look.speed])) * reps;
+  const row = (hidden: boolean, k = 0, first = false) => (
+    <ul key={k} ref={first ? listRef : undefined} className="tk-list" aria-hidden={hidden || undefined}>
       {items.map((it, i) => (
         <li key={i}>
           {look.icon !== "none" && <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">{ICON[look.icon]}</svg>}
@@ -46,8 +52,8 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
     <div className={`ticker dir-${look.dir} blink-${look.blink}` + (paused ? " paused" : "") + (look.pauseHover ? "" : " nohover") + (look.mode !== "scroll" ? " is-static" : "") + (!preview && !look.onMobile ? " hide-m" : "") + (!preview && !look.onDesktop ? " hide-d" : "") + (preview ? " preview" : "")} style={style} role="region" aria-label="Offers and news">
       {gf && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${gf}&display=swap`} />}
       {live && <LiveBadge look={live} />}
-      <div className="tk-view">
-        {look.mode === "rotate" ? <div className={"tk-static al-" + look.align} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} aria-live="off"><ul className="tk-list" key={ri}><li className="tk-rot">{(() => { const it = items[ri % many]; return <a href={preview ? undefined : it.href} onClick={preview ? (e) => e.preventDefault() : undefined} {...(it.external && !preview ? { target: "_blank", rel: "noreferrer" } : {})}>{it.text}</a>; })()}</li></ul></div> : look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{row(false)}{row(true)}</div>}
+      <div className="tk-view" ref={viewRef}>
+        {look.mode === "rotate" ? <div className={"tk-static al-" + look.align} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} aria-live="off"><ul className="tk-list" key={ri}><li className="tk-rot">{(() => { const it = items[ri % many]; return <a href={preview ? undefined : it.href} onClick={preview ? (e) => e.preventDefault() : undefined} {...(it.external && !preview ? { target: "_blank", rel: "noreferrer" } : {})}>{it.text}</a>; })()}</li></ul></div> : look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{Array.from({ length: reps * 2 }, (_, i) => row(i > 0, i, i === 0))}</div>}
       </div>
     </div>
   );

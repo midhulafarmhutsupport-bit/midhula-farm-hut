@@ -806,7 +806,9 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .lo-card { display: flex; flex-direction: column; padding: 0; gap: 0; overflow: hidden; border-radius: 18px; transition: transform .18s ease, box-shadow .18s ease; }
 .lo-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(20,10,40,.45); }
 .lo-pic { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; background: var(--lo-card); cursor: pointer; }
-.lo-pic img, .lo-pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 0; display: block; }
+.lo-pic::before { content: ""; position: absolute; inset: -20px; background: var(--bgi, none) center / cover no-repeat; filter: blur(20px) saturate(1.1); opacity: .8; }
+.lo-pic.has-v { background: #0b1a24; }
+.lo-pic img, .lo-pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; border-radius: 0; display: block; }
 .lo-pic .lo-noimg { position: absolute; inset: 0; margin: auto; width: 40%; height: auto; color: var(--lo-acc); }
 .lo-pic .lo-tag { position: absolute; left: 10px; top: 10px; background: var(--lo-acc); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .lo-pic .offer-av { right: 10px; top: 10px; }
@@ -830,3 +832,9 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .lo-card { transition: transform .18s ease, box-shadow .18s ease; } .lo-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(20,10,40,.45); }
 .card-size { align-self: flex-start; display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #e0efff; color: #12467a; }
 [data-theme="dark"] .card-size { background: rgba(125,190,255,.16); color: #bcdcff; }
+
+/* Live offers sit on a soft aqua band (not the pink accent) so the section stands out from the page. */
+.offers.lo { position: relative; --lo-band: #e6f4f9; background: var(--lo-band); box-shadow: 0 0 0 100vmax var(--lo-band); clip-path: inset(0 -100vmax); padding-block: 28px; }
+[data-theme="dark"] .offers.lo { --lo-band: #0f2a3a; }
+.offers.lo .lo-card { background: #fff; border-color: #cfe6ef; }
+[data-theme="dark"] .offers.lo .lo-card { background: #14364a; border-color: #1f4a63; }

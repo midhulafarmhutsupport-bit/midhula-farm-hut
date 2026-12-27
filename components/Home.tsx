@@ -275,7 +275,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;
 
   const tickerEl = settings.showTicker && (() => {
-        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...tickerMsgItems(settings.tickerStyle.msgs, wa("Hi Midhula Farm Hut")), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? "#offers" : wa("Hi Midhula Farm Hut"), external: false }))];
+        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...tickerMsgItems(settings.tickerStyle.msgs, wa("Hi Midhula Farm Hut")), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? `#offer-${o.id}` : wa("Hi Midhula Farm Hut"), external: false }))];
         return <Ticker items={items} look={settings.tickerStyle} live={offers.some((o) => o.inTicker) && (settings.liveStyle.where === "bar" || settings.liveStyle.where === "both") ? settings.liveStyle : null} />;
       })();
   return (
@@ -395,7 +395,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         <Sections sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} onTap={() => track(null, "section")} />
         </>}
 
-        {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
+        {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} onOpenFish={(o) => { const key = (p: Product) => p.slug ?? slugify(p.name); const names = o.chips.map((c) => chipParts(c).name.trim().toLowerCase()); const p = o.slugs.map((sl) => products.find((x) => key(x) === sl)).find(Boolean) ?? names.map((n) => products.find((x) => x.name.trim().toLowerCase() === n)).find(Boolean); if (!p) return false; pick(p, true); return true; }} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
           fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
           onFish={(sl) => { const p = products.find((x) => (x.slug ?? slugify(x.name)) === sl); if (p) pick(p, true); }}
           href={(o) => { const names = o.chips.length ? o.chips.map((c) => { const t = chipParts(c); return t.qty ? `${t.name} (${t.qty})` : t.name; }) : o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hello Midhula Farm Hut, I am interested in the ${o.title}.${names.length ? " Products: " + names.join(", ") + "." : ""}${o.price ? " Offer price: " + o.price + "." : ""}${o.waText ? " " + o.waText : ""} Please confirm availability and delivery details. Offer link: ${origin}/#offers`); }} />}

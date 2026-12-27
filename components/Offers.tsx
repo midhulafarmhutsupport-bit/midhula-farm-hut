@@ -37,7 +37,7 @@ function Clip({ src, poster, onMeta }: { src: string; poster?: string | null; on
 function Pic({ o, cls, onClick, children }: { o: Offer; cls: string; onClick: () => void; children?: React.ReactNode }) {
   const [ar, setAr] = useState<number | null>(null);
   const r = ar ? Math.min(1.25, Math.max(0.8, ar)) : 1;
-  const style = { "--ar": String(r) } as React.CSSProperties;
+  const style = { "--ar": String(r), ...(o.image ? { "--bgi": `url("${o.image}")` } : {}) } as React.CSSProperties;
   return (
     <button type="button" className={cls + (o.video ? " has-v" : "") + (o.image || o.video ? "" : " none")} style={style} onClick={onClick} aria-label={`Open ${o.title}`}>
       {o.video ? <Clip src={o.video} poster={o.image} onMeta={(w, h) => h && setAr(w / h)} />
@@ -62,7 +62,7 @@ function Countdown({ end }: { end: string }) {
   return <div className="lo-count"><span>Offer ends in</span><b>{p(Math.floor(t / 86400))}d : {p(Math.floor((t % 86400) / 3600))}h : {p(Math.floor((t % 3600) / 60))}m : {p(t % 60)}s</b></div>;
 }
 
-export default function Offers({ offers, href, onOrder, label, fishFor, onFish, live }: { offers: Offer[]; href: (o: Offer) => string; onOrder: (o: Offer) => void; label: string; fishFor: (o: Offer) => { slug: string; name: string }[]; onFish: (slug: string) => void; live?: LiveStyle | null }) {
+export default function Offers({ offers, href, onOrder, label, fishFor, onFish, onOpenFish, live }: { onOpenFish?: (o: Offer) => boolean; offers: Offer[]; href: (o: Offer) => string; onOrder: (o: Offer) => void; label: string; fishFor: (o: Offer) => { slug: string; name: string }[]; onFish: (slug: string) => void; live?: LiveStyle | null }) {
   const [big, setBig] = useState<Offer | null>(null);
   useEffect(() => {
     if (!big) return;
@@ -70,6 +70,13 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
     const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
     window.addEventListener("keydown", k); return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
   }, [big]);
+  useEffect(() => {
+    // A click on the moving bar (or a link like /#offer-<id>) opens that offer with its picture or video.
+    const open = (h: string) => { const m = h.match(/^#offer-([\w-]+)$/), o = m && offers.find((x) => x.id === m[1]); if (o) { setBig(o); document.getElementById("offers")?.scrollIntoView({ block: "start" }); return true; } return false; };
+    if (open(location.hash)) history.replaceState(null, "", "#offers");
+    const onClick = (e: MouseEvent) => { const a = (e.target as HTMLElement | null)?.closest?.('a[href^="#offer-"]'); if (a && open(a.getAttribute("href") ?? "")) { e.preventDefault(); history.replaceState(null, "", "#offers"); } };
+    document.addEventListener("click", onClick); return () => document.removeEventListener("click", onClick);
+  }, [offers]);
   if (!offers.length) return null;
   const list = offers.slice(0, 6);
   const more = offers.length > 6;
@@ -96,7 +103,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
           const t = tags(o).slice(0, 4), tag = offBadge(o) || (/[a-z]/i.test(o.badge) ? o.badge : ""), sv = o.showDiscount ? saved(o) : 0;
           return (
             <article className={"lo-card" + (sold(o) ? " sold" : "")} key={o.id}>
-              <Pic o={o} cls="lo-pic" onClick={() => setBig(o)}>
+              <Pic o={o} cls="lo-pic" onClick={() => { if (!onOpenFish?.(o)) setBig(o); }}>
                 {tag && <span className="lo-tag">{tag}</span>}
                 {o.availability && <span className={"offer-av av-" + o.availability}>{AV[o.availability]}</span>}
               </Pic>
@@ -121,7 +128,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
             <button type="button" className="lb-x" onClick={() => setBig(null)} aria-label="Close">&times;</button>
             {(big.image || big.video) && <div className={"offer-dt-media" + (big.video ? " has-v" : "")}>{big.video
               // eslint-disable-next-line jsx-a11y/media-has-caption
-              ? <video src={big.video} poster={big.image ?? undefined} controls playsInline preload="metadata" />
+              ? <video src={big.video} poster={big.image ?? undefined} controls playsInline autoPlay preload="auto" ref={(v) => { if (v && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }} />
               : /* eslint-disable-next-line @next/next/no-img-element */ <img src={big.image!} alt={big.title} />}</div>}
             <div className="offer-dt-info">
               {big.badge && <span className="offer-badge flat">{big.badge}</span>}
