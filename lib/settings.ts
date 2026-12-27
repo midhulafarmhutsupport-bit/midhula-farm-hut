@@ -1,4 +1,5 @@
 import { type Collections, COLLECTIONS_DEFAULT } from "./homeCollections";
+import type { Headings } from "./headings";
 import { SOCIAL_DEFAULT, type SocialCfg } from "./socialCfg";
 import { AQUARIUM_DEFAULT, type Aquarium } from "./aquarium";
 import { HERO_DEFAULT, type Hero } from "./hero";
@@ -15,7 +16,7 @@ export type Settings = {
   template: string; // {product} and {price} are replaced
   buttonText: string;
   announcement: string | null;
-  showReels: boolean; showReviews: boolean; showFollow: boolean; showHow: boolean; showTicker: boolean; showOffers: boolean; tickerStyle: TickerStyle; theme: Theme; youtubeUrl: string | null; showBlog: boolean; liveStyle: LiveStyle; social: SocialCfg; aquarium: Aquarium; collections: Collections; hero: Hero; sections: Section[]; tankBg: string | null; cardBg: string | null; tankBgCards: boolean; hiddenMedia: Record<string, string[]>; tankBgs: string[]; // on/off for whole website sections
+  headings?: Headings; showReels: boolean; showReviews: boolean; showFollow: boolean; showHow: boolean; showTicker: boolean; showOffers: boolean; tickerStyle: TickerStyle; theme: Theme; youtubeUrl: string | null; showBlog: boolean; liveStyle: LiveStyle; social: SocialCfg; aquarium: Aquarium; collections: Collections; hero: Hero; sections: Section[]; tankBg: string | null; cardBg: string | null; tankBgCards: boolean; hiddenMedia: Record<string, string[]>; tankBgs: string[]; // on/off for whole website sections
 };
 export const SETTINGS: Settings = {
   showPrices: true,

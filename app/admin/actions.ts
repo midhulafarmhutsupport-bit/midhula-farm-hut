@@ -540,6 +540,17 @@ export async function removeReelVideo(f: FormData) {
 
 // ---------- Homepage text blocks ----------
 import { parseWhy, parseGood, parseFaq, DEFAULT_TEXT, type BlockKey } from "@/lib/blocks";
+export async function saveHeadings(f: FormData) {
+  await requireAdmin();
+  const R = "/admin/blocks";
+  const { HEADING_DEFS, cleanHeadings } = await import("@/lib/headings");
+  const raw: Record<string, { title: string; sub: string }> = {};
+  for (const d of HEADING_DEFS) raw[d.key] = { title: str(f, "t_" + d.key, 80), sub: str(f, "s_" + d.key, 200) };
+  const { error } = await userClient().from("settings").update({ headings: cleanHeadings(raw) }).eq("id", 1);
+  if (error) return back(R, "Could not save the headings", true);
+  revalidatePath("/");
+  return back(R, "Headings saved. They show on the website within a minute.");
+}
 export async function saveBlock(f: FormData) {
   const me = await requireAdmin();
   const R = "/admin/blocks", key = str(f, "key", 10) as BlockKey;

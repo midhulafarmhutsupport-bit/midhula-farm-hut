@@ -97,7 +97,7 @@ function WriteReview({ onClose }: { onClose: () => void }) {
 }
 
 /** Approved customer reviews with the summary on the left. Visitors can write one (with photos or a video); it shows after the owner approves it. */
-export default function Reviews({ reviews }: { reviews: Review[] }) {
+export default function Reviews({ reviews, title = "Reviews" }: { reviews: Review[]; title?: string }) {
   const [write, setWrite] = useState(false), [all, setAll] = useState(false), [zoom, setZoom] = useState<string | null>(null);
   useEffect(() => { if (!zoom) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setZoom(null); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [zoom]);
   const n = reviews.length, avg = n ? reviews.reduce((a, r) => a + r.rating, 0) / n : 0;
@@ -107,7 +107,7 @@ export default function Reviews({ reviews }: { reviews: Review[] }) {
       <div className="rev-lay">
         <div className="rev-sum">
           <span className="eyebrow">Customers say</span>
-          <h2 id="rev-h">Reviews</h2>
+          <h2 id="rev-h">{title}</h2>
           {n > 0 ? (
             <>
               <div className="rev-big"><b>{avg.toFixed(1)}</b><div><span className="rev-stars" role="img" aria-label={`${avg.toFixed(1)} out of 5`}>{stars(Math.round(avg))}</span><small>{n} {n === 1 ? "review" : "reviews"}</small></div></div>

@@ -67,7 +67,7 @@ function Countdown({ end }: { end: string }) {
   return <div className="lo-count"><span>Offer ends in</span><b>{p(Math.floor(t / 86400))}d : {p(Math.floor((t % 86400) / 3600))}h : {p(Math.floor((t % 3600) / 60))}m : {p(t % 60)}s</b></div>;
 }
 
-export default function Offers({ offers, href, onOrder, label, fishFor, onFish, onOpenFish, live }: { onOpenFish?: (o: Offer, name?: string) => boolean; offers: Offer[]; href: (o: Offer) => string; onOrder: (o: Offer) => void; label: string; fishFor: (o: Offer) => { slug: string; name: string }[]; onFish: (slug: string) => void; live?: LiveStyle | null }) {
+export default function Offers({ title = "Live Offers", offers, href, onOrder, label, fishFor, onFish, onOpenFish, live }: { title?: string; onOpenFish?: (o: Offer, name?: string) => boolean; offers: Offer[]; href: (o: Offer) => string; onOrder: (o: Offer) => void; label: string; fishFor: (o: Offer) => { slug: string; name: string }[]; onFish: (slug: string) => void; live?: LiveStyle | null }) {
   const [big, setBig] = useState<Offer | null>(null);
   useEffect(() => {
     if (!big) return;
@@ -98,7 +98,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
     <section className="offers lo wrap" id="offers" aria-labelledby="offers-h">
       <div className="lo-head">
         <div>
-          <div className="lo-title">{live && live.on !== false && (live.where === "offers" || live.where === "both") ? <LiveBadge look={live} /> : null}<h2 id="offers-h">Live Offers</h2></div>
+          <div className="lo-title">{live && live.on !== false && (live.where === "offers" || live.where === "both") ? <LiveBadge look={live} /> : null}<h2 id="offers-h">{title}</h2></div>
           <p>Limited-time offers from the farm. Order now on WhatsApp!</p>
         </div>
         <a className="lo-all" href="/offers">View all offers <span aria-hidden="true">&rarr;</span></a>
