@@ -1,4 +1,5 @@
 "use client";
+import TickLookFields from "./TickLookFields";
 import ChipEditor from "./ChipEditor";
 import { saveOffer } from "@/app/admin/actions";
 import type { OfferRow } from "@/lib/offerTypes";
@@ -41,6 +42,7 @@ export default function OfferForm({ o, fish }: { o?: OfferRow; fish: FishOpt[] }
       <p className="adm-muted" style={{ margin: 0 }}>Picture and video fill the card on the website with no empty space (a little of the edges may be trimmed). Portrait 4:5, square 1:1 or landscape 16:9 all work.</p>
       <label>Extra words in the WhatsApp message (optional)<input name="wa_text" maxLength={200} defaultValue={o?.wa_text} placeholder="Please send a real video of the babies." /></label>
       <label>Words in the moving bar at the top (optional)<input name="ticker_text" maxLength={120} defaultValue={o?.ticker_text} placeholder="Combo offer: 6 cichlid babies only ₹499" /></label>
+      <TickLookFields initial={o?.ticker_look} sample={o?.ticker_text || o?.title || ""} />
       <p style={{ margin: 0, display: "flex", gap: 16, flexWrap: "wrap" }}>
         <label className="inl"><input type="checkbox" name="active" defaultChecked={o ? o.active : true} /> ON (untick to pause)</label>
         <label className="inl"><input type="checkbox" name="draft" defaultChecked={o?.draft} /> Draft (not public yet)</label>

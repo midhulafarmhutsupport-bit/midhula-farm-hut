@@ -4,7 +4,8 @@ import LiveBadge from "./LiveBadge";
 import type { LiveStyle } from "@/lib/liveStyle";
 import { TICKER_DEFAULT, TICKER_FONTS, tickerInWindow, type TickerStyle } from "@/lib/tickerStyle";
 
-export type TickItem = { text: string; href: string; external?: boolean };
+import { tickLookStyle, type TickLook } from "@/lib/offerTypes";
+export type TickItem = { text: string; href: string; external?: boolean; look?: TickLook };
 const SPEED = { slow: 0.46, normal: 0.3, fast: 0.17 } as const;
 const SIZE = { s: 13, m: 14.5, l: 17 } as const;
 const ICON = {
@@ -34,7 +35,7 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
       {items.map((it, i) => (
         <li key={i}>
           {look.icon !== "none" && <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">{ICON[look.icon]}</svg>}
-          <a href={preview ? undefined : it.href} onClick={preview ? (e) => e.preventDefault() : undefined} tabIndex={hidden || preview ? -1 : undefined} {...(it.external && !preview ? { target: "_blank", rel: "noreferrer" } : {})}>{it.text}</a>
+          <a href={preview ? undefined : it.href} onClick={preview ? (e) => e.preventDefault() : undefined} style={tickLookStyle(it.look)} tabIndex={hidden || preview ? -1 : undefined} {...(it.external && !preview ? { target: "_blank", rel: "noreferrer" } : {})}>{it.text}</a>
         </li>
       ))}
     </ul>
@@ -53,7 +54,7 @@ export default function Ticker({ items, look = TICKER_DEFAULT, preview = false, 
       {gf && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${gf}&display=swap`} />}
       {live && <LiveBadge look={live} />}
       <div className="tk-view" ref={viewRef}>
-        {look.mode === "rotate" ? <div className={"tk-static al-" + look.align} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} aria-live="off"><ul className="tk-list" key={ri}><li className="tk-rot">{(() => { const it = items[ri % many]; return <a href={preview ? undefined : it.href} onClick={preview ? (e) => e.preventDefault() : undefined} {...(it.external && !preview ? { target: "_blank", rel: "noreferrer" } : {})}>{it.text}</a>; })()}</li></ul></div> : look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{Array.from({ length: reps * 2 }, (_, i) => row(i > 0, i, i === 0))}</div>}
+        {look.mode === "rotate" ? <div className={"tk-static al-" + look.align} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} aria-live="off"><ul className="tk-list" key={ri}><li className="tk-rot">{(() => { const it = items[ri % many]; return <a style={tickLookStyle(it.look)} href={preview ? undefined : it.href} onClick={preview ? (e) => e.preventDefault() : undefined} {...(it.external && !preview ? { target: "_blank", rel: "noreferrer" } : {})}>{it.text}</a>; })()}</li></ul></div> : look.mode === "static" ? <div className={"tk-static al-" + look.align}>{row(false)}</div> : <div className="tk-track" style={{ animationDuration: secs + "s" }}>{Array.from({ length: reps * 2 }, (_, i) => row(i > 0, i, i === 0))}</div>}
       </div>
     </div>
   );

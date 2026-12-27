@@ -314,7 +314,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
     );
   };
   const tickerEl = settings.showTicker && (() => {
-        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...tickerMsgItems(settings.tickerStyle.msgs, wa("Hi Midhula Farm Hut")), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ text: o.ticker, href: settings.showOffers ? `#offer-${o.id}` : wa("Hi Midhula Farm Hut"), external: false }))];
+        const items = [...(settings.announcement ? [{ text: settings.announcement, href: wa("Hi Midhula Farm Hut") , external: true }] : []), ...tickerMsgItems(settings.tickerStyle.msgs, wa("Hi Midhula Farm Hut")), ...updates.filter((u) => u.placements.includes("bar")).map((u) => ({ text: u.title, href: `/updates/${u.slug}`, external: false })), ...offers.filter((o) => o.inTicker).map((o) => ({ look: o.tickLook, text: o.ticker, href: settings.showOffers ? `#offer-${o.id}` : wa("Hi Midhula Farm Hut"), external: false }))];
         return <Ticker items={items} look={settings.tickerStyle} live={offers.some((o) => o.inTicker) && (settings.liveStyle.where === "bar" || settings.liveStyle.where === "both") ? settings.liveStyle : null} />;
       })();
   return (

@@ -1,4 +1,5 @@
 "use server";
+import { cleanTickLook } from "@/lib/offerTypes";
 import { cleanLive } from "@/lib/liveStyle";
 import { cleanTicker } from "@/lib/tickerStyle";
 import { cleanTheme } from "@/lib/theme";
@@ -599,7 +600,8 @@ export async function saveOffer(f: FormData) {
   if (!["", "few_left", "sold_out"].includes(availability)) return back(R, "Bad availability", true);
   const highlights = str(f, "highlights_text", 400).split("\n").map((ln) => { const [v, ...l] = ln.split("|"); return { v: (v ?? "").trim().slice(0, 14), l: l.join("|").trim().slice(0, 24) }; }).filter((h) => h.v || h.l).slice(0, 4);
   const chips = str(f, "chips_text", 600).split(/[\n,]/).map((c) => c.trim().slice(0, 64)).filter(Boolean).slice(0, 6);
-  const row = { highlights, chips, badge_text: str(f, "badge_text", 20), show_countdown: f.get("show_countdown") === "on", show_discount: f.get("show_discount") === "on", draft: f.get("draft") === "on", original_price_label: str(f, "original_price_label", 30), details: str(f, "details", 1500), layout, availability, sort_order: Number.isFinite(so) ? Math.max(0, Math.min(999, Math.round(so))) : 0,
+  const tkOn = f.get("tk_on") === "on", ticker_look = cleanTickLook(tkOn ? { color: str(f, "tk_color", 7), color2: f.get("tk_grad") === "on" ? str(f, "tk_color2", 7) : "", weight: str(f, "tk_weight", 3), italic: f.get("tk_italic") === "on" } : {});
+  const row = { ticker_look, highlights, chips, badge_text: str(f, "badge_text", 20), show_countdown: f.get("show_countdown") === "on", show_discount: f.get("show_discount") === "on", draft: f.get("draft") === "on", original_price_label: str(f, "original_price_label", 30), details: str(f, "details", 1500), layout, availability, sort_order: Number.isFinite(so) ? Math.max(0, Math.min(999, Math.round(so))) : 0,
     title, body, price_label: price, badge, wa_text, ticker_text, image_path: image || null, video_path: video || null, product_slugs: slugs, starts_on, ends_on,
     in_ticker: f.get("in_ticker") === "on", active: f.get("active") === "on", pinned: f.get("pinned") === "on", updated_by: me.id };
   const sb = userClient();
