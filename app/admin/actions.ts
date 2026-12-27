@@ -899,6 +899,17 @@ export async function saveHero(json: string): Promise<{ ok: boolean; error?: str
   return { ok: true };
 }
 
+export async function saveCollections(json: string): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  if (typeof json !== "string" || json.length > 8000) return { ok: false, error: "Too much data" };
+  let raw: unknown; try { raw = JSON.parse(json); } catch { return { ok: false, error: "Bad data" }; }
+  const { cleanCollections } = await import("@/lib/homeCollections");
+  const { error } = await userClient().from("settings").update({ home_collections: cleanCollections(raw) }).eq("id", 1);
+  if (error) return { ok: false, error: "Could not save" };
+  revalidatePath("/");
+  return { ok: true };
+}
+
 /** Social links and follower numbers: shown on the home page cards and the footer icons. Empty link = hidden. */
 export async function saveSocial(f: FormData) {
   const me = await requireAdmin({ owner: true });

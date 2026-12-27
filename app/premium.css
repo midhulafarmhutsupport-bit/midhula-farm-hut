@@ -838,3 +838,8 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 [data-theme="dark"] .offers.lo { --lo-band: #0f2a3a; }
 .offers.lo .lo-card { background: #fff; border-color: #cfe6ef; }
 [data-theme="dark"] .offers.lo .lo-card { background: #14364a; border-color: #1f4a63; }
+
+/* New Arrivals / Customer Favourites */
+.coll { padding-block: 26px 8px; }
+.coll .card-flag { position: absolute; right: 10px; top: 10px; z-index: 2; background: #0a6fa3; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; }
+.coll-favs .card-flag { background: #b8741a; }
