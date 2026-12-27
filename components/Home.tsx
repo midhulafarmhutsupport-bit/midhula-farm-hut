@@ -88,11 +88,11 @@ function VariantPicker({ p, value, onChange }: { p: Product; value?: Variant; on
 }
 /** Packshots of food and accessories have a black background, so their frame is black too instead of a dark box in a light card. */
 const darkPic = (p: Product) => /^\/(food|accessories)\//.test(p.img ?? "");
-function Pic({ p, photos }: { p: Product; photos: Record<string, Photo> }) {
+function Pic({ p, photos, eager }: { p: Product; photos: Record<string, Photo>; eager?: boolean }) {
   const ph = photos[p.slug ?? slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
   // eslint-disable-next-line @next/next/no-img-element
-  if (p.img) return <img src={p.img} alt={p.name} className="photo" loading="lazy" />;
-  return ph ? <img src={ph.src} alt={p.name} className="photo" loading="lazy" decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
+  if (p.img) return <img src={p.img} alt={p.name} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" />;
+  return ph ? <img src={ph.src} alt={p.name} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
 }
 
 function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]; start: number; onClose: () => void }) {
@@ -476,13 +476,13 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
             </div>
           </div>
           <div className={"grid" + (view === "list" ? " list" : "")}>
-            {shown.map((p) => {
+            {shown.map((p, idx) => {
               const imgs = cardImgs(p), ai = Math.min(cimg[p.name] ?? 0, Math.max(0, imgs.length - 1)), multi = imgs.length > 1;
               return (
               <article className="card" key={p.name}>
                 <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${settings.cardBg || tankList[0].src})` } as React.CSSProperties) : undefined}>
                   <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${viewLabel(p)}: ${p.name}`}>
-                    {ai === 0 || !multi ? <Pic p={p} photos={photos} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
+                    {ai === 0 || !multi ? <Pic p={p} photos={photos} eager={idx < 12} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
                   </button>
                   {showP && offPct(p) > 0 && <span className="card-off">{offPct(p)}% OFF</span>}
                 </div>
