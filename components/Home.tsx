@@ -160,9 +160,9 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   // Featured fish: the ones the owner picked by name, then the first few of each group in the owner's "mix" (for example 2 guppies + 2 platies).
   const featured = useMemo(() => {
     const key = (p: Product) => p.slug ?? slugify(p.name);
-    const out = aq.fish.map((s) => products.find((p) => key(p) === s)).filter((p): p is Product => !!p && isFish(p) && !p.mix);
+    const out = aq.fish.map((s) => products.find((p) => key(p) === s)).filter((p): p is Product => !!p && isFish(p) && !p.mix && !p.cardOnly);
     const seen = new Set(out.map(key));
-    for (const m of aq.mix) for (const p of products.filter((x) => isFish(x) && !x.mix && x.cat === m.cat && !seen.has(key(x))).slice(0, m.n)) { out.push(p); seen.add(key(p)); }
+    for (const m of aq.mix) for (const p of products.filter((x) => isFish(x) && !x.mix && !x.cardOnly && x.cat === m.cat && !seen.has(key(x))).slice(0, m.n)) { out.push(p); seen.add(key(p)); }
     return out;
   }, [aq.fish, aq.mix, products]);
   const featKeys = useMemo(() => featured.map((p) => p.slug ?? slugify(p.name)), [featured]);
@@ -268,8 +268,8 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
     const head = document.querySelector<HTMLElement>(".sticky-top")?.getBoundingClientRect().height ?? 0;
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 10), behavior: "smooth" });
   };
-  const viewLabel = (p: Product) => (kindOf(p.cat) === "fish" && !settings.hero.aquarium ? "View fish" : VIEW_LABEL[kindOf(p.cat)]); // no aquarium on the page: fish open their details like plants
-  const pick = (p: Product, scroll?: boolean) => { if (!isFish(p) || !settings.hero.aquarium) { setPrev(p); return; } /* plants, food and accessories never enter the aquarium */ setCustom(false); setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
+  const viewLabel = (p: Product) => (kindOf(p.cat) === "fish" && (p.cardOnly || !settings.hero.aquarium) ? "View details" : VIEW_LABEL[kindOf(p.cat)]); // no aquarium on the page: fish open their details like plants
+  const pick = (p: Product, scroll?: boolean) => { if (!isFish(p) || p.cardOnly || !settings.hero.aquarium) { setPrev(p); return; } /* plants, food and accessories never enter the aquarium */ setCustom(false); setSel(p); setCat(p.cat); setSingle(true); if (scroll) showStage(); };
   const step = (d: number) => { const i = inCat.findIndex((p) => p.name === sel.name); pick(inCat[(i + d + inCat.length) % inCat.length]); };
   const d = settings.whatsapp; const phoneTxt = d.startsWith("91") && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d;
   const catLabel = CATEGORIES.find((c) => c.key === sel.cat)?.label;

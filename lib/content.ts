@@ -18,7 +18,7 @@ type Row = {
   slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null;
   cutout_path?: string | null; cutout_left?: boolean | null;
   show_price: boolean | null; pricing_mode?: string | null; sold_as?: string | null; qty_options?: unknown; qty_custom?: boolean | null; variants?: unknown; stock: number | null; availability: Avail; published: boolean; description: string | null;
-  image_path: string | null; created_at?: string | null; sort_order: number; brand?: string | null; pack_size?: string | null; specs?: string | null;
+  image_path: string | null; card_only?: boolean | null; created_at?: string | null; sort_order: number; brand?: string | null; pack_size?: string | null; specs?: string | null;
 };
 type SRow = { home_collections?: unknown; ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean; youtube_url?: string | null; show_blog?: boolean; live_style?: unknown; social?: unknown; aquarium?: unknown; hero?: unknown; page_sections?: unknown; tank_bg?: string | null; card_bg?: string | null; tank_bg_cards?: boolean | null; hidden_media?: unknown; tank_bgs?: unknown };
 
@@ -99,7 +99,7 @@ function apply(p: Product, r: Row): Product {
     left: r.availability === "few_left" && r.stock && r.stock > 0 ? r.stock : undefined,
     desc: r.description || undefined,
     added: r.is_custom && r.created_at ? r.created_at : undefined,
-    brand: r.brand || undefined, pack: r.pack_size || undefined, specs: r.specs || undefined,
+    cardOnly: r.card_only === true || undefined, brand: r.brand || undefined, pack: r.pack_size || undefined, specs: r.specs || undefined,
     cat: r.cat && VALID_CATS.has(r.cat) ? r.cat : p.cat,
     img: imageUrl(r.image_path) ?? p.img,
     cutout: offerImageUrl(r.cutout_path) ?? undefined, cutoutLeft: !!r.cutout_left,

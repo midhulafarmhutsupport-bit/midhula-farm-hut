@@ -91,6 +91,7 @@ export async function saveProduct(f: FormData) {
     ...(cat ? { cat } : {}),
     ...(f.has("description") ? { description: str(f, "description", 1000) || null } : {}),
     ...(f.has("brand") ? { brand: str(f, "brand", 60) || null } : {}),
+    ...(f.has("card_only_f") ? { card_only: f.get("card_only") === "on" } : {}),
     ...(f.has("pack_size") ? { pack_size: str(f, "pack_size", 40) || null } : {}),
     ...(f.has("specs") ? { specs: str(f, "specs", 800) || null } : {}),
     published: f.get("published") === "on", show_price: f.get("show_price") === "on" ? null : false, updated_by: me.id,
@@ -128,7 +129,7 @@ export async function addProduct(f: FormData) {
   const price = money(f, "price"), stock = whole(f, "stock");
   if ([price, stock].some((v) => typeof v === "number" && Number.isNaN(v))) return back(R, "Enter valid numbers", true);
   const { error } = await userClient().from("products").insert({
-    slug, is_custom: true, name, cat, price, pricing_mode: price ? "fixed" : "ask", stock, description: str(f, "description", 1000) || null, brand: str(f, "brand", 60) || null, pack_size: str(f, "pack_size", 40) || null, specs: str(f, "specs", 800) || null,
+    slug, is_custom: true, name, cat, price, pricing_mode: price ? "fixed" : "ask", stock, description: str(f, "description", 1000) || null, brand: str(f, "brand", 60) || null, card_only: f.get("card_only") === "on", pack_size: str(f, "pack_size", 40) || null, specs: str(f, "specs", 800) || null,
     availability: "in_stock", published: true, updated_by: me.id,
   });
   if (error) return back(R, error.code === "23505" ? "That product already exists" : "Could not add", true);

@@ -15,7 +15,7 @@ import { cleanHidden } from "@/lib/content";
 import ProductSearchBox from "@/components/ProductSearchBox";
 import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
-type Row = { cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; specs?: string | null; image_path: string | null };
+type Row = { cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
@@ -93,6 +93,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
           <label>Price (₹), leave empty to Ask price on WhatsApp</label><input className="num" name="price" inputMode="decimal" />
           <label>Stock (number)</label><input className="num" name="stock" inputMode="numeric" />
           <label>Description (optional)</label><textarea name="description" maxLength={1000} />
+          <label className="inl"><input type="checkbox" name="card_only" /> Show as a product card only (do not open the aquarium; for mixed packs and combos)</label>
           <p className="adm-muted">After adding, upload its photos from the list below (the Photos column).</p>
           <p><button type="submit">Add product</button></p>
         </form>
@@ -121,6 +122,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       <small className="adm-muted">One per line: name | price | out. Leave the price empty to ask on WhatsApp. Used when Pricing is &ldquo;Options&rdquo;.</small>
                       <label>Description</label><textarea form={fid} name="description" defaultValue={r?.description ?? ""} maxLength={1000} rows={3} />
                       {kindOf(r?.cat ?? p.cat) === "food" && <><label>Brand</label><input form={fid} name="brand" defaultValue={r?.brand ?? ""} maxLength={60} /><label>Pack size</label><input form={fid} name="pack_size" defaultValue={r?.pack_size ?? ""} maxLength={40} /></>}
+                      {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="card_only_f" value="1" /><input type="checkbox" form={fid} name="card_only" defaultChecked={!!r?.card_only} /> Show as a product card only (not in the aquarium)</label>}
                       {kindOf(r?.cat ?? p.cat) !== "food" && <><label>Size (shown on the card)</label><SizeField form={fid} initial={r?.pack_size ?? ""} label={`${p.name} size`} /><small className="adm-muted">Type any number, for example 2.5 inch. Leave the number empty to show no size.</small></>}
                       {kindOf(r?.cat ?? p.cat) === "gear" && <><label>Specifications (one per line)</label><textarea form={fid} name="specs" defaultValue={r?.specs ?? ""} maxLength={800} rows={3} /></>}
                       <small className="adm-muted">Click Save at the end of the row.</small>
