@@ -434,6 +434,10 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         <Sections sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} onTap={() => track(null, "section")} />
         </>}
 
+        {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} onOpenFish={(o, only) => { const key = (p: Product) => p.slug ?? slugify(p.name); const names = only ? [only.trim().toLowerCase()] : o.chips.map((c) => chipParts(c).name.trim().toLowerCase()); const p = (only ? [] : o.slugs).map((sl) => products.find((x) => key(x) === sl)).find(Boolean) ?? names.map((n) => products.find((x) => x.name.trim().toLowerCase() === n)).find(Boolean); if (!p) return false; pick(p, true); return true; }} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
+          fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
+          onFish={(sl) => { const p = products.find((x) => (x.slug ?? slugify(x.name)) === sl); if (p) pick(p, true); }}
+          href={(o) => { const names = o.chips.length ? o.chips.map((c) => { const t = chipParts(c); return t.qty ? `${t.name} (${t.qty})` : t.name; }) : o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hello Midhula Farm Hut, I am interested in the ${o.title}.${names.length ? " Products: " + names.join(", ") + "." : ""}${o.price ? " Offer price: " + o.price + "." : ""}${o.waText ? " " + o.waText : ""} Please confirm availability and delivery details. Offer link: ${origin}/#offers`); }} />}
         <UpdatesSection items={updates.filter((u) => u.placements.includes("home")).slice(0, 4)} />
 
         <section className="cats wrap" aria-labelledby="cats-h">
@@ -454,11 +458,6 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
 
         {collection("arrivals")}
         {collection("favs")}
-        {settings.showOffers && <Offers offers={offers} live={settings.liveStyle} onOpenFish={(o) => { const key = (p: Product) => p.slug ?? slugify(p.name); const names = o.chips.map((c) => chipParts(c).name.trim().toLowerCase()); const p = o.slugs.map((sl) => products.find((x) => key(x) === sl)).find(Boolean) ?? names.map((n) => products.find((x) => x.name.trim().toLowerCase() === n)).find(Boolean); if (!p) return false; pick(p, true); return true; }} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
-          fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
-          onFish={(sl) => { const p = products.find((x) => (x.slug ?? slugify(x.name)) === sl); if (p) pick(p, true); }}
-          href={(o) => { const names = o.chips.length ? o.chips.map((c) => { const t = chipParts(c); return t.qty ? `${t.name} (${t.qty})` : t.name; }) : o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hello Midhula Farm Hut, I am interested in the ${o.title}.${names.length ? " Products: " + names.join(", ") + "." : ""}${o.price ? " Offer price: " + o.price + "." : ""}${o.waText ? " " + o.waText : ""} Please confirm availability and delivery details. Offer link: ${origin}/#offers`); }} />}
-
         {settings.showReels && <Reels reels={reels} find={(slug) => PRODUCTS.find((p) => (p.slug ?? slugify(p.name)) === slug)} onOrder={(p) => track(p, "reel")} onTap={() => track(null, "reel")} onSee={(p) => pick(p, true)} askHref={wa} askLabel={settings.buttonText.length > 14 ? "Order" : settings.buttonText} />}
 
         <section className="shop wrap" id="shop" aria-labelledby="shop-h">

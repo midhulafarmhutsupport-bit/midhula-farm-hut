@@ -848,3 +848,8 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .lo-pic::before { content: none; }
 .lo-pic.has-v, .lo-pic { background: transparent; }
 .lo-row { align-items: start; }
+
+.lo-link, .lo-chip { all: unset; cursor: pointer; box-sizing: border-box; }
+.lo-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--lo-mut); border: 1px solid var(--lo-line); border-radius: 999px; padding: 3px 9px; overflow-wrap: anywhere; } .lo-chip i { font-style: normal; font-weight: 800; background: rgba(0,0,0,.07); border-radius: 6px; padding: 0 5px; }
+.lo-link { font: inherit; color: inherit; } .lo-link:hover { color: var(--g, #d92383); text-decoration: underline; }
+.lo-chip:hover { border-color: var(--g, #d92383); } .lo-link:focus-visible, .lo-chip:focus-visible { outline: 2px solid var(--g, #d92383); outline-offset: 2px; border-radius: 6px; }

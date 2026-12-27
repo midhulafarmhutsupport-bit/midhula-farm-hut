@@ -66,7 +66,7 @@ function Countdown({ end }: { end: string }) {
   return <div className="lo-count"><span>Offer ends in</span><b>{p(Math.floor(t / 86400))}d : {p(Math.floor((t % 86400) / 3600))}h : {p(Math.floor((t % 3600) / 60))}m : {p(t % 60)}s</b></div>;
 }
 
-export default function Offers({ offers, href, onOrder, label, fishFor, onFish, onOpenFish, live }: { onOpenFish?: (o: Offer) => boolean; offers: Offer[]; href: (o: Offer) => string; onOrder: (o: Offer) => void; label: string; fishFor: (o: Offer) => { slug: string; name: string }[]; onFish: (slug: string) => void; live?: LiveStyle | null }) {
+export default function Offers({ offers, href, onOrder, label, fishFor, onFish, onOpenFish, live }: { onOpenFish?: (o: Offer, name?: string) => boolean; offers: Offer[]; href: (o: Offer) => string; onOrder: (o: Offer) => void; label: string; fishFor: (o: Offer) => { slug: string; name: string }[]; onFish: (slug: string) => void; live?: LiveStyle | null }) {
   const [big, setBig] = useState<Offer | null>(null);
   useEffect(() => {
     if (!big) return;
@@ -112,8 +112,8 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
                 {o.availability && <span className={"offer-av av-" + o.availability}>{AV[o.availability]}</span>}
               </Pic>
               <div className="lo-card-txt">
-                <h4>{o.title}</h4>
-                {t.length > 0 && <div className="lo-card-chips">{t.map((c) => <span key={c.key}>{c.name}{c.qty && <i>{c.qty}</i>}</span>)}</div>}
+                <h4><button type="button" className="lo-link" onClick={() => { if (!onOpenFish?.(o)) setBig(o); }}>{o.title}</button></h4>
+                {t.length > 0 && <div className="lo-card-chips">{t.map((c) => <button type="button" className="lo-chip" key={c.key} onClick={() => { if (!onOpenFish?.(o, c.name)) setBig(o); }} title={`See ${c.name}`}>{c.name}{c.qty && <i>{c.qty}</i>}</button>)}</div>}
                 {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}{sv > 0 && <small>You save ₹{sv}</small>}</div>}
                 {o.showCountdown && o.endsOn && <Countdown end={o.endsOn} />}
               </div>
