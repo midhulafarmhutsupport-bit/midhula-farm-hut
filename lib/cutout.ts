@@ -24,6 +24,25 @@ export async function autoCutout(file: File | Blob, strength = 50): Promise<CutR
   const push = (x: number, y: number) => { const p = y * W + x; if (!bg[p] && dist(p * 4) < tol) { bg[p] = 1; stack.push(p); } };
   for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); } for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
   while (stack.length) { const p = stack.pop()!, x = p % W, y = (p / W) | 0; if (x > 0) push(x - 1, y); if (x < W - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < H - 1) push(x, y + 1); }
+  // 2b. background trapped between legs, feelers or several animals: it is not connected to the edge, so also remove every
+  // sizeable patch that is clearly the background colour (stricter limit, so the animal itself is safe), then eat the 1px halo.
+  { const tight = tol * 0.5, minPocket = Math.max(40, Math.round(W * H * 0.0001)), big = Math.max(400, Math.round(W * H * 0.004)), seen = new Uint8Array(W * H);
+    for (let s = 0; s < W * H; s++) {
+      if (bg[s] || seen[s] || dist(s * 4) >= tight) continue;
+      const comp: number[] = []; stack.push(s); seen[s] = 1;
+      while (stack.length) { const p = stack.pop()!; comp.push(p); const x = p % W, y = (p / W) | 0;
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, y > 0 ? p - W : -1, y < H - 1 ? p + W : -1]) if (q >= 0 && !bg[q] && !seen[q] && dist(q * 4) < tight) { seen[q] = 1; stack.push(q); } }
+      // a patch is background if it is large, or if it sits right next to the open background (only a thin feeler between);
+      // a dark spot sitting inside the animal's body is surrounded by body, so it stays
+      let open = comp.length >= big;
+      if (!open && comp.length >= minPocket) for (const p of comp) { const x = p % W, y = (p / W) | 0;
+        for (let r = 2; r <= 5 && !open; r++) if ((x >= r && bg[p - r]) || (x + r < W && bg[p + r]) || (y >= r && bg[p - r * W]) || (y + r < H && bg[p + r * W])) open = true;
+        if (open) break; }
+      if (open) for (const p of comp) bg[p] = 1;
+    }
+    const halo: number[] = [];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (bg[p]) continue; if ((bg[p - 1] || bg[p + 1] || bg[p - W] || bg[p + W]) && dist(p * 4) < tol * 1.25) halo.push(p); }
+    for (const p of halo) bg[p] = 1; }
   // 3. biggest connected foreground shape (holes stay filled because only edge-connected background is removed)
   const lab = new Int32Array(W * H); let best = 0, bestN = 0, n = 0;
   for (let s = 0; s < W * H; s++) {
