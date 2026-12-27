@@ -1,6 +1,6 @@
 /** Section headings of the home page that the owner can rename in Admin, Home text. Empty = the original wording. */
 export type HeadingKey = "offers" | "cats" | "shop" | "follow" | "how" | "why" | "gd" | "blog" | "faq" | "reviews";
-export type Heading = { title: string; sub: string };
+export type Heading = { title: string; sub: string; hideTitle: boolean; off: boolean };
 export type Headings = Partial<Record<HeadingKey, Partial<Heading>>>;
 
 export const HEADING_DEFS: { key: HeadingKey; label: string; title: string; sub?: string; subNote?: string }[] = [
@@ -23,12 +23,13 @@ export function cleanHeadings(raw: unknown): Headings {
     if (!v || typeof v !== "object") continue;
     const t = String((v as Record<string, unknown>).title ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
     const s = String((v as Record<string, unknown>).sub ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
-    if (t || s) out[d.key] = { ...(t ? { title: t } : {}), ...(s ? { sub: s } : {}) };
+    const r = v as Record<string, unknown>, hideTitle = r.hideTitle === true, off = d.key !== "shop" && r.off === true;
+    if (t || s || hideTitle || off) out[d.key] = { ...(t ? { title: t } : {}), ...(s ? { sub: s } : {}), ...(hideTitle ? { hideTitle } : {}), ...(off ? { off } : {}) };
   }
   return out;
 }
 
 export function heading(h: Headings | undefined, key: HeadingKey): Heading {
   const d = HEADING_DEFS.find((x) => x.key === key)!;
-  return { title: h?.[key]?.title || d.title, sub: h?.[key]?.sub || d.sub || "" };
+  return { title: h?.[key]?.title || d.title, sub: h?.[key]?.sub || d.sub || "", hideTitle: h?.[key]?.hideTitle === true, off: h?.[key]?.off === true };
 }

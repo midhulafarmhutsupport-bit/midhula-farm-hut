@@ -20,6 +20,7 @@ import { SPEED } from "@/lib/aquarium";
 import { SOCIAL_KEYS, SOCIAL_LABEL, SOCIAL_NOUN, SOCIAL_CTA } from "@/lib/socialCfg";
 import HeroSlider from "./HeroSlider";
 import Sections from "./Sections";
+import type { Place } from "@/lib/sections";
 import { SOCIAL } from "@/lib/social";
 import Offers from "./Offers";
 import { UpdatesSection, UpdateBanner, UpdatePopup } from "./Updates";
@@ -278,26 +279,16 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   // New Arrivals (newest products the owner added) and Customer Favourites (products the owner picked). No sales data is claimed.
   const colCfg = settings.collections;
   const hd = (k: Parameters<typeof heading>[1]) => heading(settings.headings, k);
+  const sx = (place: Place) => <Sections place={place} sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} card={(p) => productCard(p, "")} onTap={() => track(null, "section")} />;
   const colAvail = (p: Product) => p.avail !== "out_of_stock" && p.avail !== "coming_soon";
   const favList = colCfg.favs.on ? colCfg.favs.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p && colAvail(p)).slice(0, colCfg.favs.limit) : [];
   const favKeys = new Set(favList.map((p) => p.slug ?? slugify(p.name)));
   const newList = colCfg.arrivals.on ? products.filter((p) => p.added && isFish(p) && colAvail(p) && !favKeys.has(p.slug ?? slugify(p.name))).sort((a, b) => (b.added! > a.added! ? 1 : -1)).slice(0, colCfg.arrivals.limit) : [];
-  const collection = (which: "arrivals" | "favs") => {
-    const c = colCfg[which], list = which === "arrivals" ? newList : favList;
-    if (!c.on || !list.length) return null;
-    const flag = which === "arrivals" ? "Just arrived" : "Favourite";
-    return (
-      <section className={"coll wrap coll-" + which} id={which === "arrivals" ? "new-arrivals" : "favourites"} aria-labelledby={"coll-" + which}>
-        <div className="sec-head">
-          <div><h2 id={"coll-" + which}>{c.title}</h2>{c.sub && <p>{c.sub}</p>}</div>
-          {c.cta && <a className="btn sec sm" href={c.href} {...(c.href.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}>{c.cta} &rarr;</a>}
-        </div>
-        <div className="grid">
-          {list.map((p) => (
-            <article className="card" key={p.slug ?? p.name}>
+  const productCard = (p: Product, flag: string) => (
+            <article className="card" key={(p.slug ?? p.name) + flag}>
               <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${settings.cardBg || tankList[0].src})` } as React.CSSProperties) : undefined}>
                 <button type="button" className="card-art" onClick={() => pick(p, true)} aria-label={`${viewLabel(p)}: ${p.name}`}><Pic p={p} photos={photos} /></button>
-                <span className="card-flag">{flag}</span>
+                {flag && <span className="card-flag">{flag}</span>}
                 {showP && offPct(p) > 0 && <span className="card-off">{offPct(p)}% OFF</span>}
               </div>
               <div className="card-body">
@@ -310,7 +301,19 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                 </div>
               </div>
             </article>
-          ))}
+  );
+  const collection = (which: "arrivals" | "favs") => {
+    const c = colCfg[which], list = which === "arrivals" ? newList : favList;
+    if (!c.on || !list.length) return null;
+    const flag = which === "arrivals" ? "Just arrived" : "Favourite";
+    return (
+      <section className={"coll wrap coll-" + which} id={which === "arrivals" ? "new-arrivals" : "favourites"} aria-labelledby={"coll-" + which}>
+        <div className="sec-head">
+          <div><h2 id={"coll-" + which}>{c.title}</h2>{c.sub && <p>{c.sub}</p>}</div>
+          {c.cta && <a className="btn sec sm" href={c.href} {...(c.href.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}>{c.cta} &rarr;</a>}
+        </div>
+        <div className="grid">
+          {list.map((p) => productCard(p, flag))}
         </div>
       </section>
     );
@@ -359,7 +362,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
       <UpdateBanner u={updates.find((u) => u.placements.includes("banner"))} />
       {!settings.hero.aqFirst && <>
       <HeroSlider hero={settings.hero} wa={wa} onWa={(t) => track(null, "hero")} />
-      <Sections sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} onTap={() => track(null, "section")} />
+      {sx("top")}
       </>}
 
       <main id="top">
@@ -433,17 +436,19 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         </section>}
         {settings.hero.aqFirst && <>
         <HeroSlider hero={settings.hero} wa={wa} onWa={(t) => track(null, "hero")} />
-        <Sections sections={settings.sections} wa={wa} products={products} categories={CATEGORIES} offers={offers} onTap={() => track(null, "section")} />
+        {sx("top")}
         </>}
 
-        {settings.showOffers && <Offers title={hd("offers").title} offers={offers} live={settings.liveStyle} onOpenFish={(o, only) => { const key = (p: Product) => p.slug ?? slugify(p.name); const names = only ? [only.trim().toLowerCase()] : o.chips.map((c) => chipParts(c).name.trim().toLowerCase()); const p = (only ? [] : o.slugs).map((sl) => products.find((x) => key(x) === sl)).find(Boolean) ?? names.map((n) => products.find((x) => x.name.trim().toLowerCase() === n)).find(Boolean); if (!p) return false; pick(p, true); return true; }} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
+        {settings.showOffers && !hd("offers").off && <Offers title={hd("offers").hideTitle ? "" : hd("offers").title} offers={offers} live={settings.liveStyle} onOpenFish={(o, only) => { const key = (p: Product) => p.slug ?? slugify(p.name); const names = only ? [only.trim().toLowerCase()] : o.chips.map((c) => chipParts(c).name.trim().toLowerCase()); const p = (only ? [] : o.slugs).map((sl) => products.find((x) => key(x) === sl)).find(Boolean) ?? names.map((n) => products.find((x) => x.name.trim().toLowerCase() === n)).find(Boolean); if (!p) return false; pick(p, true); return true; }} label={settings.buttonText} onOrder={(o) => track(null, "offer", o)}
           fishFor={(o) => o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p).map((p) => ({ slug: p.slug ?? slugify(p.name), name: p.name }))}
           onFish={(sl) => { const p = products.find((x) => (x.slug ?? slugify(x.name)) === sl); if (p) pick(p, true); }}
           href={(o) => { const names = o.chips.length ? o.chips.map((c) => { const t = chipParts(c); return t.qty ? `${t.name} (${t.qty})` : t.name; }) : o.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)?.name).filter(Boolean); return wa(`Hello Midhula Farm Hut, I am interested in the ${o.title}.${names.length ? " Products: " + names.join(", ") + "." : ""}${o.price ? " Offer price: " + o.price + "." : ""}${o.waText ? " " + o.waText : ""} Please confirm availability and delivery details. Offer link: ${origin}/#offers`); }} />}
+        {sx("offers")}
         <UpdatesSection items={updates.filter((u) => u.placements.includes("home")).slice(0, 4)} />
 
+        {!hd("cats").off && (
         <section className="cats wrap" aria-labelledby="cats-h">
-          <h2 id="cats-h">{hd("cats").title}</h2>
+          {!hd("cats").hideTitle && <h2 id="cats-h">{hd("cats").title}</h2>}
           <div className="cat-grid">
             {CATEGORIES.map((c) => {
               const pickSlug = settings.aquarium.catPics?.[c.key], rep = (pickSlug && products.find((p) => (p.slug ?? slugify(p.name)) === pickSlug && p.cat === c.key)) || PRODUCTS.find((p) => p.cat === c.key);
@@ -457,14 +462,17 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
             })}
           </div>
         </section>
+        )}
 
+        {sx("cats")}
         {collection("arrivals")}
         {collection("favs")}
+        {sx("coll")}
         {settings.showReels && <Reels reels={reels} find={(slug) => PRODUCTS.find((p) => (p.slug ?? slugify(p.name)) === slug)} onOrder={(p) => track(p, "reel")} onTap={() => track(null, "reel")} onSee={(p) => pick(p, true)} askHref={wa} askLabel={settings.buttonText.length > 14 ? "Order" : settings.buttonText} />}
 
         <section className="shop wrap" id="shop" aria-labelledby="shop-h">
           <div className="sec-head">
-            <div><h2 id="shop-h">{hd("shop").title}</h2><p>{shop.length} {shop.length === 1 ? "item" : "items"}. {hd("shop").sub}</p></div>
+            <div>{!hd("shop").hideTitle && <h2 id="shop-h">{hd("shop").title}</h2>}<p>{shop.length} {shop.length === 1 ? "item" : "items"}. {hd("shop").sub}</p></div>
           </div>
           <div className="shop-bar">
             <label className="sel"><span className="sr">Category</span>
@@ -521,12 +529,14 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
             </nav>
           )}
         </section>
+        {sx("shop")}
 
-        {settings.showReviews && <Reviews reviews={reviews} title={hd("reviews").title} />}
+        {settings.showReviews && !hd("reviews").off && <Reviews reviews={reviews} title={hd("reviews").hideTitle ? "" : hd("reviews").title} />}
+        {sx("reviews")}
 
-        {settings.showFollow && (SOCIAL_KEYS.some((k) => settings.social[k].url) || (settings.social.group.on && !!settings.social.group.url)) && (
+        {settings.showFollow && !hd("follow").off && (SOCIAL_KEYS.some((k) => settings.social[k].url) || (settings.social.group.on && !!settings.social.group.url)) && (
         <section className="follow wrap" aria-labelledby="follow-h">
-          <div className="fw-head"><h2 id="follow-h">{hd("follow").title}</h2><p>New batches, tank tours and farm life, shared by the farm on {SOCIAL_KEYS.filter((k) => settings.social[k].url).map((k) => SOCIAL_LABEL[k]).reduce((t, n, i, a) => (i === 0 ? n : i === a.length - 1 ? `${t} and ${n}` : `${t}, ${n}`), "")}.</p></div>
+          <div className="fw-head">{!hd("follow").hideTitle && <h2 id="follow-h">{hd("follow").title}</h2>}<p>New batches, tank tours and farm life, shared by the farm on {SOCIAL_KEYS.filter((k) => settings.social[k].url).map((k) => SOCIAL_LABEL[k]).reduce((t, n, i, a) => (i === 0 ? n : i === a.length - 1 ? `${t} and ${n}` : `${t}, ${n}`), "")}.</p></div>
           <div className="fw-grid">
             {SOCIAL_KEYS.filter((k) => settings.social[k].url).map((k) => (
               <div className={`fw-card fw-${k}`} key={k}>
@@ -543,9 +553,9 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         </section>
         )}
 
-        {settings.showHow && (
+        {settings.showHow && !hd("how").off && (
         <section className="how wrap" id="order" aria-labelledby="how-h">
-          <h2 id="how-h">{hd("how").title}</h2>
+          {!hd("how").hideTitle && <h2 id="how-h">{hd("how").title}</h2>}
           <ol>
             <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg></i><b>Pick your fish</b><span>Browse the aquarium or the catalogue.</span></li>
             <li><i className="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12z" /></svg></i><b>Tap Order on WhatsApp</b><span>The fish name is already in the message.</span></li>
@@ -555,10 +565,10 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         </section>
         )}
 
-        {blocks.why.length > 0 && (
+        {blocks.why.length > 0 && !hd("why").off && (
         <section className="why wrap" id="why" aria-labelledby="why-h">
           <div className="why-lay">
-            <h2 id="why-h">{hd("why").title === "Why Midhula Farm Hut" ? <>Why <em>Midhula Farm Hut</em></> : hd("why").title}</h2>
+            {!hd("why").hideTitle && <h2 id="why-h">{hd("why").title === "Why Midhula Farm Hut" ? <>Why <em>Midhula Farm Hut</em></> : hd("why").title}</h2>}
             <ol className="why-list">
               {blocks.why.map((w, i) => <li key={w.title}><span className="why-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><b>{w.title}</b><p><Inline text={w.text} /></p></li>)}
             </ol>
@@ -566,18 +576,18 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         </section>
         )}
 
-        {blocks.good.length > 0 && (
+        {blocks.good.length > 0 && !hd("gd").off && (
         <section className="gd wrap" aria-labelledby="gd-h">
-          <h2 id="gd-h">{hd("gd").title}</h2>
+          {!hd("gd").hideTitle && <h2 id="gd-h">{hd("gd").title}</h2>}
           <div className="gd-grid">
             {blocks.good.map((g) => <div className="gd-box" key={g.title}><h3>{g.title}</h3><ul>{g.items.map((x, i) => <li key={i}><Inline text={x} /></li>)}</ul></div>)}
           </div>
         </section>
         )}
 
-        {settings.showBlog && posts.length > 0 && (
+        {settings.showBlog && !hd("blog").off && posts.length > 0 && (
         <section className="blog-sec wrap" id="blog" aria-labelledby="blog-h">
-          <div className="sec-head"><div><h2 id="blog-h">{hd("blog").title}</h2><p>{hd("blog").sub}</p></div><a className="btn btn-ghost sm" href="/blog">All posts</a></div>
+          <div className="sec-head"><div>{!hd("blog").hideTitle && <h2 id="blog-h">{hd("blog").title}</h2>}<p>{hd("blog").sub}</p></div><a className="btn btn-ghost sm" href="/blog">All posts</a></div>
           <div className="blog-grid">
             {posts.map((p) => (
               <a key={p.slug} className="blog-card" href={`/blog/${p.slug}`}>
@@ -595,10 +605,10 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         </section>
         )}
 
-        {blocks.faq.length > 0 && (
+        {blocks.faq.length > 0 && !hd("faq").off && (
         <section className="faq wrap" id="faq" aria-labelledby="faq-h">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: blocks.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }).replace(/</g, "\\u003c") }} />
-          <div className="faq-head"><h2 id="faq-h">{hd("faq").title}</h2><p>{hd("faq").sub}</p></div>
+          <div className="faq-head">{!hd("faq").hideTitle && <h2 id="faq-h">{hd("faq").title}</h2>}<p>{hd("faq").sub}</p></div>
           <div className="faq-list">
             {blocks.faq.map((f, i) => (
               <div key={f.q} className={"faq-item" + (faqOpen === i ? " open" : "")}>
@@ -609,6 +619,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
           </div>
         </section>
         )}
+        {sx("end")}
       </main>
 
       {prev && (() => { const k = prev.slug ?? slugify(prev.name), imgs = Array.from(new Set([...(prev.imgs ?? []), ...(prev.img ? [prev.img] : []), ...(gallery[k] ?? []), ...(photos[k] ? [photos[k].src] : [])])); const c = careFor(prev);

@@ -83,7 +83,7 @@ export default function Offers({ title = "Live Offers", offers, href, onOrder, l
     document.addEventListener("click", onClick); return () => document.removeEventListener("click", onClick);
   }, [offers]);
   if (!offers.length) return null;
-  const list = offers.slice(0, 6);
+  const list = offers.slice(0, 30);
   const more = offers.length > 6;
   const price = (o: Offer) => (o.price || o.original) && (
     <div className="offer-meta">
@@ -98,16 +98,16 @@ export default function Offers({ title = "Live Offers", offers, href, onOrder, l
     <section className="offers lo wrap" id="offers" aria-labelledby="offers-h">
       <div className="lo-head">
         <div>
-          <div className="lo-title">{live && live.on !== false && (live.where === "offers" || live.where === "both") ? <LiveBadge look={live} /> : null}<h2 id="offers-h">{title}</h2></div>
+          <div className="lo-title">{live && live.on !== false && (live.where === "offers" || live.where === "both") ? <LiveBadge look={live} /> : null}{title && <h2 id="offers-h">{title}</h2>}</div>
           <p>Limited-time offers from the farm. Order now on WhatsApp!</p>
         </div>
-        <a className="lo-all" href="/offers">View all offers <span aria-hidden="true">&rarr;</span></a>
+        <a className="lo-all" href="/offers">View all offers{list.length > Math.min(live?.maxM ?? 6, live?.maxD ?? 9) ? ` (${list.length})` : ""} <span aria-hidden="true">&rarr;</span></a>
       </div>
       <div className={"lo-row n" + Math.min(list.length, 3)}>
-        {list.map((o) => {
+        {list.map((o, oi) => {
           const t = tags(o).slice(0, 4), tag = offBadge(o) || (/[a-z]/i.test(o.badge) ? o.badge : ""), sv = o.showDiscount ? saved(o) : 0;
           return (
-            <article className={"lo-card" + (sold(o) ? " sold" : "")} key={o.id}>
+            <article className={"lo-card" + (sold(o) ? " sold" : "") + (oi >= (live?.maxM ?? 6) ? " lo-xm" : "") + (oi >= (live?.maxD ?? 9) ? " lo-xd" : "")} key={o.id}>
               <Pic o={o} cls="lo-pic" onClick={() => { if (!onOpenFish?.(o)) setBig(o); }}>
                 {tag && <span className="lo-tag">{tag}</span>}
                 {o.availability && <span className={"offer-av av-" + o.availability}>{AV[o.availability]}</span>}

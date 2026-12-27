@@ -544,8 +544,8 @@ export async function saveHeadings(f: FormData) {
   await requireAdmin();
   const R = "/admin/blocks";
   const { HEADING_DEFS, cleanHeadings } = await import("@/lib/headings");
-  const raw: Record<string, { title: string; sub: string }> = {};
-  for (const d of HEADING_DEFS) raw[d.key] = { title: str(f, "t_" + d.key, 80), sub: str(f, "s_" + d.key, 200) };
+  const raw: Record<string, { title: string; sub: string; hideTitle: boolean; off: boolean }> = {};
+  for (const d of HEADING_DEFS) raw[d.key] = { title: str(f, "t_" + d.key, 80), sub: str(f, "s_" + d.key, 200), hideTitle: f.get("h_" + d.key) === "on", off: f.get("o_" + d.key) === "on" };
   const { error } = await userClient().from("settings").update({ headings: cleanHeadings(raw) }).eq("id", 1);
   if (error) return back(R, "Could not save the headings", true);
   revalidatePath("/");

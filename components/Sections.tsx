@@ -1,11 +1,11 @@
 "use client";
-import type { CSSProperties } from "react";
-import { secImg, youtubeEmbed, type Block, type Section } from "@/lib/sections";
+import type { CSSProperties, ReactNode } from "react";
+import { secImg, youtubeEmbed, type Block, type Place, type Section } from "@/lib/sections";
 import { slugify, type Category, type Product } from "@/lib/data";
 import type { Offer } from "@/lib/offers";
 import { WaGlyph } from "./SocialIcon";
 
-type Ctx = { wa: (t: string) => string; products: Product[]; categories: Category[]; offers: Offer[]; preview?: boolean; onTap?: () => void };
+type Ctx = { card?: (p: Product) => ReactNode; wa: (t: string) => string; products: Product[]; categories: Category[]; offers: Offer[]; preview?: boolean; onTap?: () => void };
 const slugOf = (p: Product) => p.slug ?? slugify(p.name);
 
 function Btn({ b, c }: { b: Block; c: Ctx }) {
@@ -29,7 +29,16 @@ function Body({ s, c }: { s: Section; c: Ctx }) {
     }
     case "featured": {
       const list = s.blocks.map((b) => c.products.find((p) => slugOf(p) === b.slug)).filter(Boolean) as Product[];
-      return <><Head s={s} /><div className="sx-feat">{list.map((p) => <a key={p.name} href={c.preview ? "#" : "#shop"} onClick={(e) => c.preview && e.preventDefault()}><b>{p.name}</b><small>{p.cat}</small></a>)}{!list.length && <div className="sx-ph">Choose products</div>}</div></>;
+      return <><Head s={s} />{c.card ? <div className="grid sx-cards">{list.map((p) => c.card!(p))}</div> : <div className="sx-feat">{list.map((p) => <a key={p.name} href={c.preview ? "#" : "#shop"} onClick={(e) => c.preview && e.preventDefault()}><b>{p.name}</b><small>{p.cat}</small></a>)}</div>}{!list.length && <div className="sx-ph">Choose products</div>}</>;
+    }
+    case "showcase": {
+      const items = s.blocks.map((b) => {
+        if (b.kind === "image") return b.img ? <figure className="sx-it-img" key={b.id}>{b.url && !c.preview ? <a href={b.url.startsWith("wa:") ? c.wa(b.url.slice(3)) : b.url} {...(/^https:|^wa:/.test(b.url) ? { target: "_blank", rel: "noreferrer" } : {})}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={secImg(b.img)} alt={b.title} loading="lazy" /></a> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={secImg(b.img)} alt={b.title} loading="lazy" />}{b.title && <figcaption>{b.title}</figcaption>}</figure> : null;
+        if (b.kind === "video") { const e = youtubeEmbed(b.video); return e ? <figure className="sx-it-vid" key={b.id}><div className="sx-vid"><iframe src={e} title={b.title || "Video"} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>{b.title && <figcaption>{b.title}</figcaption>}</figure> : null; }
+        const p = c.products.find((x) => slugOf(x) === b.slug); if (!p) return null;
+        return c.card ? c.card(p) : <a key={b.id} className="sx-fcard" href={c.preview ? "#" : "#shop"} onClick={(e) => c.preview && e.preventDefault()}><b>{p.name}</b><small>{p.cat}</small></a>;
+      }).filter(Boolean);
+      return <><Head s={s} />{items.length ? <div className="grid sx-cards sx-show">{items}</div> : <div className="sx-ph">Add cards, pictures or videos</div>}</>;
     }
     case "offers": return <><Head s={s} /><div className="sx-offers">{c.offers.slice(0, 4).map((o) => <a key={o.id} href={c.preview ? "#" : `/offers/${o.id}`} onClick={(e) => c.preview && e.preventDefault()}><b>{o.title}</b></a>)}{!c.offers.length && <div className="sx-ph">No live offers right now</div>}</div><div className="sx-btns"><a className="sx-btn outline" href={c.preview ? "#" : "/offers"}>See all offers</a></div></>;
     case "video": { const e = youtubeEmbed(s.video); return <><Head s={s} />{e ? <div className="sx-vid"><iframe src={e} title={s.title || "Video"} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div> : <div className="sx-ph">Paste a YouTube link</div>}</>; }
@@ -40,8 +49,8 @@ function Body({ s, c }: { s: Section; c: Ctx }) {
 }
 
 /** Optional sections placed right under the hero banner. They are built in Admin → Theme editor. */
-export default function Sections({ sections, ...c }: { sections: Section[] } & Ctx) {
-  const list = sections.filter((s) => s.on || c.preview);
+export default function Sections({ sections, place, ...c }: { sections: Section[]; place?: Place } & Ctx) {
+  const list = sections.filter((s) => (s.on || c.preview) && (!place || s.place === place));
   if (!list.length) return null;
   return (
     <div className="sx-wrap">

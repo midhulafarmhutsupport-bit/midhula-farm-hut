@@ -107,7 +107,7 @@ export default function Reviews({ reviews, title = "Reviews" }: { reviews: Revie
       <div className="rev-lay">
         <div className="rev-sum">
           <span className="eyebrow">Customers say</span>
-          <h2 id="rev-h">{title}</h2>
+          {title && <h2 id="rev-h">{title}</h2>}
           {n > 0 ? (
             <>
               <div className="rev-big"><b>{avg.toFixed(1)}</b><div><span className="rev-stars" role="img" aria-label={`${avg.toFixed(1)} out of 5`}>{stars(Math.round(avg))}</span><small>{n} {n === 1 ? "review" : "reviews"}</small></div></div>

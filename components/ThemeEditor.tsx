@@ -5,7 +5,7 @@ import { publishTheme, saveThemeDraft } from "@/app/admin/actions";
 import TickerStyleForm from "./TickerStyleForm";
 import HeroForm from "./HeroForm";
 import type { Draft } from "./PreviewFrame";
-import { SECTION_TYPES, blockDefault, safeUrl, sectionDefault, secImg, uid, youtubeEmbed, type Block, type Section, type SectionType } from "@/lib/sections";
+import { PLACES, SECTION_TYPES, blockDefault, safeUrl, sectionDefault, secImg, uid, youtubeEmbed, type Block, type Section, type SectionType } from "@/lib/sections";
 
 type Opt = { slug: string; name: string };
 const DEVICES = { desktop: ["Desktop", "100%"], tablet: ["Tablet", "820px"], mobile: ["Mobile", "390px"] } as const;
@@ -72,6 +72,12 @@ function BlockEditor({ s, b, set, sections, products, cats, onErr }: { s: Sectio
     <div className="te-blk-body">
       {t === "gallery" && <><Pic value={b.img} onChange={(v) => set({ img: v })} label="Picture" onErr={onErr} />{f("title", "Caption (optional)")}</>}
       {t === "categories" && <label className="te-f"><span>Fish type</span><select value={b.slug} onChange={(e) => set({ slug: e.target.value })}><option value="">Choose…</option>{cats.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select></label>}
+      {t === "showcase" && <>
+        <label className="te-f"><span>This item is a</span><select value={b.kind} onChange={(e) => set({ kind: e.target.value as Block["kind"] })}><option value="card">Product card</option><option value="image">Picture</option><option value="video">Video (YouTube link)</option></select></label>
+        {b.kind === "card" && <label className="te-f"><span>Product</span><select value={b.slug} onChange={(e) => set({ slug: e.target.value })}><option value="">Choose…</option>{products.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>}
+        {b.kind === "image" && <><Pic value={b.img} onChange={(v) => set({ img: v })} label="Picture" onErr={onErr} />{f("title", "Caption (optional)")}<div className="te-f"><span>Link when tapped (optional)</span><LinkField value={b.url} onChange={(v) => set({ url: v })} sections={sections} /></div></>}
+        {b.kind === "video" && <>{f("video", "YouTube link", 200)}{f("title", "Caption (optional)")}</>}
+      </>}
       {t === "featured" && <label className="te-f"><span>Product</span><select value={b.slug} onChange={(e) => set({ slug: e.target.value })}><option value="">Choose…</option>{products.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>}
       {t === "features" && <>{f("icon", "Emoji or symbol", 4)}{f("title", "Heading")}{f("text", "Words", 400, true)}</>}
       {t === "text" && <>{f("title", "Small heading (optional)")}{f("text", "Paragraph", 400, true)}</>}
@@ -88,10 +94,11 @@ function SectionPanel({ s, upd, sections, products, cats, onErr }: { s: Section;
   const setB = (id: string, p: Partial<Block>) => upd({ blocks: s.blocks.map((b) => (b.id === id ? { ...b, ...p } : b)) });
   const mvB = (i: number, d: number) => { const a = [...s.blocks], j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; upd({ blocks: a }); };
   const noBlocks = s.type === "offers" || s.type === "video";
-  const blockWord = { "image-text": "Paragraph or button", gallery: "Picture", categories: "Fish type", featured: "Product", features: "Feature", text: "Paragraph", banner: "Button" }[s.type as string] ?? "Block";
+  const blockWord = { "image-text": "Paragraph or button", gallery: "Picture", categories: "Fish type", featured: "Product", showcase: "Card, picture or video", features: "Feature", text: "Paragraph", banner: "Button" }[s.type as string] ?? "Block";
   return (
     <div className="te-form">
       <label className="te-f"><span>Name in the editor</span><input value={s.name} maxLength={40} onChange={(e) => upd({ name: e.target.value })} /></label>
+      <label className="te-f"><span>Where on the home page</span><select value={s.place} onChange={(e) => upd({ place: e.target.value as Section["place"] })}>{PLACES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
       <label className="te-f"><span>Heading</span><input value={s.title} maxLength={100} onChange={(e) => upd({ title: e.target.value })} /></label>
       <label className="te-f"><span>Short line under the heading</span><textarea rows={2} value={s.sub} maxLength={300} onChange={(e) => upd({ sub: e.target.value })} /></label>
       {s.type === "image-text" && <><Pic value={s.img} onChange={(v) => upd({ img: v })} label="Picture" onErr={onErr} /><label className="te-chk"><input type="checkbox" checked={s.imgRight} onChange={(e) => upd({ imgRight: e.target.checked })} /> Picture on the right</label></>}

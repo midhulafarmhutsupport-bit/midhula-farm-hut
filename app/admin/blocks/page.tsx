@@ -33,6 +33,10 @@ export default async function Blocks(props: { searchParams: Promise<{ ok?: strin
               <label>Title <input name={"t_" + d.key} defaultValue={hd[d.key]?.title ?? ""} placeholder={d.title} maxLength={80} style={{ width: "100%" }} /></label>
               {d.sub !== undefined && <label>Line under it <input name={"s_" + d.key} defaultValue={hd[d.key]?.sub ?? ""} placeholder={d.sub} maxLength={200} style={{ width: "100%" }} /></label>}
               {d.subNote && <small className="adm-muted">{d.subNote}</small>}
+              <span style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                <label className="inl"><input type="checkbox" name={"h_" + d.key} defaultChecked={hd[d.key]?.hideTitle === true} /> Hide this heading (the content stays)</label>
+                {d.key !== "shop" && <label className="inl"><input type="checkbox" name={"o_" + d.key} defaultChecked={hd[d.key]?.off === true} /> Hide this whole section</label>}
+              </span>
             </fieldset>
           ))}
           <div><button type="submit">Save headings</button></div>
