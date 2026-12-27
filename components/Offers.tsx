@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { offBadge, pctOff, saved, chipParts, type Offer } from "@/lib/offerTypes";
 import type { LiveStyle } from "@/lib/liveStyle";
@@ -126,7 +127,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
         })}
       </div>
       {more && <p className="lo-more"><a href="/offers">See all {offers.length} offers</a></p>}
-      {big && (
+      {big && typeof document !== "undefined" && createPortal(
         <div className="offer-lb" role="dialog" aria-modal="true" aria-label={big.title} onClick={() => setBig(null)}>
           <div className="offer-dt" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="lb-x" onClick={() => setBig(null)} aria-label="Close">&times;</button>
@@ -148,7 +149,7 @@ export default function Offers({ offers, href, onOrder, label, fishFor, onFish, 
             </div>
           </div>
         </div>
-      )}
+      , document.body)}
     </section>
   );
 }
