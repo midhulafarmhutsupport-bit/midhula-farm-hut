@@ -23,6 +23,7 @@ const endLabel = (end: string | null) => {
 /** Offer video: plays muted by itself while it is on screen (like the reels). */
 function Clip({ src, poster, onMeta }: { src: string; poster?: string | null; onMeta?: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => { const v = ref.current; if (v && v.readyState >= 1 && v.videoHeight) onMeta?.(v.videoWidth, v.videoHeight); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const v = ref.current; if (!v || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.5 });
@@ -36,12 +37,15 @@ function Clip({ src, poster, onMeta }: { src: string; poster?: string | null; on
  *  An offer with neither gets a small fish drawing, never a letter. */
 function Pic({ o, cls, onClick, children }: { o: Offer; cls: string; onClick: () => void; children?: React.ReactNode }) {
   const [ar, setAr] = useState<number | null>(null);
-  const r = ar ? Math.min(1.25, Math.max(0.8, ar)) : 1;
+  const imgRef = useRef<HTMLImageElement>(null);
+  // An image that finished loading before the page became interactive never fires onLoad again, so look at it once here.
+  useEffect(() => { const i = imgRef.current; if (i?.complete && i.naturalHeight) setAr(i.naturalWidth / i.naturalHeight); }, []);
+  const r = ar ? Math.min(1.8, Math.max(0.7, ar)) : 4 / 3;
   const style = { "--ar": String(r), ...(o.image ? { "--bgi": `url("${o.image}")` } : {}) } as React.CSSProperties;
   return (
     <button type="button" className={cls + (o.video ? " has-v" : "") + (o.image || o.video ? "" : " none")} style={style} onClick={onClick} aria-label={`Open ${o.title}`}>
       {o.video ? <Clip src={o.video} poster={o.image} onMeta={(w, h) => h && setAr(w / h)} />
-        : o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={o.image} alt={o.title} loading="lazy" decoding="async" onLoad={(e) => e.currentTarget.naturalHeight && setAr(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />
+        : o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img ref={imgRef} src={o.image} alt={o.title} loading="lazy" decoding="async" onLoad={(e) => e.currentTarget.naturalHeight && setAr(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />
         : <svg className="lo-noimg" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 20c9-14 24-16 36-6l14-8-4 14 4 14-14-8C28 36 13 34 4 20z" fill="currentColor" opacity=".35" /><circle cx="18" cy="17" r="2.2" fill="currentColor" /></svg>}
       {children}
     </button>
