@@ -19,5 +19,5 @@ const headers = (own) => [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 /** @type {import('next').NextConfig} */
-const nextConfig = { reactStrictMode: true, poweredByHeader: false, experimental: { serverActions: { bodySizeLimit: "4mb" } }, async headers() { return [{ source: "/((?!theme-preview).*)", headers: headers(false) }, { source: "/theme-preview/:path*", headers: headers(true) }]; } };
+const nextConfig = { reactStrictMode: true, poweredByHeader: false, experimental: { serverActions: { bodySizeLimit: "4mb" } }, async headers() { return [{ source: "/:dir(photos|plants|food|accessories|extra|gallery|footer|tanks)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }, { source: "/(logo.png|tank-bg.jpg)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }, { source: "/((?!theme-preview).*)", headers: headers(false) }, { source: "/theme-preview/:path*", headers: headers(true) }]; } };
 export default nextConfig;
