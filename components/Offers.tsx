@@ -40,7 +40,7 @@ function Pic({ o, cls, onClick, children }: { o: Offer; cls: string; onClick: ()
   const imgRef = useRef<HTMLImageElement>(null);
   // An image that finished loading before the page became interactive never fires onLoad again, so look at it once here.
   useEffect(() => { const i = imgRef.current; if (i?.complete && i.naturalHeight) setAr(i.naturalWidth / i.naturalHeight); }, []);
-  const r = ar ? Math.min(1.8, Math.max(0.7, ar)) : 4 / 3;
+  const r = 4 / 3;
   const style = { "--ar": String(r), ...(o.image ? { "--bgi": `url("${o.image}")` } : {}) } as React.CSSProperties;
   return (
     <button type="button" className={cls + (o.video ? " has-v" : "") + (o.image || o.video ? "" : " none")} style={style} onClick={onClick} aria-label={`Open ${o.title}`}>

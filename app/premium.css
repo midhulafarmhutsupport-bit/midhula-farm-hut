@@ -719,7 +719,7 @@ footer.ft .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); paddi
 
 /* Live offers: small cards get a proper picture, price row, tags and an order button */
 .lo-card { padding: 0; gap: 0; overflow: hidden; }
-.lo-pic { position: relative; display: block; width: 100%; aspect-ratio: var(--ar, 1.3333); padding: 0; border: 0; background: var(--lo-card); cursor: pointer; overflow: hidden; display: grid; place-items: center; color: var(--lo-mut); font-size: 28px; font-weight: 800; }
+.lo-pic { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--lo-card); cursor: pointer; overflow: hidden; display: grid; place-items: center; color: var(--lo-mut); font-size: 28px; font-weight: 800; }
 .lo-pic img { width: 100%; height: 100%; object-fit: cover; }
 .lo-pic .lo-tag { position: absolute; left: 10px; top: 10px; background: var(--lo-acc); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .lo-pic .offer-av { right: 10px; top: 10px; }
@@ -805,10 +805,9 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .lo-row.n2 { grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; }
 .lo-card { display: flex; flex-direction: column; padding: 0; gap: 0; overflow: hidden; border-radius: 18px; transition: transform .18s ease, box-shadow .18s ease; }
 .lo-card:hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px rgba(20,10,40,.45); }
-.lo-pic { position: relative; display: block; width: 100%; aspect-ratio: var(--ar, 1.3333); padding: 0; border: 0; overflow: hidden; background: var(--lo-card); cursor: pointer; }
-.lo-pic::before { content: ""; position: absolute; inset: -20px; background: var(--bgi, none) center / cover no-repeat; filter: blur(20px) saturate(1.1); opacity: .8; }
+.lo-pic { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; background: var(--lo-card); cursor: pointer; }
 .lo-pic.has-v { background: #0b1a24; }
-.lo-pic img, .lo-pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; border-radius: 0; display: block; }
+.lo-pic img, .lo-pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 0; display: block; }
 .lo-pic .lo-noimg { position: absolute; inset: 0; margin: auto; width: 40%; height: auto; color: var(--lo-acc); }
 .lo-pic .lo-tag { position: absolute; left: 10px; top: 10px; background: var(--lo-acc); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .lo-pic .offer-av { right: 10px; top: 10px; }
@@ -844,10 +843,10 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .coll .card-flag { position: absolute; right: 10px; top: 10px; z-index: 2; background: #0a6fa3; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; }
 .coll-favs .card-flag { background: #b8741a; }
 
-/* The offer picture/video fills its frame exactly: the frame takes the media's own shape, so there are no black or blurred side bars. */
+/* Offer cards: every picture/video fills the same 4:3 frame (as in the approved card). The popup shows the whole picture. */
 .lo-pic::before { content: none; }
 .lo-pic.has-v, .lo-pic { background: transparent; }
-.lo-row { align-items: start; }
+.lo-row { align-items: stretch; }
 
 .lo-link, .lo-chip { all: unset; cursor: pointer; box-sizing: border-box; }
 .lo-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--lo-mut); border: 1px solid var(--lo-line); border-radius: 999px; padding: 3px 9px; overflow-wrap: anywhere; } .lo-chip i { font-style: normal; font-weight: 800; background: rgba(0,0,0,.07); border-radius: 6px; padding: 0 5px; }
