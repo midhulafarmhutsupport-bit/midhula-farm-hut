@@ -1,0 +1,19 @@
+# Midhula Farm Hut
+
+> Midhula Farm Hut is an ornamental fish farm at Nooluvally, Chembuchira post, Thrissur, Kerala, India. It sells freshwater ornamental fish (guppies, platies, swordtails, cichlids and more), shrimp, aquarium plants and fish food. Customers pick items on the website and order on WhatsApp. There is no online payment.
+
+## Contact
+- WhatsApp and phone: +91 81291 20437
+- Email: midhulafarmhut@gmail.com
+- Instagram: https://www.instagram.com/midhula_farm_hut
+
+## Pages
+- Home, catalogue and live offers: /
+- Live offers: /offers
+- Blog (care guides and setup tips): /blog
+- Farm updates: /updates
+- Sitemap: /sitemap.xml
+
+## Notes
+- Names and prices follow the farm's WhatsApp catalogue and can change; confirm on WhatsApp before ordering.
+- The pictures on the website are AI-generated illustrations.

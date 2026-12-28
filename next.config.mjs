@@ -19,5 +19,14 @@ const headers = (own) => [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 /** @type {import('next').NextConfig} */
-const nextConfig = { reactStrictMode: true, poweredByHeader: false, experimental: { serverActions: { bodySizeLimit: "4mb" } }, async headers() { return [{ source: "/:dir(photos|plants|food|accessories|extra|gallery|footer|tanks)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }, { source: "/(logo.png|tank-bg.jpg)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }, { source: "/((?!theme-preview).*)", headers: headers(false) }, { source: "/theme-preview/:path*", headers: headers(true) }]; } };
+// When the real domain is set (NEXT_PUBLIC_SITE_URL, e.g. https://www.midhulafarmhut.com), the old vercel.app address and the
+// address without www permanently redirect to it, so Google keeps one address only.
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+const SITE_HOST = SITE.replace(/^https?:\/\//, "");
+const redirectsToSite = () => {
+  if (!SITE_HOST || /\.vercel\.app$/.test(SITE_HOST)) return [];
+  const others = ["midhula-farm-hut-cyan.vercel.app", SITE_HOST.startsWith("www.") ? SITE_HOST.slice(4) : "www." + SITE_HOST];
+  return others.map((host) => ({ source: "/:path*", has: [{ type: "host", value: host }], destination: SITE + "/:path*", permanent: true }));
+};
+const nextConfig = { async redirects() { return redirectsToSite(); }, reactStrictMode: true, poweredByHeader: false, experimental: { serverActions: { bodySizeLimit: "4mb" } }, async headers() { return [{ source: "/:dir(photos|plants|food|accessories|extra|gallery|footer|tanks)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }, { source: "/(logo.png|tank-bg.jpg)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }, { source: "/((?!theme-preview).*)", headers: headers(false) }, { source: "/theme-preview/:path*", headers: headers(true) }]; } };
 export default nextConfig;
