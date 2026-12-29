@@ -480,7 +480,7 @@ footer .brand b, :root[data-theme] footer .brand b { color: #fff; }
 .lo-card h4 { margin: 0; font-size: 15px; line-height: 1.25; color: #fff; overflow-wrap: anywhere; }
 .lo-card-price b { font-size: 18px; color: #fff; } .lo-card-price s { margin-left: 6px; color: var(--lo-mut); font-size: 13px; }
 .lo-thumb { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; border: 1px solid var(--lo-line); background: #08131a; padding: 0; cursor: pointer; display: grid; place-items: center; color: var(--lo-mut); font-weight: 800; }
-.lo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lo-thumb img, .lo-thumb video { width: 100%; height: 100%; object-fit: cover; }
 .lo-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lo-card-chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .lo-card-chips span { font-size: 11px; color: var(--lo-mut); border: 1px solid var(--lo-line); border-radius: 999px; padding: 3px 8px; overflow-wrap: anywhere; }
@@ -867,3 +867,4 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 @media (max-width: 700px) { .lo-card.lo-xm { display: none; } }
 @media (min-width: 701px) { .lo-card.lo-xd { display: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.lo-page section.offers.wrap { padding-left: 0; padding-right: 0; margin-top: 8px; }

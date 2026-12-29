@@ -35,12 +35,12 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const q = (searchParams.q ?? "").toLowerCase().slice(0, 60), cat = searchParams.cat ?? "";
   const catLabel = new Map(CATEGORIES.map((c) => [c.key, c.label]));
   const suggest = [
-    ...PRODUCTS.map((p) => { const slug = slugify(p.name), r = rows.get(slug); return { slug, name: r?.name?.trim() || p.name, label: catLabel.get(r?.cat ?? p.cat) ?? "", img: up.get(slug)?.[0]?.url ?? cutouts[slug]?.src }; }),
+    ...PRODUCTS.map((p) => { const slug = slugify(p.name), r = rows.get(slug); return { slug, name: r?.name?.trim() || p.name, label: catLabel.get(r?.cat ?? p.cat) ?? "", img: up.get(slug)?.[0]?.url ?? cutouts[slug]?.src ?? p.img }; }),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, label: catLabel.get(r.cat ?? "") ?? "", img: up.get(r.slug)?.[0]?.url })),
   ];
   const list = [
-    ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false })),
-    ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true })),
+    ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false, built: [...new Set([...(p.imgs ?? []), ...(p.img ? [p.img] : [])])] })),
+    ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true, built: [] as string[] })),
   ].filter((p) => (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
   const ret = new URLSearchParams({ ...(searchParams.q ? { q: searchParams.q } : {}), ...(cat ? { cat } : {}) }).toString();
 
@@ -106,7 +106,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
             {list.map((p) => {
               const r = rows.get(p.slug); const fid = "f-" + p.slug;
               const mine = up.get(p.slug) ?? [], hid = hidden[p.slug] ?? [], cut = cutouts[p.slug] && !hid.includes(cutouts[p.slug].src) ? cutouts[p.slug] : undefined, g = (gal[p.slug] ?? []).filter((x) => !hid.includes(x));
-              const total = mine.length + g.length + (cut ? 1 : 0);
+              const built = mine.length ? [] : p.built.filter((x) => !hid.includes(x));
+              const total = mine.length + g.length + (cut ? 1 : 0) + built.length;
               return (
                 <tr key={p.slug}>
                   <td><input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename. Press Save to keep it." /><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
@@ -132,6 +133,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       {/* eslint-disable @next/next/no-img-element */}
                       {cut && <img src={cut.src} alt={`${p.name} cut-out`} loading="lazy" />}
                       {g.slice(0, 3).map((s) => <img key={s} src={s} alt="" loading="lazy" />)}
+                      {built.slice(0, 3).map((s) => <img key={s} src={s} alt={`${p.name} picture`} loading="lazy" />)}
                       {mine.slice(0, 3).map((m) => <img key={m.id} src={m.url} alt="" loading="lazy" />)}
                       {!total && <span className="adm-muted">none</span>}
                     </div>
@@ -139,6 +141,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       <summary>{total} photo{total === 1 ? "" : "s"} · manage</summary>
                       <div className="adm-pgrid">
                         {cut && <figure><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption>{bi(p.slug, cut.src)}</figure>}
+                        {built.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>on the website {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
                         {g.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
                         {mine.map((m) => (
                           <figure key={m.id}><img src={m.url} alt="" loading="lazy" />
