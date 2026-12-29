@@ -13,7 +13,7 @@ const find = async (id: string) => (/^[0-9a-f-]{36}$/.test(id) ? (await liveOffe
 export async function generateMetadata(props: P): Promise<Metadata> {
   const o = await find((await props.params).id);
   if (!o) return {};
-  return { title: `${o.title} | Midhula Farm Hut`, description: o.body || o.details.slice(0, 155), openGraph: { title: o.title, description: o.body, ...(o.image ? { images: [o.image] } : {}) } };
+  return { title: `${o.title} | Midhula Farm Hut`, description: o.body || o.details.slice(0, 155), alternates: { canonical: `/offers/${o.id}` }, openGraph: { title: o.title, description: o.body, ...(o.image ? { images: [o.image] } : {}) } };
 }
 /** An offer's own page: only a live offer (switched on, inside its dates, not a draft) can be opened. */
 export default async function OfferPage(props: P) {
