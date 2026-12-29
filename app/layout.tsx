@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Midhula Farm Hut" }], creator: "Midhula Farm Hut", publisher: "Midhula Farm Hut", category: "shopping",
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "z8RHShNDfMe5t2E4WAaZFTGu7nTBLrgkwleyGNGUV-U", other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined },
-  openGraph: { title: "Midhula Farm Hut – Official Website | Ornamental Fish, Thrissur", description: "Official website of Midhula Farm Hut, an ornamental fish farm in Nooluvally, Thrissur, Kerala. Guppies, platies, shrimp, plants and fish food. Order on WhatsApp.", type: "website", url: SITE, siteName: "Midhula Farm Hut", locale: "en_IN", images: ["/logo.png"] },
+  openGraph: { title: "Midhula Farm Hut – Official Website | Ornamental Fish, Thrissur", description: "Official website of Midhula Farm Hut, an ornamental fish farm in Nooluvally, Thrissur, Kerala. Guppies, platies, shrimp, plants and fish food. Order on WhatsApp.", type: "website", url: SITE + "/", siteName: "Midhula Farm Hut", locale: "en_IN", images: ["/logo.png"] },
   twitter: { card: "summary", title: "Midhula Farm Hut", description: "Ornamental fish farm in Thrissur, Kerala.", images: ["/logo.png"] },
   icons: { icon: "/logo.png" },
 };
