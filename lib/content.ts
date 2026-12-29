@@ -58,6 +58,13 @@ export async function getContent(): Promise<Content> {
     const photoMap = new Map<string, string[]>();
     for (const r of (ph.data ?? []) as { slug: string; path: string }[]) { const u = imageUrl(r.path); if (u) photoMap.set(r.slug, [...(photoMap.get(r.slug) ?? []), u]); }
     for (let i = 0; i < out.length; i++) { const imgs = photoMap.get(out[i].slug!); if (imgs?.length) out[i] = { ...out[i], imgs, img: imgs[0] }; }
+    const hideM = cleanHidden((st.data as SRow | null)?.hidden_media);
+    for (let i = 0; i < out.length; i++) {
+      const h = hideM[out[i].slug!]; if (!h?.length) continue;
+      const left = (out[i].imgs ?? []).filter((x) => !h.includes(x));
+      const first = out[i].img && !h.includes(out[i].img!) ? out[i].img : left[0];
+      out[i] = { ...out[i], img: first, imgs: left.length ? left : undefined };
+    }
     const s = st.data as SRow | null;
     const settings: Settings = s ? {
       showPrices: s.show_prices, enquiryOnly: s.enquiry_only, floatingWhatsApp: s.floating_whatsapp, whatsapp: s.whatsapp,
@@ -112,7 +119,7 @@ export function cleanHidden(raw: unknown): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   if (raw && typeof raw === "object") for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k) || !Array.isArray(v)) continue;
-    const l = v.filter((x): x is string => typeof x === "string" && /^\/(photos|gallery)\/[A-Za-z0-9._-]{1,100}$/.test(x)).slice(0, 12);
+    const l = v.filter((x): x is string => typeof x === "string" && /^\/(photos|gallery|plants|food|accessories|extra)\/[A-Za-z0-9._-]{1,100}$/.test(x)).slice(0, 12);
     if (l.length) out[k] = l;
   }
   return out;

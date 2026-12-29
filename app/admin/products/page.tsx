@@ -141,7 +141,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       <summary>{total} photo{total === 1 ? "" : "s"} · manage</summary>
                       <div className="adm-pgrid">
                         {cut && <figure><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption>{bi(p.slug, cut.src)}</figure>}
-                        {built.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>on the website {i + 1}</figcaption></figure>)}
+                        {built.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>on the website {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
                         {g.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
                         {mine.map((m) => (
                           <figure key={m.id}><img src={m.url} alt="" loading="lazy" />

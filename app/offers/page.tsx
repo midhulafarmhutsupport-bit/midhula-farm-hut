@@ -31,7 +31,7 @@ export default async function AllOffers() {
                     <h4>{o.title}</h4>
                     {(o.price || o.original) && <div className="lo-card-price">{o.price && <b>{o.price}</b>}{o.original && <s>{o.original}</s>}</div>}
                   </div>
-                  <span className="lo-thumb">{o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={o.image} alt="" loading="lazy" /> : o.title.slice(0, 1)}</span>
+                  <span className="lo-thumb">{o.video ? /* eslint-disable-next-line jsx-a11y/media-has-caption */ <video src={o.video.includes("#") ? o.video : o.video + "#t=0.1"} poster={o.image ?? undefined} muted playsInline preload="metadata" /> : o.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={o.image} alt="" loading="lazy" /> : o.title.slice(0, 1)}</span>
                 </div>
               </a>
               <div className="lo-card-foot"><div className="lo-card-chips">{o.chips.slice(0, 2).map((c) => <span key={c}>{c}</span>)}</div><a className="lo-go" style={{ display: "grid", placeItems: "center", textDecoration: "none" }} href={`/offers/${o.id}`} aria-label={`See ${o.title}`}>&rarr;</a></div>
