@@ -1,7 +1,15 @@
 import { offerImageUrl } from "@/lib/offerTypes";
 import Home from "@/components/Home";
 import type { Metadata } from "next";
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+import { SITE, BRAND_TITLE, BRAND_DESC } from "@/lib/brand";
+// The home page writes its own absolute URLs (metadataBase off here) so og:url and the canonical are the same text, with the trailing slash.
+const HOME = SITE.replace(/\/$/, "") + "/";
+export const metadata: Metadata = {
+  metadataBase: null,
+  alternates: { canonical: HOME },
+  openGraph: { title: BRAND_TITLE, description: BRAND_DESC, type: "website", url: HOME, siteName: "Midhula Farm Hut", locale: "en_IN", images: [HOME + "logo.png"] },
+  twitter: { card: "summary", title: "Midhula Farm Hut", description: "Ornamental fish farm in Thrissur, Kerala.", images: [HOME + "logo.png"] },
+};
 import { loadPhotos, loadBackdrop, loadGallery } from "@/lib/photos";
 import { getContent } from "@/lib/content";
 import { getReviews } from "@/lib/reviews";
