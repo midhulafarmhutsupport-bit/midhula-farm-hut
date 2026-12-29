@@ -966,7 +966,7 @@ export async function saveAquarium(json: string): Promise<{ ok: boolean; error?:
 export async function toggleBuiltinPhoto(f: FormData) {
   await requireAdmin();
   const slug = str(f, "slug", 80), src = str(f, "src", 140), R = "/admin/products" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || !/^\/(photos|gallery)\/[A-Za-z0-9._-]{1,100}$/.test(src)) return back(R, "Bad request", true);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || !/^\/(photos|gallery|plants|food|accessories|extra)\/[A-Za-z0-9._-]{1,100}$/.test(src)) return back(R, "Bad request", true);
   const sb = userClient();
   const { data } = await sb.from("settings").select("hidden_media").eq("id", 1).maybeSingle();
   const { cleanHidden } = await import("@/lib/content");
