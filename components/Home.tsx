@@ -32,6 +32,7 @@ import { kindOf, isFish, VIEW_LABEL } from "@/lib/kind";
 import ProductPreview from "./ProductPreview";
 import type { Blocks } from "@/lib/blocks";
 import { heading } from "@/lib/headings";
+import { productAlt, productSlug } from "@/lib/seo";
 import Reels, { type ReelView } from "./Reels";
 
 
@@ -93,8 +94,8 @@ const darkPic = (p: Product) => /^\/(food|accessories)\//.test(p.img ?? "");
 function Pic({ p, photos, eager }: { p: Product; photos: Record<string, Photo>; eager?: boolean }) {
   const ph = photos[p.slug ?? slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
   // eslint-disable-next-line @next/next/no-img-element
-  if (p.img) return <img src={p.img} alt={p.name} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" />;
-  return ph ? <img src={ph.src} alt={p.name} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
+  if (p.img) return <img src={p.img} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" />;
+  return ph ? <img src={ph.src} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
 }
 
 function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]; start: number; onClose: () => void }) {
@@ -292,7 +293,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                 {showP && offPct(p) > 0 && <span className="card-off">{offPct(p)}% OFF</span>}
               </div>
               <div className="card-body">
-                <h3 title={p.name}>{p.name}</h3>
+                <h3 title={p.name}><a href={`/product/${productSlug(p)}`} onClick={(e) => { e.preventDefault(); pick(p, true); }}>{p.name}</a></h3>
                 {p.pack && kindOf(p.cat) !== "food" && <span className="card-size">{p.pack}</span>}
                 <div className="card-price"><Price p={p} show={showP} /></div>
                 <div className="card-act">
@@ -507,7 +508,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                   </div>
                 )}
                 <div className="card-body">
-                  <h3 title={p.name}>{p.name}</h3>
+                  <h3 title={p.name}><a href={`/product/${productSlug(p)}`} onClick={(e) => { e.preventDefault(); pick(p, true); }}>{p.name}</a></h3>
                   {p.pack && kindOf(p.cat) !== "food" && <span className="card-size">{p.pack}</span>}
                   <div className="card-price"><Price p={p} show={showP} /></div>
                   {qtyPick(p)}
