@@ -16,7 +16,7 @@ import ProductSearchBox from "@/components/ProductSearchBox";
 import BulkBar from "@/components/BulkBar";
 import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
-type Row = { cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
+type Row = { deleted?: boolean; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
@@ -42,7 +42,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const list = [
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false, built: [...new Set([...(p.imgs ?? []), ...(p.img ? [p.img] : [])])] })),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true, built: [] as string[] })),
-  ].filter((p) => (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
+  ].filter((p) => !rows.get(p.slug)?.deleted && (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
+  const gone = PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name })).filter((p) => rows.get(p.slug)?.deleted);
   const ret = new URLSearchParams({ ...(searchParams.q ? { q: searchParams.q } : {}), ...(cat ? { cat } : {}) }).toString();
 
   // What the public website will show for this product, so a price typed here can be checked at a glance.
@@ -179,6 +180,16 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
           </tbody>
         </table>
       </div>
+      {gone.length > 0 && (
+        <details className="adm-card" style={{ marginTop: 16 }}>
+          <summary><b>Deleted products ({gone.length})</b> <span className="adm-muted">tick and bring them back</span></summary>
+          <form action={bulkProducts}>
+            <input type="hidden" name="ret" value={ret} />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", margin: "10px 0" }}>{gone.map((p) => <label className="inl" key={p.slug}><input type="checkbox" name="slug" value={p.slug} />{p.name}</label>)}</div>
+            <button type="submit" name="op" value="restore">Bring back selected</button>
+          </form>
+        </details>
+      )}
       {list.some((p) => p.custom) && (
         <form action={deleteCustomProduct} className="adm-card" style={{ marginTop: 16 }}>
           <b>Delete a product you added</b> <span className="adm-muted">(owner only)</span><br />

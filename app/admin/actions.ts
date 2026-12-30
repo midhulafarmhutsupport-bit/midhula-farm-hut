@@ -185,11 +185,10 @@ export async function deleteCustomProduct(f: FormData) {
   return back("/admin/products", "Deleted");
 }
 
-/** Delete, hide or show many products at once. Products you added are deleted for good (owner only); the built-in ones
- *  can never be erased from the code, so "delete" removes them from the website (hidden, and Visible brings them back). */
+/** Delete, hide, show or restore many products at once. Delete is owner only: products you added are erased for good, built-in ones are marked deleted (Restore brings them back). Hide only takes a product off the website. */
 export async function bulkProducts(f: FormData) {
   const op = str(f, "op", 8), R = "/admin/products" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
-  if (!["delete", "hide", "show"].includes(op)) return back(R, "Bad request", true);
+  if (!["delete", "hide", "show", "restore"].includes(op)) return back(R, "Bad request", true);
   const me = await requireAdmin(op === "delete" ? { owner: true } : undefined);
   const slugs = [...new Set(f.getAll("slug").map((x) => String(x).slice(0, 80)))].filter((x) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)).slice(0, 300);
   if (!slugs.length) return back(R, "Tick the products first", true);
@@ -206,6 +205,12 @@ export async function bulkProducts(f: FormData) {
       const { data: ph } = await sb.from("product_photos").select("path").eq("slug", slug);
       if (ph?.length) { await sb.storage.from("product-images").remove(ph.map((x) => x.path)); await sb.from("product_photos").delete().eq("slug", slug); }
       gone++; continue;
+    }
+    if (op === "delete" || op === "restore") {
+      // A built-in product can't be erased from the code, so it is marked deleted: off the website and out of this list until restored.
+      const { error } = await sb.from("products").upsert({ slug, deleted: op === "delete", published: op === "restore", updated_by: me.id }, { onConflict: "slug" });
+      if (!error) { if (op === "delete") gone++; else shown++; }
+      continue;
     }
     const pub = op === "show";
     const { error } = await sb.from("products").upsert({ slug, published: pub, updated_by: me.id }, { onConflict: "slug" });

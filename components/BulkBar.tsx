@@ -19,7 +19,7 @@ export default function BulkBar({ action, ret, total }: { action: (f: FormData) 
       <button type="submit" name="op" value="show" disabled={!n}>Show on website</button>
       <button type="submit" name="op" value="hide" disabled={!n}>Hide from website</button>
       <button type="submit" name="op" value="delete" className="danger" disabled={!n}
-        onClick={(e) => { if (!confirm(`Delete ${n} product${n === 1 ? "" : "s"}?\n\nProducts you added are deleted for good. Built-in products are removed from the website (you can show them again later).`)) e.preventDefault(); }}>Delete selected</button>
+        onClick={(e) => { if (!confirm(`Delete ${n} product${n === 1 ? "" : "s"}?\n\nThey disappear from the website and from this list. Products you added are erased for good. Built-in ones can be brought back from Deleted products at the bottom. To only hide a product for now, press Hide instead.`)) e.preventDefault(); }}>Delete selected</button>
     </form>
   );
 }
