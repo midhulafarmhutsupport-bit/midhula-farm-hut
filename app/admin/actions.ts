@@ -187,6 +187,20 @@ export async function deleteCustomProduct(f: FormData) {
   return back("/admin/products", "Deleted");
 }
 
+/** Owner only: deletes activity entries older than the chosen number of days, and records that it did. */
+export async function deleteOldActivity(f: FormData) {
+  const me = await requireAdmin({ owner: true });
+  const days = Number(str(f, "days", 4)), R = "/admin/activity";
+  if (![30, 60, 90, 180, 365].includes(days)) return back(R, "Choose how old", true);
+  const svc = serviceClient();
+  if (!svc) return back(R, "The server key is missing on Vercel", true);
+  const before = new Date(Date.now() - days * 864e5).toISOString();
+  const { count, error } = await svc.from("audit_log").delete({ count: "exact" }).lt("at", before);
+  if (error) return back(R, "Could not delete", true);
+  await svc.from("audit_log").insert({ user_id: me.id, action: "audit.cleanup", detail: { older_than_days: days, deleted: count ?? 0 } });
+  return back(R, `${count ?? 0} old entr${count === 1 ? "y" : "ies"} deleted`);
+}
+
 export async function saveLead(f: FormData) {
   await requireAdmin();
   const id = str(f, "id", 40), R = "/admin/leads" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
