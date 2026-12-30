@@ -154,7 +154,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                         ))}
                       </div>
                       <PhotoUploader slug={p.slug} room={6 - mine.length} />
-                      {kindOf(r?.cat ?? p.cat) === "fish" && <CutoutMaker slug={p.slug} current={offerImageUrl(r?.cutout_path)} bg="/tanks/farm-green.jpg" />}
+                      {kindOf(r?.cat ?? p.cat) === "fish" && <CutoutMaker slug={p.slug} current={offerImageUrl(r?.cutout_path)} bg="/tanks/farm-green.jpg" photo={mine[0]?.url ?? null} />}
                     </details>
                   </td>
                   <td><select form={fid} name="pricing_mode" defaultValue={r?.pricing_mode ?? "ask"} aria-label={`${p.name} pricing mode`}><option value="ask">Ask price</option><option value="fixed">Fixed price</option><option value="variants">Options</option></select></td>

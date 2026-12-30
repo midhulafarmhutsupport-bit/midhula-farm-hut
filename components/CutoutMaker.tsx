@@ -6,7 +6,7 @@ import { autoCutout } from "@/lib/cutout";
 import { setCutout } from "@/app/admin/actions";
 
 /** Swimming picture of one fish: pick a photo, the fish is cut out automatically in the browser, preview on the tank, then Use. */
-export default function CutoutMaker({ slug, current, bg }: { slug: string; current?: string | null; bg: string }) {
+export default function CutoutMaker({ slug, current, bg, photo }: { slug: string; current?: string | null; bg: string; photo?: string | null }) {
   const router = useRouter(), file = useRef<File | null>(null), blobRef = useRef<Blob | null>(null);
   const [prev, setPrev] = useState<string>(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [left, setLeft] = useState(false), [strength, setStrength] = useState(50);
   async function run(f: File, s: number) {
@@ -15,6 +15,12 @@ export default function CutoutMaker({ slug, current, bg }: { slug: string; curre
     if (r.ok) { blobRef.current = r.blob; setPrev((o) => { if (o) URL.revokeObjectURL(o); return r.url; }); setMsg("Check the picture. If an edge is rough or part of the fish is missing, change the strength."); }
     else { blobRef.current = null; setPrev(""); setMsg((r as { reason: string }).reason); }
     setBusy(false);
+  }
+  async function again() {
+    if (!photo) return;
+    setBusy(true); setMsg("Reading the product photo…");
+    try { const b = await (await fetch(photo)).blob(); const f = new File([b], "photo", { type: b.type || "image/jpeg" }); file.current = f; await run(f, strength); }
+    catch { setMsg("Could not read that photo here. Choose the photo file instead."); setBusy(false); }
   }
   async function use() {
     if (!blobRef.current) return;
@@ -34,6 +40,7 @@ export default function CutoutMaker({ slug, current, bg }: { slug: string; curre
     <div className="cutmk">
       <p className="adm-muted" style={{ margin: "6px 0" }}><b>Swimming picture (auto cut-out)</b>. Choose a photo with a plain background. Only the fish is kept.</p>
       {current && <p style={{ margin: "4px 0" }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={current} alt="Current cut-out" style={{ height: 56, background: `#0f3d2e url(${bg}) center/cover`, borderRadius: 8 }} /> <button type="button" className="danger sm" disabled={busy} onClick={remove}>Remove cut-out</button></p>}
+      {photo && <p style={{ margin: "4px 0" }}><button type="button" className="sec sm" disabled={busy} onClick={again}>Make the cut-out again from this product&apos;s photo</button></p>}
       <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label={`Photo to cut out for ${slug}`} onChange={(e) => { const f = e.target.files?.[0]; if (f) { file.current = f; run(f, strength); } }} />
       <label style={{ display: "block", marginTop: 6 }}>Strength {strength}<input type="range" min={10} max={100} value={strength} disabled={busy} onChange={(e) => setStrength(+e.target.value)} onPointerUp={() => file.current && run(file.current, strength)} onKeyUp={() => file.current && run(file.current, strength)} /></label>
       <label className="inl"><input type="checkbox" checked={left} onChange={(e) => setLeft(e.target.checked)} />This fish faces left</label>
