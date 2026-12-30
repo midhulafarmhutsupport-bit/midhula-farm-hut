@@ -16,6 +16,7 @@ export const CATEGORIES: Category[] = [
   { key: "Guppy", label: "Guppies", blurb: "Fancy tails and strains" },
   { key: "Platy", label: "Platies", blurb: "Hardy and colourful" },
   { key: "Swordtail", label: "Swordtails", blurb: "Active, long tails" },
+  { key: "Betta", label: "Bettas", blurb: "Halfmoon, mosaic and show bettas" },
   { key: "Cichlid", label: "Cichlids and more", blurb: "Bigger personalities" },
   { key: "Barb", label: "Barbs and danios", blurb: "Active schooling fish" },
   { key: "Gourami", label: "Gouramis and more", blurb: "Calm, colourful, long fins" },
@@ -246,4 +247,6 @@ const CATALOGUE: Product[] = [
   { name: "Moina net", cat: "Accessory", art: { t: "food", a: "#4aa3c8", b: "#4aa3c8", c: "#fff", p: "solid" }, img: "/accessories/moina-net.webp" },
 ];
 // The catalogue prices were placeholders. Every product starts as "Ask price on WhatsApp"; real prices are set in Admin > Products.
-export const PRODUCTS: Product[] = CATALOGUE.map((p) => ({ ...p, price: undefined }));
+/** Bettas have their own type. They were listed under Cichlids, so every betta in the catalogue moves across by its name or drawing. */
+const isBetta = (p: Product) => p.cat === "Cichlid" && (p.art.t === "betta" || /bett?a|beeta/i.test(p.name));
+export const PRODUCTS: Product[] = CATALOGUE.map((p) => ({ ...p, cat: isBetta(p) ? "Betta" : p.cat, price: undefined }));

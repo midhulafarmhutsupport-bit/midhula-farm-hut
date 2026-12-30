@@ -45,6 +45,7 @@ function baseCare(p: Product): Care | null {
     case "Guppy": return GUPPY;
     case "Platy": return PLATY;
     case "Swordtail": return SWORD;
+    case "Betta": return BETTA;
     case "Cichlid":
       if (/bett?a|beeta/.test(n)) return BETTA;
       if (/angel/.test(n)) return ANGEL;
@@ -89,6 +90,7 @@ const SP: Sp[] = [
   { cat: "Platy", re: /./, sci: "Xiphophorus maculatus", origin: "Central America (Mexico to Belize)" },
   { cat: "Swordtail", re: /./, sci: "Xiphophorus hellerii", origin: "Central America (Mexico to Honduras)" },
   { cat: "Cichlid", re: /half ?moon|bett?a|beeta/, sci: "Betta splendens", origin: "Thailand and Southeast Asia (rice fields and slow streams)", extra: [["Variety", "Halfmoon: the tail opens to a full 180 degrees"]] },
+  { cat: "Betta", re: /half ?moon|bett?a|beeta/, sci: "Betta splendens", origin: "Thailand and Southeast Asia (rice fields and slow streams)", extra: [["Variety", "Halfmoon: the tail opens to a full 180 degrees"]] },
   { cat: "Cichlid", re: /angel/, sci: "Pterophyllum scalare", origin: "Amazon basin, South America" },
   { cat: "Cichlid", re: /convict/, sci: "Amatitlania nigrofasciata", origin: "Central America" },
   { cat: "Cichlid", re: /green terror/, sci: "Andinoacara rivulatus", origin: "Ecuador and Peru, South America" },
