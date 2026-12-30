@@ -36,8 +36,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const q = (searchParams.q ?? "").toLowerCase().slice(0, 60), cat = searchParams.cat ?? "";
   const catLabel = new Map(CATEGORIES.map((c) => [c.key, c.label]));
   const suggest = [
-    ...PRODUCTS.map((p) => { const slug = slugify(p.name), r = rows.get(slug); return { slug, name: r?.name?.trim() || p.name, label: catLabel.get(r?.cat ?? p.cat) ?? "", img: up.get(slug)?.[0]?.url ?? cutouts[slug]?.src ?? p.img }; }),
-    ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, label: catLabel.get(r.cat ?? "") ?? "", img: up.get(r.slug)?.[0]?.url })),
+    ...PRODUCTS.map((p) => { const slug = slugify(p.name), r = rows.get(slug); return { slug, name: r?.name?.trim() || p.name, label: catLabel.get(r?.cat ?? p.cat) ?? "", img: offerImageUrl(r?.cutout_path) ?? up.get(slug)?.[0]?.url ?? cutouts[slug]?.src ?? p.img }; }),
+    ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, label: catLabel.get(r.cat ?? "") ?? "", img: offerImageUrl(r.cutout_path) ?? up.get(r.slug)?.[0]?.url })),
   ];
   const list = [
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false, built: [...new Set([...(p.imgs ?? []), ...(p.img ? [p.img] : [])])] })),
@@ -138,7 +138,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       {cut && <img src={cut.src} alt={`${p.name} cut-out`} loading="lazy" />}
                       {g.slice(0, 3).map((s) => <img key={s} src={s} alt="" loading="lazy" />)}
                       {built.slice(0, 3).map((s) => <img key={s} src={s} alt={`${p.name} picture`} loading="lazy" />)}
-                      {mine.slice(0, 3).map((m) => <img key={m.id} src={m.url} alt="" loading="lazy" />)}
+                      {offerImageUrl(r?.cutout_path) ? <img src={offerImageUrl(r?.cutout_path)!} alt={`${p.name} cut-out`} loading="lazy" /> : mine.slice(0, 3).map((m) => <img key={m.id} src={m.url} alt="" loading="lazy" />)}
                       {!total && <span className="adm-muted">none</span>}
                     </div>
                     <details>

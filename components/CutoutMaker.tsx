@@ -40,8 +40,10 @@ export default function CutoutMaker({ slug, current, bg, photo }: { slug: string
     <div className="cutmk">
       <p className="adm-muted" style={{ margin: "6px 0" }}><b>Swimming picture (auto cut-out)</b>. Choose a photo with a plain background. Only the fish is kept.</p>
       {current && <p style={{ margin: "4px 0" }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={current} alt="Current cut-out" style={{ height: 56, background: `#0f3d2e url(${bg}) center/cover`, borderRadius: 8 }} /> <button type="button" className="danger sm" disabled={busy} onClick={remove}>Remove cut-out</button></p>}
-      {photo && <p style={{ margin: "4px 0" }}><button type="button" className="sec sm" disabled={busy} onClick={again}>Make the cut-out again from this product&apos;s photo</button></p>}
-      <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label={`Photo to cut out for ${slug}`} onChange={(e) => { const f = e.target.files?.[0]; if (f) { file.current = f; run(f, strength); } }} />
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "8px 0" }}>
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} aria-label={`Photo to cut out for ${slug}`} onChange={(e) => { const f = e.target.files?.[0]; if (f) { file.current = f; run(f, strength); } }} style={{ maxWidth: "100%" }} />
+        {photo && <><span className="adm-muted">or</span><button type="button" disabled={busy} onClick={again} style={{ width: "auto", whiteSpace: "nowrap", flex: "0 0 auto" }}>Use this product&apos;s photo</button></>}
+      </div>
       <label style={{ display: "block", marginTop: 6 }}>Strength {strength}<input type="range" min={10} max={100} value={strength} disabled={busy} onChange={(e) => setStrength(+e.target.value)} onPointerUp={() => file.current && run(file.current, strength)} onKeyUp={() => file.current && run(file.current, strength)} /></label>
       <label className="inl"><input type="checkbox" checked={left} onChange={(e) => setLeft(e.target.checked)} />This fish faces left</label>
       {prev && <div style={{ margin: "8px 0" }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={prev} alt="Cut-out preview" style={{ maxWidth: 260, width: "100%", background: `#0f3d2e url(${bg}) center/cover`, borderRadius: 10, padding: 8, transform: left ? "scaleX(-1)" : undefined }} /><br /><button type="button" disabled={busy} onClick={use}>Use this cut-out</button></div>}
