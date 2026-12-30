@@ -10,7 +10,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   { title: "Management", items: [["/admin", "Dashboard", "dash"], ["/admin/products", "Products", "box"], ["/admin/leads", "Leads", "leads"], ["/admin/reviews", "Reviews", "star"]] },
   { title: "Marketing", items: [["/admin/offers", "Offers", "tag"], ["/admin/reels", "Reels", "film"], ["/admin/updates", "Updates", "doc"], ["/admin/blog", "Blog", "pen"], ["/admin/insights", "Insights", "chart"]] },
   { title: "Website", items: [["/admin/pages", "Pages", "doc"], ["/admin/blocks", "Home text", "type"], ["/admin/collections", "New & Favourites", "star"], ["/admin/editor", "Theme editor", "palette"], ["/admin/hero", "Hero banner", "palette"], ["/admin/theme", "Theme", "palette"]] },
-  { title: "Administration", items: [["/admin/team", "Team", "team", true], ["/admin/settings", "Settings", "cog", true], ["/admin/account", "Account", "user"]] },
+  { title: "Administration", items: [["/admin/team", "Team", "team", true], ["/admin/activity", "Activity", "doc", true], ["/admin/settings", "Settings", "cog", true], ["/admin/account", "Account", "user"]] },
 ];
 const MODES: [AdmMode, string, string][] = [["light", "Light", "sun"], ["dark", "Dark", "moon"], ["system", "System", "auto"]];
 
