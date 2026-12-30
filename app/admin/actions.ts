@@ -201,6 +201,42 @@ export async function deleteOldActivity(f: FormData) {
   return back(R, `${count ?? 0} old entr${count === 1 ? "y" : "ies"} deleted`);
 }
 
+/** Delete, hide, show or restore many products at once. Delete is owner only: products you added are erased for good, built-in ones are marked deleted (Restore brings them back). Hide only takes a product off the website. */
+export async function bulkProducts(f: FormData) {
+  const op = str(f, "op", 8), R = "/admin/products" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
+  if (!["delete", "hide", "show", "restore"].includes(op)) return back(R, "Bad request", true);
+  const me = await requireAdmin(op === "delete" ? { owner: true } : undefined);
+  const slugs = [...new Set(f.getAll("slug").map((x) => String(x).slice(0, 80)))].filter((x) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)).slice(0, 300);
+  if (!slugs.length) return back(R, "Tick the products first", true);
+  const sb = userClient();
+  const { data: rows } = await sb.from("products").select("slug,is_custom,image_path").in("slug", slugs);
+  const have = new Map((rows ?? []).map((r) => [r.slug as string, r as { slug: string; is_custom: boolean; image_path: string | null }]));
+  let gone = 0, hidden = 0, shown = 0;
+  for (const slug of slugs) {
+    const r = have.get(slug);
+    if (!STATIC.has(slug) && !r?.is_custom) continue;
+    if (op === "delete" && r?.is_custom) {
+      await sb.from("products").delete().eq("slug", slug).eq("is_custom", true);
+      if (r.image_path) await sb.storage.from("product-images").remove([r.image_path]);
+      const { data: ph } = await sb.from("product_photos").select("path").eq("slug", slug);
+      if (ph?.length) { await sb.storage.from("product-images").remove(ph.map((x) => x.path)); await sb.from("product_photos").delete().eq("slug", slug); }
+      gone++; continue;
+    }
+    if (op === "delete" || op === "restore") {
+      // A built-in product can't be erased from the code, so it is marked deleted: off the website and out of this list until restored.
+      const { error } = await sb.from("products").upsert({ slug, deleted: op === "delete", published: op === "restore", updated_by: me.id }, { onConflict: "slug" });
+      if (!error) { if (op === "delete") gone++; else shown++; }
+      continue;
+    }
+    const pub = op === "show";
+    const { error } = await sb.from("products").upsert({ slug, published: pub, updated_by: me.id }, { onConflict: "slug" });
+    if (!error) { if (pub) shown++; else hidden++; }
+  }
+  revalidatePath("/"); revalidatePath("/admin/products");
+  const bits = [gone && `${gone} deleted`, hidden && `${hidden} hidden from the website`, shown && `${shown} shown on the website`].filter(Boolean);
+  return back(R, bits.length ? bits.join(", ") : "Nothing changed", !bits.length);
+}
+
 export async function saveLead(f: FormData) {
   await requireAdmin();
   const id = str(f, "id", 40), R = "/admin/leads" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");

@@ -13,9 +13,10 @@ import { loadGalleryAll, loadPhotos } from "@/lib/photos";
 import { allCategories } from "@/lib/admin/categories";
 import { cleanHidden } from "@/lib/content";
 import ProductSearchBox from "@/components/ProductSearchBox";
-import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
+import BulkBar from "@/components/BulkBar";
+import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
-type Row = { arrival_at?: string | null; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
+type Row = { deleted?: boolean; arrival_at?: string | null; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
@@ -41,7 +42,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const list = [
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false, built: [...new Set([...(p.imgs ?? []), ...(p.img ? [p.img] : [])])] })),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true, built: [] as string[] })),
-  ].filter((p) => (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
+  ].filter((p) => !rows.get(p.slug)?.deleted && (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
+  const gone = PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name })).filter((p) => rows.get(p.slug)?.deleted);
   const ret = new URLSearchParams({ ...(searchParams.q ? { q: searchParams.q } : {}), ...(cat ? { cat } : {}) }).toString();
 
   // What the public website will show for this product, so a price typed here can be checked at a glance.
@@ -100,6 +102,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
       </details>
       <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Pricing decides what visitors see: Ask price (no number), Fixed price (uses Price/Offer) or Options (Male/Female/Pair with their own prices). Untick Visible to hide a product.</p>
       <div className="adm-scroll">
+        <BulkBar action={bulkProducts} ret={ret} total={list.length} />
         <table className="adm-tbl">
           <thead><tr><th>Product</th><th>Photos</th><th>Pricing</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th>On website</th><th></th></tr></thead>
           <tbody>
@@ -110,7 +113,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
               const total = mine.length + g.length + (cut ? 1 : 0) + built.length;
               return (
                 <tr key={p.slug}>
-                  <td><input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename. Press Save to keep it." /><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
+                  <td><label className="inl bulk-pick"><input type="checkbox" form="bulk" name="slug" value={p.slug} aria-label={`Select ${p.name}`} />Select</label><br /><input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename. Press Save to keep it." /><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
                     <details><summary>Type and details</summary>
                       <label>Type</label><select form={fid} name="cat" defaultValue={r?.cat ?? p.cat}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
                       <label>Quantity choice on the website</label>
@@ -178,6 +181,16 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
           </tbody>
         </table>
       </div>
+      {gone.length > 0 && (
+        <details className="adm-card" style={{ marginTop: 16 }}>
+          <summary><b>Deleted products ({gone.length})</b> <span className="adm-muted">tick and bring them back</span></summary>
+          <form action={bulkProducts}>
+            <input type="hidden" name="ret" value={ret} />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px", margin: "10px 0" }}>{gone.map((p) => <label className="inl" key={p.slug}><input type="checkbox" name="slug" value={p.slug} />{p.name}</label>)}</div>
+            <button type="submit" name="op" value="restore">Bring back selected</button>
+          </form>
+        </details>
+      )}
       {list.some((p) => p.custom) && (
         <form action={deleteCustomProduct} className="adm-card" style={{ marginTop: 16 }}>
           <b>Delete a product you added</b> <span className="adm-muted">(owner only)</span><br />
