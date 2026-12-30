@@ -283,7 +283,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const colAvail = (p: Product) => p.avail !== "out_of_stock" && p.avail !== "coming_soon";
   const favList = colCfg.favs.on ? colCfg.favs.slugs.map((sl) => products.find((p) => (p.slug ?? slugify(p.name)) === sl)).filter((p): p is Product => !!p && colAvail(p)).slice(0, colCfg.favs.limit) : [];
   const favKeys = new Set(favList.map((p) => p.slug ?? slugify(p.name)));
-  const newList = colCfg.arrivals.on ? products.filter((p) => p.added && isFish(p) && colAvail(p) && !favKeys.has(p.slug ?? slugify(p.name))).sort((a, b) => (b.added! > a.added! ? 1 : -1)).slice(0, colCfg.arrivals.limit) : [];
+  const newList = colCfg.arrivals.on ? products.filter((p) => p.arrivalAt && isFish(p) && colAvail(p) && !favKeys.has(p.slug ?? slugify(p.name))).sort((a, b) => (b.arrivalAt! > a.arrivalAt! ? 1 : -1)).slice(0, colCfg.arrivals.limit) : [];
   const productCard = (p: Product, flag: string) => (
             <article className="card" key={(p.slug ?? p.name) + flag}>
               <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${settings.cardBg || tankList[0].src})` } as React.CSSProperties) : undefined}>
