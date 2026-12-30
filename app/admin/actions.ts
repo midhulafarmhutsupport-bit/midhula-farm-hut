@@ -62,7 +62,7 @@ export async function saveProduct(f: FormData) {
   const slug = str(f, "slug", 80);
   const back_ = "/admin/products" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
   const sb = userClient();
-  const { data: existing } = await sb.from("products").select("slug,is_custom").eq("slug", slug).maybeSingle();
+  const { data: existing } = await sb.from("products").select("slug,is_custom,arrival_at").eq("slug", slug).maybeSingle();
   if (!STATIC.has(slug) && !existing?.is_custom) return back(back_, "Unknown product", true);
   const price = money(f, "price"), offer = money(f, "offer_price"), stock = whole(f, "stock");
   if ([price, offer, stock].some((v) => typeof v === "number" && Number.isNaN(v))) return back(back_, "Enter valid numbers", true);
@@ -92,6 +92,7 @@ export async function saveProduct(f: FormData) {
     ...(f.has("description") ? { description: str(f, "description", 1000) || null } : {}),
     ...(f.has("brand") ? { brand: str(f, "brand", 60) || null } : {}),
     ...(f.has("card_only_f") ? { card_only: f.get("card_only") === "on" } : {}),
+    ...(f.has("arrival_f") ? { arrival_at: f.get("new_arrival") === "on" ? (existing as { arrival_at?: string | null } | null)?.arrival_at ?? new Date().toISOString() : null } : {}),
     ...(f.has("pack_size") ? { pack_size: str(f, "pack_size", 40) || null } : {}),
     ...(f.has("specs") ? { specs: str(f, "specs", 800) || null } : {}),
     published: f.get("published") === "on", show_price: f.get("show_price") === "on" ? null : false, updated_by: me.id,
@@ -130,6 +131,7 @@ export async function addProduct(f: FormData) {
   if ([price, stock].some((v) => typeof v === "number" && Number.isNaN(v))) return back(R, "Enter valid numbers", true);
   const { error } = await userClient().from("products").insert({
     slug, is_custom: true, name, cat, price, pricing_mode: price ? "fixed" : "ask", stock, description: str(f, "description", 1000) || null, brand: str(f, "brand", 60) || null, card_only: f.get("card_only") === "on", pack_size: str(f, "pack_size", 40) || null, specs: str(f, "specs", 800) || null,
+    arrival_at: f.get("new_arrival") === "on" ? new Date().toISOString() : null,
     availability: "in_stock", published: true, updated_by: me.id,
   });
   if (error) return back(R, error.code === "23505" ? "That product already exists" : "Could not add", true);
