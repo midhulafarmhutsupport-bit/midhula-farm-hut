@@ -94,7 +94,8 @@ const darkPic = (p: Product) => /^\/(food|accessories)\//.test(p.img ?? "");
 function Pic({ p, photos, eager }: { p: Product; photos: Record<string, Photo>; eager?: boolean }) {
   const ph = photos[p.slug ?? slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
   // eslint-disable-next-line @next/next/no-img-element
-  if (p.img) return <img src={p.img} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" />;
+  // when the admin made a cut-out for this fish it is shown on the card (no black photo background); the photo stays in the gallery
+  if (p.img && !p.cutout) return <img src={p.img} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" />;
   return ph ? <img src={ph.src} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
 }
 
