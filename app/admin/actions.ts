@@ -185,6 +185,37 @@ export async function deleteCustomProduct(f: FormData) {
   return back("/admin/products", "Deleted");
 }
 
+/** Delete, hide or show many products at once. Products you added are deleted for good (owner only); the built-in ones
+ *  can never be erased from the code, so "delete" removes them from the website (hidden, and Visible brings them back). */
+export async function bulkProducts(f: FormData) {
+  const op = str(f, "op", 8), R = "/admin/products" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");
+  if (!["delete", "hide", "show"].includes(op)) return back(R, "Bad request", true);
+  const me = await requireAdmin(op === "delete" ? { owner: true } : undefined);
+  const slugs = [...new Set(f.getAll("slug").map((x) => String(x).slice(0, 80)))].filter((x) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)).slice(0, 300);
+  if (!slugs.length) return back(R, "Tick the products first", true);
+  const sb = userClient();
+  const { data: rows } = await sb.from("products").select("slug,is_custom,image_path").in("slug", slugs);
+  const have = new Map((rows ?? []).map((r) => [r.slug as string, r as { slug: string; is_custom: boolean; image_path: string | null }]));
+  let gone = 0, hidden = 0, shown = 0;
+  for (const slug of slugs) {
+    const r = have.get(slug);
+    if (!STATIC.has(slug) && !r?.is_custom) continue;
+    if (op === "delete" && r?.is_custom) {
+      await sb.from("products").delete().eq("slug", slug).eq("is_custom", true);
+      if (r.image_path) await sb.storage.from("product-images").remove([r.image_path]);
+      const { data: ph } = await sb.from("product_photos").select("path").eq("slug", slug);
+      if (ph?.length) { await sb.storage.from("product-images").remove(ph.map((x) => x.path)); await sb.from("product_photos").delete().eq("slug", slug); }
+      gone++; continue;
+    }
+    const pub = op === "show";
+    const { error } = await sb.from("products").upsert({ slug, published: pub, updated_by: me.id }, { onConflict: "slug" });
+    if (!error) { if (pub) shown++; else hidden++; }
+  }
+  revalidatePath("/"); revalidatePath("/admin/products");
+  const bits = [gone && `${gone} deleted`, hidden && `${hidden} hidden from the website`, shown && `${shown} shown on the website`].filter(Boolean);
+  return back(R, bits.length ? bits.join(", ") : "Nothing changed", !bits.length);
+}
+
 export async function saveLead(f: FormData) {
   await requireAdmin();
   const id = str(f, "id", 40), R = "/admin/leads" + (str(f, "ret", 100) ? "?" + str(f, "ret", 100) : "");

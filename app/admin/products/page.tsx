@@ -13,7 +13,8 @@ import { loadGalleryAll, loadPhotos } from "@/lib/photos";
 import { allCategories } from "@/lib/admin/categories";
 import { cleanHidden } from "@/lib/content";
 import ProductSearchBox from "@/components/ProductSearchBox";
-import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
+import BulkBar from "@/components/BulkBar";
+import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
 type Row = { cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
@@ -100,6 +101,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
       </details>
       <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Pricing decides what visitors see: Ask price (no number), Fixed price (uses Price/Offer) or Options (Male/Female/Pair with their own prices). Untick Visible to hide a product.</p>
       <div className="adm-scroll">
+        <BulkBar action={bulkProducts} ret={ret} total={list.length} />
         <table className="adm-tbl">
           <thead><tr><th>Product</th><th>Photos</th><th>Pricing</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th>On website</th><th></th></tr></thead>
           <tbody>
@@ -110,7 +112,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
               const total = mine.length + g.length + (cut ? 1 : 0) + built.length;
               return (
                 <tr key={p.slug}>
-                  <td><input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename. Press Save to keep it." /><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
+                  <td><label className="inl bulk-pick"><input type="checkbox" form="bulk" name="slug" value={p.slug} aria-label={`Select ${p.name}`} />Select</label><br /><input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename. Press Save to keep it." /><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
                     <details><summary>Type and details</summary>
                       <label>Type</label><select form={fid} name="cat" defaultValue={r?.cat ?? p.cat}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
                       <label>Quantity choice on the website</label>
