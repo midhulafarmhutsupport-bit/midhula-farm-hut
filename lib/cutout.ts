@@ -14,19 +14,24 @@ export async function autoCutout(file: File | Blob, strength = 50): Promise<CutR
   // 1. background colour = median of the outer ring
   const ring: number[][] = [], t = Math.max(2, Math.round(Math.min(W, H) * 0.02));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < t || y < t || x >= W - t || y >= H - t) { const i = (y * W + x) * 4; ring.push([d[i], d[i + 1], d[i + 2]]); }
-  const med = [0, 1, 2].map((ch) => { const a = ring.map((p) => p[ch]).sort((m, n) => m - n); return a[a.length >> 1]; });
+  const stats = (px: number[][]) => {
+    const m = [0, 1, 2].map((ch) => { const a = px.map((p) => p[ch]).sort((u, v) => u - v); return a[a.length >> 1]; });
+    let dv = 0; for (const p of px) dv += Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]);
+    return { m, dv: dv / px.length };
+  };
+  const first = stats(ring); let med = first.m, dev = first.dv;
   const dist = (i: number) => Math.hypot(d[i] - med[0], d[i + 1] - med[1], d[i + 2] - med[2]);
-  let dev = 0; for (const p of ring) dev += Math.hypot(p[0] - med[0], p[1] - med[1], p[2] - med[2]); dev /= ring.length;
   if (dev > 45) return { ok: false, reason: "The background is not plain enough. Use a photo against one plain colour, or ask us to make the cut-out." };
-  // 2. flood from the edge through pixels close to the background colour
-  const tol = 18 + strength * 0.9 + dev * 1.2; // strength 0..100
   const bg = new Uint8Array(W * H), stack: number[] = [];
-  const push = (x: number, y: number) => { const p = y * W + x; if (!bg[p] && dist(p * 4) < tol) { bg[p] = 1; stack.push(p); } };
-  for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); } for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
-  while (stack.length) { const p = stack.pop()!, x = p % W, y = (p / W) | 0; if (x > 0) push(x - 1, y); if (x < W - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < H - 1) push(x, y + 1); }
+  // 2. flood from the seeds through pixels close to the background colour
+  const removeBg = (seeds: number[]) => {
+    const tol = 18 + strength * 0.9 + dev * 1.2; // strength 0..100
+    const push = (p: number) => { if (!bg[p] && dist(p * 4) < tol) { bg[p] = 1; stack.push(p); } };
+    for (const p of seeds) push(p);
+    while (stack.length) { const p = stack.pop()!, x = p % W, y = (p / W) | 0; if (x > 0) push(p - 1); if (x < W - 1) push(p + 1); if (y > 0) push(p - W); if (y < H - 1) push(p + W); }
   // 2b. background trapped between legs, feelers or several animals: it is not connected to the edge, so also remove every
   // sizeable patch that is clearly the background colour (stricter limit, so the animal itself is safe), then eat the 1px halo.
-  { const tight = tol * 0.5, minPocket = Math.max(40, Math.round(W * H * 0.0001)), big = Math.max(400, Math.round(W * H * 0.004)), seen = new Uint8Array(W * H);
+    const tight = tol * 0.5, minPocket = Math.max(40, Math.round(W * H * 0.0001)), big = Math.max(400, Math.round(W * H * 0.004)), seen = new Uint8Array(W * H);
     for (let s = 0; s < W * H; s++) {
       if (bg[s] || seen[s] || dist(s * 4) >= tight) continue;
       const comp: number[] = []; stack.push(s); seen[s] = 1;
@@ -42,7 +47,26 @@ export async function autoCutout(file: File | Blob, strength = 50): Promise<CutR
     }
     const halo: number[] = [];
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (bg[p]) continue; if ((bg[p - 1] || bg[p + 1] || bg[p - W] || bg[p + W]) && dist(p * 4) < tol * 1.25) halo.push(p); }
-    for (const p of halo) bg[p] = 1; }
+    for (const p of halo) bg[p] = 1;
+  };
+  const edge: number[] = [];
+  for (let x = 0; x < W; x++) edge.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) edge.push(y * W, y * W + W - 1);
+  removeBg(edge);
+  // 2c. Some pictures have a plain frame around a different plain colour (a pale border round a black photo, say). When what
+  // is left is still enclosed by one plain colour of its own along its outline, remove that colour too (up to twice).
+  for (let pass = 0; pass < 2; pass++) {
+    let bx0 = W, by0 = H, bx1 = -1, by1 = -1;
+    for (let p = 0; p < W * H; p++) if (!bg[p]) { const x = p % W, y = (p / W) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+    if (bx1 - bx0 < W * 0.2 || by1 - by0 < H * 0.2) break;
+    const tt = Math.max(2, Math.round(Math.min(bx1 - bx0, by1 - by0) * 0.02)), seeds: number[] = [], px: number[][] = [];
+    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const p = y * W + x; if (bg[p]) continue; if (x < bx0 + tt || x > bx1 - tt || y < by0 + tt || y > by1 - tt) { seeds.push(p); px.push([d[p * 4], d[p * 4 + 1], d[p * 4 + 2]]); } }
+    // a real enclosing frame fills most of the outline band; a fish only touches it at a few points
+    const band = 2 * tt * ((bx1 - bx0 + 1) + (by1 - by0 + 1)) - 4 * tt * tt;
+    if (px.length < 40 || px.length < band * 0.6) break;
+    const st = stats(px);
+    if (st.dv > 22 || Math.hypot(st.m[0] - med[0], st.m[1] - med[1], st.m[2] - med[2]) < 40) break;
+    med = st.m; dev = st.dv; removeBg(seeds);
+  }
   // 3. biggest connected foreground shape (holes stay filled because only edge-connected background is removed)
   const lab = new Int32Array(W * H); let best = 0, bestN = 0, n = 0;
   for (let s = 0; s < W * H; s++) {
