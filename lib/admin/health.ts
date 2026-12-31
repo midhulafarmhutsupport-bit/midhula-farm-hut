@@ -7,7 +7,7 @@ export function productHealth(rows: R[], photoSlugs: Set<string>) {
   const by = new Map(rows.map((r) => [r.slug, r])), cuts = loadPhotos();
   const out = { cutout: [] as string[], photo: [] as string[], hidden: [] as string[] };
   const all = [
-    ...PRODUCTS.map((p) => ({ slug: slugify(p.name), builtIn: !!(p.img || p.imgs?.length) })),
+    ...PRODUCTS.filter((p) => !p.mix).map((p) => ({ slug: slugify(p.name), builtIn: !!(p.img || p.imgs?.length) })), // a mix shows its own fish, so it never needs a picture
     ...rows.filter((r) => r.is_custom).map((r) => ({ slug: r.slug, builtIn: false })),
   ];
   for (const { slug, builtIn } of all) {
