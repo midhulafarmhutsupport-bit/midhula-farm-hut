@@ -694,6 +694,19 @@ export async function setOffersActive(ids: string[], on: boolean): Promise<{ ok:
   revalidatePath("/");
   return { ok: true };
 }
+/** Saves the order of the offers: the list is in the order they should show (1st, 2nd, 3rd...). Each entry also says if it is in the "Put first" group. */
+export async function reorderOffers(order: { id: string; pinned: boolean }[]): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const list = (Array.isArray(order) ? order : []).filter((x) => x && UUID.test(String(x.id))).slice(0, 200);
+  if (!list.length) return { ok: false, error: "Nothing to save" };
+  const sb = userClient();
+  for (let i = 0; i < list.length; i++) {
+    const { error } = await sb.from("offers").update({ sort_order: i, pinned: !!list[i].pinned }).eq("id", list[i].id);
+    if (error) return { ok: false, error: "Could not save the order" };
+  }
+  revalidatePath("/"); revalidatePath("/offers");
+  return { ok: true };
+}
 export async function deleteOffers(ids: string[]): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
   const list = (Array.isArray(ids) ? ids : []).filter((x) => UUID.test(x)).slice(0, 200);

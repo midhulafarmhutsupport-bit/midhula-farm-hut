@@ -430,3 +430,4 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 
 .adm td:first-child{min-width:190px}
 .adm .pn-edit{min-width:170px}
+.adm-ord { display: inline-flex; align-items: center; gap: 4px; }

@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function Offers(props: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const searchParams = await props.searchParams;
   const me = await requireAdmin();
-  const { data } = await userClient().from("offers").select("*").order("created_at", { ascending: false });
+  const { data } = await userClient().from("offers").select("*").order("pinned", { ascending: false }).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
   const rows = (data ?? []) as OfferRow[];
   const [{ products, settings, categories }, { data: st }] = await Promise.all([getContent(), userClient().from("settings").select("ticker_style,live_style").eq("id", 1).maybeSingle()]);
   const cutouts = loadPhotos(), lab = new Map(categories.map((c) => [c.key, c.label]));

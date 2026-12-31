@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
-import { deleteOffers, setOffersActive } from "@/app/admin/actions";
+import { deleteOffers, reorderOffers, setOffersActive } from "@/app/admin/actions";
 import { offerImageUrl, type OfferRow } from "@/lib/offerTypes";
 import OfferForm from "./OfferForm";
 import type { FishOpt } from "./FishPicker";
@@ -32,6 +32,15 @@ export default function OfferManager({ initial, fish }: { initial: OfferRow[]; f
     setRows(rows.map((o) => (s.has(o.id) ? { ...o, active: on } : o))); setMsg(on ? "Switched ON." : "Switched OFF.");
     start(async () => { try { const r = await setOffersActive(ids, on); if (!r.ok) { setRows(keep); setMsg(r.error ?? "Could not save. Nothing changed."); } } catch { setRows(keep); setMsg("Could not save. Please reload and sign in again."); } });
   }
+  function move(id: string, dir: -1 | 1) {
+    const i = rows.findIndex((o) => o.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= rows.length) return;
+    const keep = rows, next = [...rows], moved = { ...next[i], pinned: next[j].pinned };
+    next[i] = next[j]; next[j] = moved;
+    const out = next.map((o, k) => ({ ...o, sort_order: k }));
+    setRows(out); setMsg("Order saved.");
+    start(async () => { try { const r = await reorderOffers(out.map((o) => ({ id: o.id, pinned: !!o.pinned }))); if (!r.ok) { setRows(keep); setMsg(r.error ?? "Could not save the order."); } } catch { setRows(keep); setMsg("Could not save. Please reload and sign in again."); } });
+  }
   const ids = [...sel];
   return (
     <div>
@@ -61,6 +70,11 @@ export default function OfferManager({ initial, fish }: { initial: OfferRow[]; f
             <summary>
               <input type="checkbox" checked={sel.has(o.id)} onClick={(e) => e.stopPropagation()} onChange={() => toggle(o.id)} aria-label={`Select ${o.title}`} />
               {img ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={img} alt="" width={44} height={44} style={{ objectFit: "cover", borderRadius: 8 }} /> : <span className="adm-ph" aria-hidden="true" />}
+              {filter === "ALL" && <span className="adm-ord" onClick={(e) => e.stopPropagation()}>
+                <b title="Place on the website (live offers only)">{st === "LIVE" ? "#" + (rows.filter((x) => stateOf(x, d) === "LIVE").indexOf(o) + 1) : "–"}</b>
+                <button type="button" className="sec sm" disabled={rows.indexOf(o) === 0} onClick={(e) => { e.preventDefault(); move(o.id, -1); }} aria-label={`Move ${o.title} up`}>&uarr;</button>
+                <button type="button" className="sec sm" disabled={rows.indexOf(o) === rows.length - 1} onClick={(e) => { e.preventDefault(); move(o.id, 1); }} aria-label={`Move ${o.title} down`}>&darr;</button>
+              </span>}
               <b className="adm-t">{o.title}</b>
               <span className={"adm-pill" + (st === "LIVE" ? "" : " adm-off")}>{st === "SOON" ? "Scheduled · starts " + o.starts_on : st === "OFF" ? "Paused" : st === "ENDED" ? "Expired" : st === "DRAFT" ? "Draft" : "Live"}</span>
               {o.price_label && <small>{o.price_label}</small>}
