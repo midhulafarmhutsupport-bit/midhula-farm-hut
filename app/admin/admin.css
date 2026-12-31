@@ -496,3 +496,9 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .pc-save{display:flex;align-items:center;justify-content:flex-end;gap:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
 .pc-dirty{color:var(--accent);font-weight:600}
 @media (max-width:640px){.pc-h{grid-template-columns:auto 48px minmax(0,1fr)}.pc-thumb{width:48px;height:48px}.pc-site{grid-column:1/-1;text-align:left;display:flex;gap:8px;align-items:baseline}.pc-save{position:sticky;bottom:0;background:var(--card);padding-bottom:6px}}
+
+.mixp{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--sec)}
+.mixp-h{display:grid;gap:2px}.mixp-h small{font-size:12.5px}
+.mixp-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 12px;max-height:220px;overflow:auto;padding:4px}
+.mixp-l label{margin:0}
+.adm .mixp-l label[hidden]{display:none}

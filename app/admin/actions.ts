@@ -57,6 +57,11 @@ export async function logout() {
   redirect("/admin/login");
 }
 
+/** The fish ticked for a mixed pack: valid slugs only, no repeats, never the pack itself, at most 12. Null when none. */
+function mixSlugs(f: FormData, self: string): string[] | null {
+  const l = [...new Set(f.getAll("mix").map((x) => String(x)).filter((x) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x) && x.length <= 80 && x !== self))].slice(0, 12);
+  return l.length ? l : null;
+}
 export async function saveProduct(f: FormData) {
   const me = await requireAdmin();
   const slug = str(f, "slug", 80);
@@ -94,6 +99,7 @@ export async function saveProduct(f: FormData) {
     ...(f.has("brand") ? { brand: str(f, "brand", 60) || null } : {}),
     ...(f.has("card_only_f") ? { card_only: f.get("card_only") === "on" } : {}),
     ...(f.has("arrival_f") ? { arrival_at: f.get("new_arrival") === "on" ? (existing as { arrival_at?: string | null } | null)?.arrival_at ?? new Date().toISOString() : null } : {}),
+    ...(f.has("mix_f") ? { mix_slugs: mixSlugs(f, slug) } : {}),
     ...(f.has("pack_size") ? { pack_size: str(f, "pack_size", 40) || null } : {}),
     ...(f.has("specs") ? { specs: str(f, "specs", 800) || null } : {}),
     published: f.get("published") === "on", show_price: f.get("show_price") === "on" ? null : false, updated_by: me.id,

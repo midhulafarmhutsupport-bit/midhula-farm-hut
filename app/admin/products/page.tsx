@@ -15,11 +15,12 @@ import { cleanHidden } from "@/lib/content";
 import ProductSearchBox from "@/components/ProductSearchBox";
 import BulkBar from "@/components/BulkBar";
 import ProductSaveBar from "@/components/ProductSaveBar";
+import MixPicker from "@/components/MixPicker";
 import { productHealth } from "@/lib/admin/health";
 import { cleanCollections } from "@/lib/homeCollections";
 import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
-type Row = { seo_title?: string | null; seo_description?: string | null; deleted?: boolean; arrival_at?: string | null; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
+type Row = { seo_title?: string | null; seo_description?: string | null; deleted?: boolean; arrival_at?: string | null; mix_slugs?: string[] | null; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
 export default async function Products(props: { searchParams: Promise<{ need?: string; q?: string; cat?: string; ok?: string; err?: string }> }) {
@@ -50,6 +51,10 @@ export default async function Products(props: { searchParams: Promise<{ need?: s
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, mix: p.mix, custom: false, built: [...new Set([...(p.imgs ?? []), ...(p.img ? [p.img] : [])])] })),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, mix: undefined as string[] | undefined, custom: true, built: [] as string[] })),
   ].filter((p) => !rows.get(p.slug)?.deleted && (!needSet || needSet.has(p.slug)) && (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
+  const fishOpts = [
+    ...PRODUCTS.filter((p) => kindOf(p.cat) === "fish" && !p.mix && !rows.get(slugify(p.name))?.deleted).map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name })),
+    ...[...rows.values()].filter((r) => r.is_custom && !r.deleted && !r.mix_slugs?.length && r.name && kindOf(r.cat ?? "") === "fish").map((r) => ({ slug: r.slug, name: r.name! })),
+  ].sort((a, b) => a.name.localeCompare(b.name));
   const gone = PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name })).filter((p) => rows.get(p.slug)?.deleted);
   const ret = new URLSearchParams({ ...(searchParams.q ? { q: searchParams.q } : {}), ...(cat ? { cat } : {}) }).toString();
 
@@ -120,7 +125,9 @@ export default async function Products(props: { searchParams: Promise<{ need?: s
           const mine = up.get(p.slug) ?? [], hid = hidden[p.slug] ?? [], cut = cutouts[p.slug] && !hid.includes(cutouts[p.slug].src) ? cutouts[p.slug] : undefined, g = (gal[p.slug] ?? []).filter((x) => !hid.includes(x));
           const built = mine.length ? [] : p.built.filter((x) => !hid.includes(x));
           const total = mine.length + g.length + (cut ? 1 : 0) + built.length;
-          const cutUrl = offerImageUrl(r?.cutout_path) ?? cut?.src, thumb = cutUrl ?? mine[0]?.url ?? g[0] ?? built[0] ?? (p.mix ? cutouts[slugify(p.mix[0])]?.src : undefined);
+          const mixSl = r?.mix_slugs?.length ? r.mix_slugs : p.mix?.map(slugify);
+          const mixN = mixSl?.length ?? 0;
+          const cutUrl = offerImageUrl(r?.cutout_path) ?? cut?.src, thumb = cutUrl ?? mine[0]?.url ?? g[0] ?? built[0] ?? (mixSl ? cutouts[mixSl[0]]?.src : undefined);
           const fish = kindOf(r?.cat ?? p.cat) === "fish";
           return (
             <article className="pc" key={p.slug}>
@@ -130,7 +137,7 @@ export default async function Products(props: { searchParams: Promise<{ need?: s
                 <span className="pc-thumb">{thumb ? <img src={thumb} alt="" loading="lazy" /> : <i>no photo</i>}</span>
                 <div className="pc-name">
                   <input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename" />
-                  <small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"} · {p.mix && !total ? ` · shows the pictures of its ${p.mix.length} fish automatically` : <>{total} photo{total === 1 ? "" : "s"}{fish && !cutUrl ? " · no swimming picture" : ""}</>}</small>
+                  <small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"} · {mixN && !total ? ` · shows the pictures of its ${mixN} fish automatically` : <>{total} photo{total === 1 ? "" : "s"}{fish && !cutUrl ? " · no swimming picture" : ""}</>}</small>
                 </div>
                 <div className="pc-site"><small>On website</small>{onSite(r, p.base)}</div>
               </header>
@@ -178,6 +185,7 @@ export default async function Products(props: { searchParams: Promise<{ need?: s
                       <label>Description</label><textarea form={fid} name="description" defaultValue={r?.description ?? ""} maxLength={1000} rows={3} />
                       {kindOf(r?.cat ?? p.cat) === "food" && <><label>Brand</label><input form={fid} name="brand" defaultValue={r?.brand ?? ""} maxLength={60} /><label>Pack size</label><input form={fid} name="pack_size" defaultValue={r?.pack_size ?? ""} maxLength={40} /></>}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="arrival_f" value="1" /><input type="checkbox" form={fid} name="new_arrival" defaultChecked={!!r?.arrival_at} /> Show in New Arrivals on the home page</label>}
+                      {fish && <MixPicker form={fid} options={fishOpts.filter((o) => o.slug !== p.slug)} selected={mixSl ?? []} />}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="fav_f" value="1" /><input type="checkbox" form={fid} name="fav" defaultChecked={favSet.has(p.slug)} /> Show in Customer Favourites on the home page</label>}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="card_only_f" value="1" /><input type="checkbox" form={fid} name="card_only" defaultChecked={!!r?.card_only} /> Show as a product card only (not in the aquarium)</label>}
                       {kindOf(r?.cat ?? p.cat) !== "food" && <><label>Size (shown on the card)</label><SizeField form={fid} initial={r?.pack_size ?? ""} label={`${p.name} size`} /><small className="adm-muted">Type any number, for example 2.5 inch. Leave the number empty to show no size.</small></>}

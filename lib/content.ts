@@ -19,7 +19,7 @@ type Row = {
   slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null;
   cutout_path?: string | null; cutout_left?: boolean | null;
   show_price: boolean | null; pricing_mode?: string | null; sold_as?: string | null; qty_options?: unknown; qty_custom?: boolean | null; variants?: unknown; stock: number | null; availability: Avail; published: boolean; description: string | null;
-  image_path: string | null; card_only?: boolean | null; created_at?: string | null; arrival_at?: string | null; seo_title?: string | null; seo_description?: string | null; sort_order: number; brand?: string | null; pack_size?: string | null; specs?: string | null;
+  image_path: string | null; card_only?: boolean | null; created_at?: string | null; arrival_at?: string | null; mix_slugs?: string[] | null; seo_title?: string | null; seo_description?: string | null; sort_order: number; brand?: string | null; pack_size?: string | null; specs?: string | null;
 };
 type SRow = { headings?: unknown; home_collections?: unknown; ticker_style?: unknown; theme?: unknown; whatsapp: string; message_template: string; order_button_text: string; show_prices: boolean; enquiry_only: boolean; floating_whatsapp: boolean; announcement: string | null; show_reels?: boolean; show_reviews?: boolean; show_follow?: boolean; show_how?: boolean; show_ticker?: boolean; show_offers?: boolean; youtube_url?: string | null; show_blog?: boolean; live_style?: unknown; social?: unknown; aquarium?: unknown; hero?: unknown; page_sections?: unknown; tank_bg?: string | null; card_bg?: string | null; tank_bg_cards?: boolean | null; hidden_media?: unknown; tank_bgs?: unknown };
 
@@ -54,6 +54,13 @@ export async function getContent(): Promise<Content> {
     for (const r of custom) {
       const like = PRODUCTS.find((p) => p.cat === r.cat);
       out.push(apply({ name: r.name!, cat: r.cat!, art: like ? like.art : DEFAULT_ART, slug: r.slug }, r));
+    }
+    // a mixed pack: the fish the owner ticked decide which pictures it shows (a mix of its own overrides a built-in one)
+    for (let i = 0; i < out.length; i++) {
+      const ms = rows.get(out[i].slug!)?.mix_slugs;
+      if (!Array.isArray(ms) || !ms.length) continue;
+      const names = ms.map((sl) => out.find((x) => x.slug === sl && !x.mix))?.map((x) => x?.name).filter((x): x is string => !!x);
+      if (names.length) out[i] = { ...out[i], mix: names };
     }
     const photoMap = new Map<string, string[]>();
     for (const r of (ph.data ?? []) as { slug: string; path: string }[]) { const u = imageUrl(r.path); if (u) photoMap.set(r.slug, [...(photoMap.get(r.slug) ?? []), u]); }
