@@ -449,7 +449,7 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .cm-stage canvas{display:block;width:100%;height:auto}
 .cm-ghost{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .15s}
 .cm-ghost[data-on=true]{opacity:.3}
-.cm-work{position:relative;cursor:none;touch-action:none}
+.cm-work{position:relative;cursor:crosshair;touch-action:none}
 .cm-ring{position:absolute;left:0;top:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none;opacity:0}
 .cm-hint{margin:0;font-size:13px}
 .cm-more summary{cursor:pointer;font-size:13px;color:var(--muted,inherit)}
@@ -458,3 +458,7 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .adm .cm-seg button{padding:0 12px}
 .adm .cm-bar .sm{background:var(--card);color:inherit;border-color:var(--line);padding:0 12px}
 .adm .cm-bar{gap:8px}
+.cm-zoom{display:flex;align-items:center;gap:8px;font-size:13px}.adm .cm-zoom input{flex:1;max-width:200px;margin:0}.adm .cm-zoom .sm{background:var(--card);color:inherit;border-color:var(--line);padding:0;width:34px}.cm-zoom span{min-width:42px;color:var(--muted,inherit)}
+.cm-view{overflow:auto;max-height:min(62vh,520px);border-radius:12px;overscroll-behavior:contain}
+.cm-stage{border-radius:0;min-width:100%}
+.cm-view[data-move=true]{cursor:grab}.cm-view[data-move=true] .cm-work{cursor:grab;touch-action:none}

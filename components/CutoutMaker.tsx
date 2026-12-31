@@ -13,10 +13,11 @@ type Variant = { id: "auto" | "dark"; label: string; r: Ok };
 export default function CutoutMaker({ slug, current, bg, photo }: { slug: string; current?: string | null; bg: string; photo?: string | null }) {
   const router = useRouter(), file = useRef<File | null>(null);
   const work = useRef<HTMLCanvasElement>(null), ghost = useRef<HTMLCanvasElement>(null), ring = useRef<HTMLSpanElement>(null);
+  const view = useRef<HTMLDivElement>(null), pan = useRef<{ x: number; y: number; sl: number; st: number } | null>(null);
   const undo = useRef<ImageData[]>([]), last = useRef<{ x: number; y: number } | null>(null);
   const [vars, setVars] = useState<Variant[]>([]), [pick, setPick] = useState<"auto" | "dark">("auto");
   const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [left, setLeft] = useState(false), [strength, setStrength] = useState(50);
-  const [mode, setMode] = useState<"erase" | "restore">("erase"), [size, setSize] = useState(28), [edited, setEdited] = useState(false), [steps, setSteps] = useState(0);
+  const [mode, setMode] = useState<"erase" | "restore" | "move">("erase"), [zoom, setZoom] = useState(1), [size, setSize] = useState(28), [edited, setEdited] = useState(false), [steps, setSteps] = useState(0);
   const cur = vars.find((v) => v.id === pick) ?? vars[0];
 
   // draw the chosen variant on the editing canvases
@@ -26,8 +27,15 @@ export default function CutoutMaker({ slug, current, bg, photo }: { slug: string
     for (const c of [work.current, ghost.current]) { c.width = cut.width; c.height = cut.height; }
     work.current.getContext("2d")!.drawImage(cut, 0, 0);
     ghost.current.getContext("2d")!.drawImage(orig, 0, 0);
-    undo.current = []; setSteps(0); setEdited(false);
+    undo.current = []; setSteps(0); setEdited(false); setZoom(1);
   }, [cur]);
+  function zoomTo(z: number) {
+    const v = view.current; z = Math.min(8, Math.max(1, z));
+    if (!v) return setZoom(z);
+    const fx = (v.scrollLeft + v.clientWidth / 2) / v.scrollWidth, fy = (v.scrollTop + v.clientHeight / 2) / v.scrollHeight;
+    setZoom(z);
+    requestAnimationFrame(() => { v.scrollLeft = fx * v.scrollWidth - v.clientWidth / 2; v.scrollTop = fy * v.scrollHeight - v.clientHeight / 2; });
+  }
 
   async function run(f: File, s: number) {
     setBusy(true); setMsg("Cutting out the fish…");
@@ -79,17 +87,19 @@ export default function CutoutMaker({ slug, current, bg, photo }: { slug: string
   const radius = (k: number) => (size / 2) * k;
   function down(e: React.PointerEvent<HTMLCanvasElement>) {
     if (!cur || busy) return;
+    if (mode === "move") { const v = view.current!; pan.current = { x: e.clientX, y: e.clientY, sl: v.scrollLeft, st: v.scrollTop }; e.currentTarget.setPointerCapture(e.pointerId); return; }
     e.currentTarget.setPointerCapture(e.pointerId);
     const c = work.current!; undo.current.push(c.getContext("2d")!.getImageData(0, 0, c.width, c.height)); if (undo.current.length > 12) undo.current.shift();
     setSteps(undo.current.length); setEdited(true);
     const p = pos(e); last.current = null; stroke(p.x, p.y, radius(p.k));
   }
   function move(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (mode === "move") { const q = pan.current, v = view.current; if (q && v && e.buttons) { v.scrollLeft = q.sl - (e.clientX - q.x); v.scrollTop = q.st - (e.clientY - q.y); } return; }
     const p = pos(e);
     if (ring.current) { ring.current.style.transform = `translate(${p.rx - size / 2}px,${p.ry - size / 2}px)`; ring.current.style.opacity = "1"; }
     if (e.buttons && last.current) stroke(p.x, p.y, radius(p.k));
   }
-  const up = () => { last.current = null; };
+  const up = () => { last.current = null; pan.current = null; };
   function undoStep() {
     const s = undo.current.pop(); if (!s || !work.current) return;
     work.current.getContext("2d")!.putImageData(s, 0, 0); setSteps(undo.current.length); if (!undo.current.length) setEdited(false);
@@ -142,17 +152,20 @@ export default function CutoutMaker({ slug, current, bg, photo }: { slug: string
             <div className="cm-seg" role="radiogroup" aria-label="Brush">
               <button type="button" role="radio" aria-checked={mode === "erase"} className={mode === "erase" ? "on" : ""} onClick={() => setMode("erase")}>Erase</button>
               <button type="button" role="radio" aria-checked={mode === "restore"} className={mode === "restore" ? "on" : ""} onClick={() => setMode("restore")}>Restore</button>
+              <button type="button" role="radio" aria-checked={mode === "move"} className={mode === "move" ? "on" : ""} onClick={() => setMode("move")}>Move</button>
             </div>
-            <label className="cm-size">Brush<input type="range" min={8} max={80} value={size} onChange={(e) => setSize(+e.target.value)} /></label>
+            <label className="cm-size">Brush<input type="range" min={4} max={80} value={size} onChange={(e) => setSize(+e.target.value)} /></label>
             <button type="button" className="sm" disabled={!steps || busy} onClick={undoStep}>Undo</button>
             <button type="button" className="sm" disabled={!edited || busy} onClick={reset}>Reset</button>
           </div>
-          <div className="cm-stage" style={tank} onPointerLeave={() => { if (ring.current) ring.current.style.opacity = "0"; }}>
+          <div className="cm-zoom"><button type="button" className="sm" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => zoomTo(zoom / 1.5)}>−</button><input type="range" aria-label="Zoom" min={1} max={8} step={0.1} value={zoom} onChange={(e) => zoomTo(+e.target.value)} /><button type="button" className="sm" aria-label="Zoom in" disabled={zoom >= 8} onClick={() => zoomTo(zoom * 1.5)}>+</button><span>{Math.round(zoom * 100)}%</span></div>
+          <div className="cm-view" ref={view} data-move={mode === "move"}>
+          <div className="cm-stage" style={{ ...tank, width: `${zoom * 100}%` }} onPointerLeave={() => { if (ring.current) ring.current.style.opacity = "0"; }}>
             <canvas ref={ghost} className="cm-ghost" data-on={mode === "restore"} aria-hidden="true" />
             <canvas ref={work} className="cm-work" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Cut-out. Drag to erase or restore." />
-            <span ref={ring} className="cm-ring" style={{ width: size, height: size }} />
-          </div>
-          <p className="adm-muted cm-hint">{mode === "erase" ? "Drag over anything that should not be there." : "Drag over a part of the fish that went missing. The faint picture shows what was removed."}</p>
+            <span ref={ring} className="cm-ring" style={{ width: size, height: size, display: mode === "move" ? "none" : undefined }} />
+          </div></div>
+          <p className="adm-muted cm-hint">{mode === "move" ? "Drag to move around the picture. Use + to zoom in for small areas." : mode === "erase" ? "Drag over anything that should not be there. Zoom in with + for small areas, and use a small brush." : "Drag over a part of the fish that went missing. The faint picture shows what was removed."}</p>
           <details className="cm-more"><summary>Edge settings</summary>
             <label style={{ display: "block", marginTop: 6 }}>Strength {strength}<input type="range" min={10} max={100} value={strength} disabled={busy} onChange={(e) => setStrength(+e.target.value)} onPointerUp={() => file.current && run(file.current, strength)} onKeyUp={() => file.current && run(file.current, strength)} /></label>
             <small className="adm-muted">Changing the strength cuts the fish out again, and your painting is lost.</small>
