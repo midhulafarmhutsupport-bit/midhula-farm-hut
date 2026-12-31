@@ -184,7 +184,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const [single, setSingle] = useState(featured.length === 1 || (featured.length === 0 && !aq.cat));
   const [query, setQuery] = useState("");
   const [shopCat, setShopCat] = useState("All");
-  const [sort, setSort] = useState<"new" | "name" | "low" | "high">("new"), [view, setView] = useState<"grid" | "list">("grid"), [page, setPage] = useState(1), [cimg, setCimg] = useState<Record<string, number>>({});
+  const [sort, setSort] = useState<"new" | "pop" | "name" | "low" | "high">("new"), [view, setView] = useState<"grid" | "list">("grid"), [page, setPage] = useState(1), [cimg, setCimg] = useState<Record<string, number>>({});
   const PAGE = 12;
   useEffect(() => setPage(1), [query]);
   const stage = useRef<HTMLElement>(null);
@@ -205,7 +205,12 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
   const matches = (p: Product) => searchScore(query, p.name, labelOf(p.cat)) > 0;
   const shopAll = useMemo(() => PRODUCTS.filter((p) => (shopCat === "All" || p.cat === shopCat) && matches(p)), [shopCat, query]); // eslint-disable-line react-hooks/exhaustive-deps
   const priceKey = (p: Product) => (p.mode === "fixed" && p.price ? (p.offer && p.offer < p.price ? p.offer : p.price) : p.mode === "variants" ? Math.min(...(p.variants ?? []).map((v) => v.price ?? Infinity)) : Infinity);
-  const shop = useMemo(() => { const l = [...shopAll]; if (sort === "name") l.sort((a, b) => a.name.localeCompare(b.name)); if (sort === "low") l.sort((a, b) => priceKey(a) - priceKey(b)); if (sort === "high") l.sort((a, b) => (priceKey(b) === Infinity ? -1 : priceKey(a) === Infinity ? 1 : priceKey(b) - priceKey(a))); return l; }, [shopAll, sort]);
+  const shop = useMemo(() => { const l = [...shopAll];
+    // Newest: what you added last comes first (built-in products have no date, so they follow in their usual order).
+    l.sort((a, b) => (b.added ?? "").localeCompare(a.added ?? ""));
+    // Most enquired: real activity of the last 30 days (WhatsApp orders count most, then likes, then views); products nobody has touched stay in Newest order.
+    if (sort === "pop") l.sort((a, b) => (rank[b.slug ?? slugify(b.name)] ?? 0) - (rank[a.slug ?? slugify(a.name)] ?? 0));
+    if (sort === "name") l.sort((a, b) => a.name.localeCompare(b.name)); if (sort === "low") l.sort((a, b) => priceKey(a) - priceKey(b)); if (sort === "high") l.sort((a, b) => (priceKey(b) === Infinity ? -1 : priceKey(a) === Infinity ? 1 : priceKey(b) - priceKey(a))); return l; }, [shopAll, sort, rank]);
   const shopPages = Math.max(1, Math.ceil(shop.length / PAGE)), pg = Math.min(page, shopPages), shown = shop.slice((pg - 1) * PAGE, pg * PAGE);
   const goPage = (n: number) => { setPage(n); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); };
   const found = useMemo(() => (query.trim() ? PRODUCTS.map((p) => [p, searchScore(query, p.name, labelOf(p.cat))] as const).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).map(([p]) => p) : []), [query]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -480,7 +485,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
             <label className="sel"><span className="sr">Category</span>
               <select value={shopCat} onChange={(e) => { setShopCat(e.target.value); setPage(1); }}><option value="All">All Categories</option>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
             <label className="sel"><span className="sr">Sort</span>
-              <select value={sort} onChange={(e) => { setSort(e.target.value as typeof sort); setPage(1); }}><option value="new">Sort: Newest</option><option value="name">Name: A to Z</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></label>
+              <select value={sort} onChange={(e) => { setSort(e.target.value as typeof sort); setPage(1); }}><option value="new">Sort: Newest</option><option value="pop">Most enquired</option><option value="name">Name: A to Z</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></label>
             {(shopCat !== "All" || sort !== "new") && <button type="button" className="shop-clear" onClick={() => { setShopCat("All"); setSort("new"); setPage(1); }}>Clear filters</button>}
             <div className="vw" role="group" aria-label="Layout">
               <button type="button" className={view === "grid" ? "on" : ""} aria-pressed={view === "grid"} onClick={() => setView("grid")} aria-label="Grid view"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg></button>
