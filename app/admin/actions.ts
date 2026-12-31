@@ -99,6 +99,14 @@ export async function saveProduct(f: FormData) {
   };
   const { error } = await sb.from("products").upsert(row, { onConflict: "slug" });
   if (error) return back(back_, "Could not save", true);
+  if (f.has("fav_f")) {
+    // Customer Favourites is a list in the home page settings; the tick adds or removes this product there.
+    const { cleanCollections } = await import("@/lib/homeCollections");
+    const { data: st } = await sb.from("settings").select("home_collections").eq("id", 1).maybeSingle();
+    const c = cleanCollections((st as { home_collections?: unknown } | null)?.home_collections), on = f.get("fav") === "on", has = c.favs.slugs.includes(slug);
+    if (on && !has && c.favs.slugs.length >= 12) return back(back_, "Saved, but Customer Favourites already has 12 products. Remove one first.", true);
+    if (on !== has) await sb.from("settings").update({ home_collections: { ...c, favs: { ...c.favs, slugs: on ? [...c.favs.slugs, slug] : c.favs.slugs.filter((x) => x !== slug) } } }).eq("id", 1);
+  }
   revalidatePath("/");
   return back(back_, "Saved " + slug);
 }
