@@ -3,7 +3,7 @@
 // picture's edge, removes what is connected to it, keeps the biggest shape (the fish), fills holes and softens the edge.
 export type CutResult = { ok: true; blob: Blob; url: string; w: number; h: number; coverage: number } | { ok: false; reason: string };
 
-export async function autoCutout(file: File | Blob, strength = 50): Promise<CutResult> {
+export async function autoCutout(file: File | Blob, strength = 50, keepDark = false): Promise<CutResult> {
   let bmp: ImageBitmap;
   try { bmp = await createImageBitmap(file); } catch { return { ok: false, reason: "This browser cannot read that picture." }; }
   const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
@@ -32,7 +32,8 @@ export async function autoCutout(file: File | Blob, strength = 50): Promise<CutR
   // 2b. background trapped between legs, feelers or several animals: it is not connected to the edge, so also remove every
   // sizeable patch that is clearly the background colour (stricter limit, so the animal itself is safe), then eat the 1px halo.
     const tight = tol * 0.5, minPocket = Math.max(40, Math.round(W * H * 0.0001)), big = Math.max(400, Math.round(W * H * 0.004)), seen = new Uint8Array(W * H);
-    for (let s = 0; s < W * H; s++) {
+    // keepDark: the animal has black parts of its own (a black flank, say); only background joined to the edge is removed
+    for (let s = 0; s < W * H && !keepDark; s++) {
       if (bg[s] || seen[s] || dist(s * 4) >= tight) continue;
       const comp: number[] = []; stack.push(s); seen[s] = 1;
       while (stack.length) { const p = stack.pop()!; comp.push(p); const x = p % W, y = (p / W) | 0;
