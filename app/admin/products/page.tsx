@@ -14,9 +14,10 @@ import { allCategories } from "@/lib/admin/categories";
 import { cleanHidden } from "@/lib/content";
 import ProductSearchBox from "@/components/ProductSearchBox";
 import BulkBar from "@/components/BulkBar";
+import ProductSaveBar from "@/components/ProductSaveBar";
 import { productHealth } from "@/lib/admin/health";
 import { cleanCollections } from "@/lib/homeCollections";
-import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
+import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
 type Row = { seo_title?: string | null; seo_description?: string | null; deleted?: boolean; arrival_at?: string | null; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
@@ -107,25 +108,64 @@ export default async function Products(props: { searchParams: Promise<{ need?: s
           <label>Stock (number)</label><input className="num" name="stock" inputMode="numeric" />
           <label>Description (optional)</label><textarea name="description" maxLength={1000} />
           <label className="inl"><input type="checkbox" name="card_only" /> Show as a product card only (do not open the aquarium; for mixed packs and combos)</label>
-          <p className="adm-muted">After adding, upload its photos from the list below (the Photos column).</p>
+          <p className="adm-muted">After adding, open it in the list below and use Photos &amp; cut-out.</p>
           <p><button type="submit">Add product</button></p>
         </form>
       </details>
-      <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Pricing decides what visitors see: Ask price (no number), Fixed price (uses Price/Offer) or Options (Male/Female/Pair with their own prices). Untick Visible to hide a product.</p>
-      <div className="adm-scroll">
+      <p className="adm-muted">{list.length} products. &ldquo;On website&rdquo; shows what visitors see right now. Pricing decides what visitors see: Ask price (no number), Fixed price (uses Price/Offer) or Options (Male/Female/Pair with their own prices). Untick Visible to hide a product. To delete products, tick them and use the bar at the top of the list.</p>
+      <div className="pc-list">
         <BulkBar action={bulkProducts} ret={ret} total={list.length} />
-        <table className="adm-tbl">
-          <thead><tr><th>Product</th><th>Photos</th><th>Pricing</th><th>Price ₹</th><th>Offer ₹</th><th>Stock</th><th>Status</th><th>Show</th><th>On website</th><th></th></tr></thead>
-          <tbody>
-            {list.map((p) => {
-              const r = rows.get(p.slug); const fid = "f-" + p.slug;
-              const mine = up.get(p.slug) ?? [], hid = hidden[p.slug] ?? [], cut = cutouts[p.slug] && !hid.includes(cutouts[p.slug].src) ? cutouts[p.slug] : undefined, g = (gal[p.slug] ?? []).filter((x) => !hid.includes(x));
-              const built = mine.length ? [] : p.built.filter((x) => !hid.includes(x));
-              const total = mine.length + g.length + (cut ? 1 : 0) + built.length;
-              return (
-                <tr key={p.slug}>
-                  <td><label className="inl bulk-pick"><input type="checkbox" form="bulk" name="slug" value={p.slug} aria-label={`Select ${p.name}`} />Select</label><br /><input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename. Press Save to keep it." /><br /><small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"}</small>
-                    <details><summary>Type and details</summary>
+        {list.map((p) => {
+          const r = rows.get(p.slug); const fid = "f-" + p.slug;
+          const mine = up.get(p.slug) ?? [], hid = hidden[p.slug] ?? [], cut = cutouts[p.slug] && !hid.includes(cutouts[p.slug].src) ? cutouts[p.slug] : undefined, g = (gal[p.slug] ?? []).filter((x) => !hid.includes(x));
+          const built = mine.length ? [] : p.built.filter((x) => !hid.includes(x));
+          const total = mine.length + g.length + (cut ? 1 : 0) + built.length;
+          const cutUrl = offerImageUrl(r?.cutout_path) ?? cut?.src, thumb = cutUrl ?? mine[0]?.url ?? g[0] ?? built[0];
+          const fish = kindOf(r?.cat ?? p.cat) === "fish";
+          return (
+            <article className="pc" key={p.slug}>
+              <header className="pc-h">
+                <label className="bulk-pick" data-nosave><input type="checkbox" form="bulk" name="slug" value={p.slug} aria-label={`Select ${p.name}`} /></label>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <span className="pc-thumb">{thumb ? <img src={thumb} alt="" loading="lazy" /> : <i>no photo</i>}</span>
+                <div className="pc-name">
+                  <input form={fid} className="pn-edit" name="name" defaultValue={p.name} maxLength={80} required aria-label={`Name of ${p.name} on the website`} title="Click to rename" />
+                  <small>{CATEGORIES.find((c) => c.key === (r?.cat ?? p.cat))?.label}{p.custom && " · added by you"} · {total} photo{total === 1 ? "" : "s"}{fish && !cutUrl ? " · no swimming picture" : ""}</small>
+                </div>
+                <div className="pc-site"><small>On website</small>{onSite(r, p.base)}</div>
+              </header>
+              <div className="pc-grid">
+                <div className="pc-f"><span>Pricing</span><select form={fid} name="pricing_mode" defaultValue={r?.pricing_mode ?? "ask"} aria-label={`${p.name} pricing mode`}><option value="ask">Ask price</option><option value="fixed">Fixed price</option><option value="variants">Options</option></select></div>
+                <div className="pc-f"><span>Price ₹</span><input form={fid} className="num" name="price" inputMode="decimal" defaultValue={r?.price ?? ""} placeholder={p.base ? String(p.base) : "ask"} aria-label={`${p.name} price`} /></div>
+                <div className="pc-f"><span>Offer ₹</span><input form={fid} className="num" name="offer_price" inputMode="decimal" defaultValue={r?.offer_price ?? ""} aria-label={`${p.name} offer price`} />
+                    {r?.price && r?.offer_price && r.offer_price < r.price ? (r.pricing_mode === "fixed" ? <small className="adm-pill ok" style={{ display: "block", marginTop: 4 }}>{Math.round((1 - r.offer_price / r.price) * 100)}% OFF on the website</small> : <small className="adm-muted" style={{ display: "block", marginTop: 4 }}>Set Pricing to &ldquo;Fixed price&rdquo; to show this</small>) : null}</div>
+                <div className="pc-f"><span>Stock</span><input form={fid} className="num" name="stock" inputMode="numeric" defaultValue={r?.stock ?? ""} aria-label={`${p.name} stock`} /></div>
+                <div className="pc-f"><span>Status</span><select form={fid} name="availability" defaultValue={r?.availability ?? "in_stock"} aria-label={`${p.name} availability`}>
+                      <option value="in_stock">In stock</option><option value="few_left">Few left</option><option value="out_of_stock">Sold out</option><option value="coming_soon">Coming soon</option>
+                    </select></div>
+                <div className="pc-f pc-tg"><span>Show</span><label className="inl"><input form={fid} type="checkbox" name="published" defaultChecked={r?.published ?? true} />Visible</label>
+                    <label className="inl"><input form={fid} type="checkbox" name="show_price" defaultChecked={r?.show_price !== false} />Price</label></div>
+              </div>
+              <details className="pc-more" data-nosave-toggle>
+                <summary>Photos, cut-out and details</summary>
+                <div className="pc-tabs">
+                  <input type="radio" name={"tab-" + p.slug} id={"t1-" + p.slug} defaultChecked data-nosave /><input type="radio" name={"tab-" + p.slug} id={"t2-" + p.slug} data-nosave /><input type="radio" name={"tab-" + p.slug} id={"t3-" + p.slug} data-nosave />
+                  <nav><label htmlFor={"t1-" + p.slug}>Photos &amp; cut-out</label><label htmlFor={"t2-" + p.slug}>Details</label><label htmlFor={"t3-" + p.slug}>Google</label></nav>
+                  <section data-nosave>
+                    {kindOf(r?.cat ?? p.cat) === "fish" && <CutoutMaker slug={p.slug} current={offerImageUrl(r?.cutout_path)} bg="/tanks/farm-green.jpg" photo={mine[0]?.url ?? null} />}
+                                          <div className="adm-pgrid">
+                        {cut && <figure><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption>{bi(p.slug, cut.src)}</figure>}
+                        {built.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>on the website {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
+                        {g.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
+                        {mine.map((m) => (
+                          <figure key={m.id}><img src={m.url} alt="" loading="lazy" />
+                            <form action={deleteProductPhoto}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="ret" value={ret} /><button className="danger sm" type="submit" aria-label="Delete this photo">Delete</button></form>
+                          </figure>
+                        ))}
+                      </div>
+                    <PhotoUploader slug={p.slug} room={6 - mine.length} />
+                  </section>
+                  <section>
                       <label>Type</label><select form={fid} name="cat" defaultValue={r?.cat ?? p.cat}>{CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
                       <label>Quantity choice on the website</label>
                       <select form={fid} name="sold_as" defaultValue={(r as { sold_as?: string } | undefined)?.sold_as ?? ""} aria-label={`${p.name} sold as`}><option value="">No quantity choice</option><option value="piece">Sold by pieces</option><option value="pair">Sold as pairs</option><option value="pack">Sold as packs</option></select>
@@ -136,65 +176,25 @@ export default async function Products(props: { searchParams: Promise<{ need?: s
                       <textarea form={fid} name="variants_text" rows={4} maxLength={800} placeholder={"Male | 150\nFemale | 120\nPair\nSingle | 90 | out"} defaultValue={(r?.variants ?? []).map((v) => [v.name, v.price ?? "", v.avail === "out_of_stock" ? "out" : ""].filter((x, i) => x !== "" || i === 0).join(" | ")).join("\n")} />
                       <small className="adm-muted">One per line: name | price | out. Leave the price empty to ask on WhatsApp. Used when Pricing is &ldquo;Options&rdquo;.</small>
                       <label>Description</label><textarea form={fid} name="description" defaultValue={r?.description ?? ""} maxLength={1000} rows={3} />
-                      <label>Google title (optional)</label><input form={fid} name="seo_title" defaultValue={r?.seo_title ?? ""} maxLength={70} placeholder="Left empty, it is made from the name" />
-                      <label>Google description (optional)</label><textarea form={fid} name="seo_description" defaultValue={r?.seo_description ?? ""} maxLength={170} rows={2} placeholder="Left empty, it is made from the name, type and price" />
-                      <small className="adm-muted">What people see in Google results for this product. Write only true things.</small>
                       {kindOf(r?.cat ?? p.cat) === "food" && <><label>Brand</label><input form={fid} name="brand" defaultValue={r?.brand ?? ""} maxLength={60} /><label>Pack size</label><input form={fid} name="pack_size" defaultValue={r?.pack_size ?? ""} maxLength={40} /></>}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="arrival_f" value="1" /><input type="checkbox" form={fid} name="new_arrival" defaultChecked={!!r?.arrival_at} /> Show in New Arrivals on the home page</label>}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="fav_f" value="1" /><input type="checkbox" form={fid} name="fav" defaultChecked={favSet.has(p.slug)} /> Show in Customer Favourites on the home page</label>}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="card_only_f" value="1" /><input type="checkbox" form={fid} name="card_only" defaultChecked={!!r?.card_only} /> Show as a product card only (not in the aquarium)</label>}
                       {kindOf(r?.cat ?? p.cat) !== "food" && <><label>Size (shown on the card)</label><SizeField form={fid} initial={r?.pack_size ?? ""} label={`${p.name} size`} /><small className="adm-muted">Type any number, for example 2.5 inch. Leave the number empty to show no size.</small></>}
                       {kindOf(r?.cat ?? p.cat) === "gear" && <><label>Specifications (one per line)</label><textarea form={fid} name="specs" defaultValue={r?.specs ?? ""} maxLength={800} rows={3} /></>}
-                      <small className="adm-muted">Click Save at the end of the row.</small>
-                    </details></td>
-                  <td className="adm-photos">
-                    <div className="adm-thumbs">
-                      {/* eslint-disable @next/next/no-img-element */}
-                      {cut && <img src={cut.src} alt={`${p.name} cut-out`} loading="lazy" />}
-                      {g.slice(0, 3).map((s) => <img key={s} src={s} alt="" loading="lazy" />)}
-                      {built.slice(0, 3).map((s) => <img key={s} src={s} alt={`${p.name} picture`} loading="lazy" />)}
-                      {offerImageUrl(r?.cutout_path) ? <img src={offerImageUrl(r?.cutout_path)!} alt={`${p.name} cut-out`} loading="lazy" /> : mine.slice(0, 3).map((m) => <img key={m.id} src={m.url} alt="" loading="lazy" />)}
-                      {!total && <span className="adm-muted">none</span>}
-                    </div>
-                    <details>
-                      <summary>{total} photo{total === 1 ? "" : "s"} · manage</summary>
-                      <div className="adm-pgrid">
-                        {cut && <figure><img src={cut.src} alt="" loading="lazy" /><figcaption>swimming picture</figcaption>{bi(p.slug, cut.src)}</figure>}
-                        {built.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>on the website {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
-                        {g.map((s, i) => <figure key={s}><img src={s} alt="" loading="lazy" /><figcaption>gallery {i + 1}</figcaption>{bi(p.slug, s)}</figure>)}
-                        {mine.map((m) => (
-                          <figure key={m.id}><img src={m.url} alt="" loading="lazy" />
-                            <form action={deleteProductPhoto}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="ret" value={ret} /><button className="danger sm" type="submit" aria-label="Delete this photo">Delete</button></form>
-                          </figure>
-                        ))}
-                      </div>
-                      <PhotoUploader slug={p.slug} room={6 - mine.length} />
-                      {kindOf(r?.cat ?? p.cat) === "fish" && <CutoutMaker slug={p.slug} current={offerImageUrl(r?.cutout_path)} bg="/tanks/farm-green.jpg" photo={mine[0]?.url ?? null} />}
-                    </details>
-                  </td>
-                  <td><select form={fid} name="pricing_mode" defaultValue={r?.pricing_mode ?? "ask"} aria-label={`${p.name} pricing mode`}><option value="ask">Ask price</option><option value="fixed">Fixed price</option><option value="variants">Options</option></select></td>
-                  <td><input form={fid} className="num" name="price" inputMode="decimal" defaultValue={r?.price ?? ""} placeholder={p.base ? String(p.base) : "ask"} aria-label={`${p.name} price`} /></td>
-                  <td><input form={fid} className="num" name="offer_price" inputMode="decimal" defaultValue={r?.offer_price ?? ""} aria-label={`${p.name} offer price`} />
-                    {r?.price && r?.offer_price && r.offer_price < r.price ? (r.pricing_mode === "fixed" ? <small className="adm-pill ok" style={{ display: "block", marginTop: 4 }}>{Math.round((1 - r.offer_price / r.price) * 100)}% OFF on the website</small> : <small className="adm-muted" style={{ display: "block", marginTop: 4 }}>Set Pricing to &ldquo;Fixed price&rdquo; to show this</small>) : null}</td>
-                  <td><input form={fid} className="num" name="stock" inputMode="numeric" defaultValue={r?.stock ?? ""} aria-label={`${p.name} stock`} /></td>
-                  <td>
-                    <select form={fid} name="availability" defaultValue={r?.availability ?? "in_stock"} aria-label={`${p.name} availability`}>
-                      <option value="in_stock">In stock</option><option value="few_left">Few left</option><option value="out_of_stock">Sold out</option><option value="coming_soon">Coming soon</option>
-                    </select>
-                  </td>
-                  <td>
-                    <label className="inl"><input form={fid} type="checkbox" name="published" defaultChecked={r?.published ?? true} />Visible</label>
-                    <label className="inl"><input form={fid} type="checkbox" name="show_price" defaultChecked={r?.show_price !== false} />Price</label>
-                  </td>
-                  <td>{onSite(r, p.base)}</td>
-                  <td>
-                    <form id={fid} action={saveProduct}><input type="hidden" name="slug" value={p.slug} /><input type="hidden" name="ret" value={ret} /><button type="submit">Save</button></form>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                  </section>
+                  <section>
+                      <label>Google title (optional)</label><input form={fid} name="seo_title" defaultValue={r?.seo_title ?? ""} maxLength={70} placeholder="Left empty, it is made from the name" />
+                      <label>Google description (optional)</label><textarea form={fid} name="seo_description" defaultValue={r?.seo_description ?? ""} maxLength={170} rows={2} placeholder="Left empty, it is made from the name, type and price" />
+                      <small className="adm-muted">What people see in Google results for this product. Write only true things.</small>
+                  </section>
+                </div>
+              </details>
+              <form id={fid} action={saveProduct}><input type="hidden" name="slug" value={p.slug} /><input type="hidden" name="ret" value={ret} /></form>
+              <ProductSaveBar form={fid} />
+            </article>
+          );
+        })}
       </div>
       {gone.length > 0 && (
         <details className="adm-card" style={{ marginTop: 16 }}>
@@ -205,13 +205,6 @@ export default async function Products(props: { searchParams: Promise<{ need?: s
             <button type="submit" name="op" value="restore">Bring back selected</button>
           </form>
         </details>
-      )}
-      {list.some((p) => p.custom) && (
-        <form action={deleteCustomProduct} className="adm-card" style={{ marginTop: 16 }}>
-          <b>Delete a product you added</b> <span className="adm-muted">(owner only)</span><br />
-          <select name="slug">{list.filter((p) => p.custom).map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}</select>{" "}
-          <button className="danger" type="submit">Delete</button>
-        </form>
       )}
     </AdminShell>
   );

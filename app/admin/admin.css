@@ -467,3 +467,32 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .adm .adm-chips a{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none;font-size:13px;font-weight:600}
 .adm .adm-chips a b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;display:inline-grid;place-items:center}
 .adm .adm-chips a.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.adm .adm-chips a.on b{background:rgba(255,255,255,.25);color:inherit}
+
+/* product cards */
+.pc-list{display:grid;gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px;display:grid;gap:12px;min-width:0}
+.pc[data-dirty]{border-color:var(--accent-line)}
+.pc-h{display:grid;grid-template-columns:auto 56px minmax(0,1fr) auto;gap:12px;align-items:center}
+.pc-thumb{width:56px;height:56px;border-radius:var(--r-sm);background:var(--sec);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.pc-thumb img{width:100%;height:100%;object-fit:contain}.pc-thumb i{font-size:10px;color:var(--muted);font-style:normal;text-align:center}
+.pc-name{min-width:0}.pc-name small{display:block;color:var(--muted);font-size:12.5px}
+.adm .pc-name .pn-edit{min-width:0;margin-left:-8px}
+.pc-site{text-align:right;font-size:13.5px;min-width:0}.pc-site small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.pc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.pc-f{display:grid;gap:4px;align-content:start;min-width:0}.pc-f>span{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pc-f select,.pc-f input.num{width:100%;min-width:0}
+.pc-tg label.inl{margin:2px 0}
+.pc-more>summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--accent);padding:2px 0}
+.pc-tabs{margin-top:10px}.pc-tabs>input{position:absolute;opacity:0;pointer-events:none}
+.pc-tabs nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.pc-tabs nav label{padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;margin:0}
+.pc-tabs>section{display:none;min-width:0}
+.pc-tabs>input:nth-of-type(1):checked~section:nth-of-type(1),.pc-tabs>input:nth-of-type(2):checked~section:nth-of-type(2),.pc-tabs>input:nth-of-type(3):checked~section:nth-of-type(3){display:block}
+.pc-tabs>input:nth-of-type(1):checked~nav label:nth-child(1),.pc-tabs>input:nth-of-type(2):checked~nav label:nth-child(2),.pc-tabs>input:nth-of-type(3):checked~nav label:nth-child(3){color:var(--accent);border-bottom-color:var(--accent)}
+.pc-tabs>input:focus-visible~nav{outline:2px solid var(--accent)}
+.pc-tabs section label:not(.inl){display:block;margin:10px 0 4px;font-weight:600;font-size:13px}
+.pc-tabs section input:not([type=checkbox]):not([type=radio]),.pc-tabs section select,.pc-tabs section textarea{max-width:520px;width:100%}
+.pc-tabs .adm-pgrid{min-width:0}
+.pc-save{display:flex;align-items:center;justify-content:flex-end;gap:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.pc-dirty{color:var(--accent);font-weight:600}
+@media (max-width:640px){.pc-h{grid-template-columns:auto 48px minmax(0,1fr)}.pc-thumb{width:48px;height:48px}.pc-site{grid-column:1/-1;text-align:left;display:flex;gap:8px;align-items:baseline}.pc-save{position:sticky;bottom:0;background:var(--card);padding-bottom:6px}}
