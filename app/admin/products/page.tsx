@@ -14,6 +14,7 @@ import { allCategories } from "@/lib/admin/categories";
 import { cleanHidden } from "@/lib/content";
 import ProductSearchBox from "@/components/ProductSearchBox";
 import BulkBar from "@/components/BulkBar";
+import { cleanCollections } from "@/lib/homeCollections";
 import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
 type Row = { seo_title?: string | null; seo_description?: string | null; deleted?: boolean; arrival_at?: string | null; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
@@ -23,7 +24,8 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
   const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const sb = userClient();
-  const [{ data }, { data: ph }, CATEGORIES, { data: hm }] = await Promise.all([sb.from("products").select("*"), sb.from("product_photos").select("id,slug,path").order("sort_order").order("created_at"), allCategories(), sb.from("settings").select("hidden_media").eq("id", 1).maybeSingle()]);
+  const [{ data }, { data: ph }, CATEGORIES, { data: hm }] = await Promise.all([sb.from("products").select("*"), sb.from("product_photos").select("id,slug,path").order("sort_order").order("created_at"), allCategories(), sb.from("settings").select("hidden_media,home_collections").eq("id", 1).maybeSingle()]);
+  const favSet = new Set(cleanCollections((hm as { home_collections?: unknown } | null)?.home_collections).favs.slugs);
   const hidden = cleanHidden(hm?.hidden_media);
   const rows = new Map((data as Row[] | null ?? []).map((r) => [r.slug, r]));
   const up = new Map<string, { id: string; url: string }[]>();
@@ -130,6 +132,7 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
                       <small className="adm-muted">What people see in Google results for this product. Write only true things.</small>
                       {kindOf(r?.cat ?? p.cat) === "food" && <><label>Brand</label><input form={fid} name="brand" defaultValue={r?.brand ?? ""} maxLength={60} /><label>Pack size</label><input form={fid} name="pack_size" defaultValue={r?.pack_size ?? ""} maxLength={40} /></>}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="arrival_f" value="1" /><input type="checkbox" form={fid} name="new_arrival" defaultChecked={!!r?.arrival_at} /> Show in New Arrivals on the home page</label>}
+                      {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="fav_f" value="1" /><input type="checkbox" form={fid} name="fav" defaultChecked={favSet.has(p.slug)} /> Show in Customer Favourites on the home page</label>}
                       {kindOf(r?.cat ?? p.cat) === "fish" && <label className="inl"><input type="hidden" form={fid} name="card_only_f" value="1" /><input type="checkbox" form={fid} name="card_only" defaultChecked={!!r?.card_only} /> Show as a product card only (not in the aquarium)</label>}
                       {kindOf(r?.cat ?? p.cat) !== "food" && <><label>Size (shown on the card)</label><SizeField form={fid} initial={r?.pack_size ?? ""} label={`${p.name} size`} /><small className="adm-muted">Type any number, for example 2.5 inch. Leave the number empty to show no size.</small></>}
                       {kindOf(r?.cat ?? p.cat) === "gear" && <><label>Specifications (one per line)</label><textarea form={fid} name="specs" defaultValue={r?.specs ?? ""} maxLength={800} rows={3} /></>}
