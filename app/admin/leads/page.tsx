@@ -25,7 +25,7 @@ export default async function Leads(props: { searchParams: Promise<{ q?: string;
   const due = rows.filter((l) => l.follow_up && l.follow_up <= today && (l.status === "new" || l.status === "contacted")).length;
   return (
     <AdminShell me={me} msg={{ ok: searchParams.ok, err: searchParams.err }}>
-      <h1>Leads</h1>
+      <h1>Enquiries</h1>
       <p style={{ color: "var(--muted)" }}>A lead is created when a visitor taps an Order or WhatsApp button, before WhatsApp opens. We cannot tell whether the message was actually sent, and WhatsApp chats are private, so these are enquiries, not confirmed orders. Customer name and number are blank until you add them. The same visitor tapping the same item within 30 minutes is counted once ("tapped ×N").</p>
       {due > 0 && <p className="adm-card" style={{ borderColor: "var(--adm-accent)" }}><b>{due} follow-up{due === 1 ? "" : "s"} due</b> today or earlier. <a href={keep("followup")}>Show them</a></p>}
       <form className="adm-filters" method="get">

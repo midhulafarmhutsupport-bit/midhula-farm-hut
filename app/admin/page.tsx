@@ -73,7 +73,7 @@ export default async function Dashboard(props: { searchParams: Promise<{ e?: str
         <div className="dsh-two">
           <section className="dsh-sec" aria-labelledby="d-att"><h2 id="d-att">Needs attention</h2>
             <div className="dsh-grid c2">
-              {stat("New leads", fresh, "/admin/leads", fresh ? "Not followed up" : "All followed up", fresh ? "acc" : "")}
+              {stat("New enquiries", fresh, "/admin/leads", fresh ? "Not followed up" : "All followed up", fresh ? "acc" : "")}
               {stat("No swimming picture", hl.cutout.length, "/admin/products?need=cutout", hl.cutout.length ? "Shown as a flat photo, no cut-out" : "All products have one", hl.cutout.length ? "warn" : "")}
               {stat("No photo at all", hl.photo.length, "/admin/products?need=photo", hl.photo.length ? "Shown as a letter placeholder" : "All products have a photo", hl.photo.length ? "err" : "")}
               {stat("Pending reviews", pending, "/admin/reviews", pending ? "Waiting for approval" : "Nothing waiting", pending ? "acc" : "")}
