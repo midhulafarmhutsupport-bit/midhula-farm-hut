@@ -14,13 +14,14 @@ import { allCategories } from "@/lib/admin/categories";
 import { cleanHidden } from "@/lib/content";
 import ProductSearchBox from "@/components/ProductSearchBox";
 import BulkBar from "@/components/BulkBar";
+import { productHealth } from "@/lib/admin/health";
 import { cleanCollections } from "@/lib/homeCollections";
 import { toggleBuiltinPhoto, addCategory, addProduct, deleteCategory, bulkProducts, deleteCustomProduct, deleteProductPhoto, renameCategory, saveProduct } from "../actions";
 
 type Row = { seo_title?: string | null; seo_description?: string | null; deleted?: boolean; arrival_at?: string | null; cutout_path?: string | null; slug: string; is_custom: boolean; name: string | null; cat: string | null; price: number | null; offer_price: number | null; show_price: boolean | null; pricing_mode?: string | null; variants?: { name: string; price?: number | null; avail?: string }[] | null; stock: number | null; availability: string; published: boolean; description?: string | null; brand?: string | null; pack_size?: string | null; card_only?: boolean | null; specs?: string | null; image_path: string | null };
 const rupee = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
-export default async function Products(props: { searchParams: Promise<{ q?: string; cat?: string; ok?: string; err?: string }> }) {
+export default async function Products(props: { searchParams: Promise<{ need?: string; q?: string; cat?: string; ok?: string; err?: string }> }) {
   const searchParams = await props.searchParams;
   const me = await requireAdmin();
   const sb = userClient();
@@ -41,10 +42,13 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
     ...PRODUCTS.map((p) => { const slug = slugify(p.name), r = rows.get(slug); return { slug, name: r?.name?.trim() || p.name, label: catLabel.get(r?.cat ?? p.cat) ?? "", img: offerImageUrl(r?.cutout_path) ?? up.get(slug)?.[0]?.url ?? cutouts[slug]?.src ?? p.img }; }),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, label: catLabel.get(r.cat ?? "") ?? "", img: offerImageUrl(r.cutout_path) ?? up.get(r.slug)?.[0]?.url })),
   ];
+  const hl = productHealth([...rows.values()], new Set(up.keys()));
+  const need = ["cutout", "photo", "hidden"].includes(searchParams.need ?? "") ? (searchParams.need as "cutout" | "photo" | "hidden") : "";
+  const needSet = need ? new Set(hl[need]) : null;
   const list = [
     ...PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name, cat: p.cat, base: p.price, custom: false, built: [...new Set([...(p.imgs ?? []), ...(p.img ? [p.img] : [])])] })),
     ...[...rows.values()].filter((r) => r.is_custom).map((r) => ({ slug: r.slug, name: r.name ?? r.slug, cat: r.cat ?? "", base: undefined as number | undefined, custom: true, built: [] as string[] })),
-  ].filter((p) => !rows.get(p.slug)?.deleted && (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
+  ].filter((p) => !rows.get(p.slug)?.deleted && (!needSet || needSet.has(p.slug)) && (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)));
   const gone = PRODUCTS.map((p) => ({ slug: slugify(p.name), name: rows.get(slugify(p.name))?.name?.trim() || p.name })).filter((p) => rows.get(p.slug)?.deleted);
   const ret = new URLSearchParams({ ...(searchParams.q ? { q: searchParams.q } : {}), ...(cat ? { cat } : {}) }).toString();
 
@@ -69,6 +73,11 @@ export default async function Products(props: { searchParams: Promise<{ q?: stri
         <button className="sec" type="submit">Filter</button>
         <a className="btn sec" href="/admin/export/products">Export CSV</a>
       </form>
+      <nav className="adm-chips" aria-label="Show products that need work">
+        {([["", "All", 0], ["cutout", "No swimming picture", hl.cutout.length], ["photo", "No photo", hl.photo.length], ["hidden", "Hidden", hl.hidden.length]] as const).map(([k, l, n]) => (
+          <a key={k} href={k ? `/admin/products?need=${k}` : "/admin/products"} aria-current={need === k ? "true" : undefined} className={need === k ? "on" : ""}>{l}{k ? <b>{n}</b> : null}</a>
+        ))}
+      </nav>
       <details className="adm-card">
         <summary><b>Product types</b> <span className="adm-muted">add your own, e.g. Bettas, Arowana</span></summary>
         <form action={addCategory} className="adm-row">

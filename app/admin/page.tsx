@@ -3,6 +3,7 @@ import { userClient } from "@/lib/supabase/server";
 import AdminShell from "@/components/AdminShell";
 import { diagnose } from "@/lib/admin/diagnose";
 import { PRODUCTS } from "@/lib/data";
+import { productHealth } from "@/lib/admin/health";
 
 export default async function Dashboard(props: { searchParams: Promise<{ e?: string; ok?: string }> }) {
   const searchParams = await props.searchParams;
@@ -28,6 +29,8 @@ export default async function Dashboard(props: { searchParams: Promise<{ e?: str
     sb.from("leads").select("created_at").gte("created_at", day(14)).limit(5000),
     sb.from("leads").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
+  const [{ data: hRows }, { data: hPh }] = await Promise.all([sb.from("products").select("slug,is_custom,deleted,published,cutout_path,image_path"), sb.from("product_photos").select("slug")]);
+  const hl = productHealth((hRows ?? []) as Parameters<typeof productHealth>[0], new Set((hPh ?? []).map((x: { slug: string }) => x.slug)));
   const total = PRODUCTS.length + custom, available = Math.max(0, total - out - soon);
   const conn = await diagnose();
   const tally = new Map<string, number>();
@@ -71,6 +74,8 @@ export default async function Dashboard(props: { searchParams: Promise<{ e?: str
           <section className="dsh-sec" aria-labelledby="d-att"><h2 id="d-att">Needs attention</h2>
             <div className="dsh-grid c2">
               {stat("New leads", fresh, "/admin/leads", fresh ? "Not followed up" : "All followed up", fresh ? "acc" : "")}
+              {stat("No swimming picture", hl.cutout.length, "/admin/products?need=cutout", hl.cutout.length ? "Shown as a flat photo, no cut-out" : "All products have one", hl.cutout.length ? "warn" : "")}
+              {stat("No photo at all", hl.photo.length, "/admin/products?need=photo", hl.photo.length ? "Shown as a letter placeholder" : "All products have a photo", hl.photo.length ? "err" : "")}
               {stat("Pending reviews", pending, "/admin/reviews", pending ? "Waiting for approval" : "Nothing waiting", pending ? "acc" : "")}
             </div>
           </section>

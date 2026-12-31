@@ -462,3 +462,8 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .cm-view{overflow:auto;max-height:min(62vh,520px);border-radius:12px;overscroll-behavior:contain}
 .cm-stage{border-radius:0;min-width:100%}
 .cm-view[data-move=true]{cursor:grab}.cm-view[data-move=true] .cm-work{cursor:grab;touch-action:none}
+
+.adm-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.adm .adm-chips a{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none;font-size:13px;font-weight:600}
+.adm .adm-chips a b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;display:inline-grid;place-items:center}
+.adm .adm-chips a.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.adm .adm-chips a.on b{background:rgba(255,255,255,.25);color:inherit}
