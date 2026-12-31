@@ -90,6 +90,7 @@ export async function saveProduct(f: FormData) {
     ...(variants ? { variants } : {}),
     ...(cat ? { cat } : {}),
     ...(f.has("description") ? { description: str(f, "description", 1000) || null } : {}),
+    ...(f.has("seo_title") ? { seo_title: str(f, "seo_title", 70) || null, seo_description: str(f, "seo_description", 170) || null } : {}),
     ...(f.has("brand") ? { brand: str(f, "brand", 60) || null } : {}),
     ...(f.has("card_only_f") ? { card_only: f.get("card_only") === "on" } : {}),
     ...(f.has("arrival_f") ? { arrival_at: f.get("new_arrival") === "on" ? (existing as { arrival_at?: string | null } | null)?.arrival_at ?? new Date().toISOString() : null } : {}),
