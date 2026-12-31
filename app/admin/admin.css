@@ -431,3 +431,30 @@ button.te-item { flex-direction: column; align-items: flex-start; gap: 0; }
 .adm td:first-child{min-width:190px}
 .adm .pn-edit{min-width:170px}
 .adm-ord { display: inline-flex; align-items: center; gap: 4px; }
+
+/* cut-out editor */
+.cm-ed{display:grid;gap:10px;margin:8px 0;max-width:460px}
+.cm-vars{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adm .cm-vars button{height:auto;min-height:0;display:grid;gap:6px;justify-items:center;padding:6px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;font-weight:600;color:inherit;cursor:pointer;width:auto}
+.cm-vars button.on{border-color:var(--accent);background:var(--accent-soft)}
+.cm-vars span{display:grid;overflow:hidden;place-items:center;width:100%;height:84px;border-radius:8px}
+.cm-vars img{max-width:90%;max-height:76px;object-fit:contain}
+.cm-bar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cm-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.adm .cm-seg button{margin:0;border:0;border-radius:0;background:transparent;color:inherit;padding:0 16px;height:34px;font-weight:600;width:auto}
+.cm-seg button.on{background:var(--accent);color:var(--accent-ink)}
+.cm-size{display:inline-flex;align-items:center;gap:8px;font-size:13px;margin:0}
+.cm-size input{width:96px}
+.cm-stage{position:relative;border-radius:12px;overflow:hidden;line-height:0;touch-action:none}
+.cm-stage canvas{display:block;width:100%;height:auto}
+.cm-ghost{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .15s}
+.cm-ghost[data-on=true]{opacity:.3}
+.cm-work{position:relative;cursor:none;touch-action:none}
+.cm-ring{position:absolute;left:0;top:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none;opacity:0}
+.cm-hint{margin:0;font-size:13px}
+.cm-more summary{cursor:pointer;font-size:13px;color:var(--muted,inherit)}
+.cm-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.adm .cm-size{display:inline-flex;align-items:center;gap:6px;margin:0;line-height:1}.adm .cm-size input{width:72px;margin:0}
+.adm .cm-seg button{padding:0 12px}
+.adm .cm-bar .sm{background:var(--card);color:inherit;border-color:var(--line);padding:0 12px}
+.adm .cm-bar{gap:8px}

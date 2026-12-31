@@ -1,7 +1,7 @@
 // Automatic fish cut-out, done in the browser (nothing is sent anywhere until the owner presses Use).
 // Works on photos with a plain background (white, black, blue or green studio sheet). It finds the background colour at the
 // picture's edge, removes what is connected to it, keeps the biggest shape (the fish), fills holes and softens the edge.
-export type CutResult = { ok: true; blob: Blob; url: string; w: number; h: number; coverage: number } | { ok: false; reason: string };
+export type CutResult = { ok: true; blob: Blob; url: string; w: number; h: number; coverage: number; area: number; orig: HTMLCanvasElement; cut: HTMLCanvasElement } | { ok: false; reason: string };
 
 export async function autoCutout(file: File | Blob, strength = 50, keepDark = false): Promise<CutResult> {
   let bmp: ImageBitmap;
@@ -85,11 +85,13 @@ export async function autoCutout(file: File | Blob, strength = 50, keepDark = fa
   const soft = new Float32Array(W * H);
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += a[(y + dy) * W + x + dx]; soft[y * W + x] = s / 9; }
   for (let p = 0; p < W * H; p++) { const v = soft[p]; d[p * 4 + 3] = a[p] ? 255 : Math.round(Math.max(0, v - 0.1) * 255 * 0.9); if (!a[p] && v < 0.15) d[p * 4 + 3] = 0; }
+  const full = document.createElement("canvas"); full.width = W; full.height = H; full.getContext("2d")!.drawImage(c, 0, 0); // untouched colours, for the Restore brush
   g.putImageData(img, 0, 0);
   const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04) + 2;
   const sx = Math.max(0, x0 - pad), sy = Math.max(0, y0 - pad), sw = Math.min(W, x1 + pad) - sx, sh = Math.min(H, y1 + pad) - sy;
   const out = document.createElement("canvas"); out.width = sw; out.height = sh; out.getContext("2d")!.drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh);
+  const orig = document.createElement("canvas"); orig.width = sw; orig.height = sh; orig.getContext("2d")!.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
   const blob: Blob | null = await new Promise((r) => out.toBlob(r, "image/webp", 0.9));
   if (!blob || blob.type !== "image/webp") return { ok: false, reason: "This browser cannot save transparent pictures." };
-  return { ok: true, blob, url: URL.createObjectURL(blob), w: sw, h: sh, coverage: cov };
+  return { ok: true, blob, url: URL.createObjectURL(blob), w: sw, h: sh, coverage: cov, area: bestN, orig, cut: out };
 }
