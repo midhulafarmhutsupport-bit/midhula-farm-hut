@@ -5,7 +5,7 @@ type V = { id: string; src: string; pinned: boolean };
 
 /** Customer videos and chats in a swipeable slider: one picture-sized card at a time, the centred one is bigger. Tap a card to play it. */
 export default function ReviewVideos({ videos, title }: { videos: V[]; title?: string }) {
-  const track = useRef<HTMLDivElement>(null), [active, setActive] = useState(0), [playing, setPlaying] = useState<string | null>(null);
+  const track = useRef<HTMLDivElement>(null), hold = useRef(false), [active, setActive] = useState(0), [playing, setPlaying] = useState<string | null>(null);
   useEffect(() => {
     const t = track.current; if (!t) return;
     let raf = 0;
@@ -19,6 +19,14 @@ export default function ReviewVideos({ videos, title }: { videos: V[]; title?: s
   }, [videos.length]);
   // a video that slides out of the middle stops
   useEffect(() => { if (playing && videos[active]?.id !== playing) { track.current?.querySelectorAll("video").forEach((v) => v.pause()); setPlaying(null); } }, [active, playing, videos]);
+  const n = videos.length;
+  const goTo = (i: number) => { const t = track.current, el = t?.children[Math.max(0, Math.min(n - 1, i))] as HTMLElement | undefined; if (t && el) t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.clientWidth) / 2, behavior: "smooth" }); };
+  // moves on by itself every 5 seconds while nothing is playing; stops once the visitor touches or hovers it, and never for people who prefer less motion
+  useEffect(() => {
+    if (n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => { if (!hold.current && !playing && !document.hidden) goTo(active + 1 >= n ? 0 : active + 1); }, 5000);
+    return () => clearInterval(id);
+  });
   if (!videos.length) return null;
   const go = (d: number) => { const t = track.current; if (!t) return; const w = (t.children[0] as HTMLElement | undefined)?.getBoundingClientRect().width ?? 240; t.scrollBy({ left: d * (w + 14), behavior: "smooth" }); };
   function toggle(e: React.MouseEvent<HTMLButtonElement>, id: string) {
@@ -29,7 +37,7 @@ export default function ReviewVideos({ videos, title }: { videos: V[]; title?: s
   return (
     <section className="rvid" aria-label="Happy customers">
       <div className="rvid-head"><h3>{title || "Happy customers"}</h3><p>Videos and messages our customers sent us.</p></div>
-      <div className="rvid-wrap">
+      <div className="rvid-wrap" onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; }} onTouchStart={() => { hold.current = true; }} onFocus={() => { hold.current = true; }}>
         <button type="button" className="rvid-nav prev" aria-label="Previous video" onClick={() => go(-1)} disabled={active <= 0}>‹</button>
         <div className="rvid-track" ref={track} tabIndex={0} aria-roledescription="carousel">
           {videos.map((v, i) => (
