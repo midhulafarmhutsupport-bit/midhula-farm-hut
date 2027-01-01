@@ -240,11 +240,11 @@ const CATALOGUE: Product[] = [
   pt("Frogbit", "#5fd03a", "#c8f58a", "lily", undefined, ["frogbit"]),
   pt("Water lettuce", "#6fcf5a", "#c8f5a8", "lily", undefined, ["water-lettuce"]),
   fd("Osi artemia flakes food", "#c8431f", undefined, "/food/osi-artemia-flakes-food.webp"),
-  fd("Flakes food", "#e8923a", 100, "/food/flakes-food.webp"),
-  fd("Moina", "#8a5a3a", 50, "/food/moina.webp"),
-  fd("Brown pellet food", "#8a6a2a", undefined, "/food/pellet-food-brown.webp"),
-  fd("Red pellet food", "#b0451f", undefined, "/food/pellet-food-red.webp"),
-  { name: "Moina net", cat: "Accessory", art: { t: "food", a: "#4aa3c8", b: "#4aa3c8", c: "#fff", p: "solid" }, img: "/accessories/moina-net.webp" },
+  fd("Flakes food", "#e8923a", 100, "/food/flakes-food-v2.webp"),
+  fd("Moina", "#8a5a3a", 50, "/food/moina-v2.webp"),
+  fd("Brown pellet food", "#8a6a2a", undefined, "/food/pellet-food-brown-v2.webp"),
+  fd("Red pellet food", "#b0451f", undefined, "/food/pellet-food-red-v2.webp"),
+  { name: "Moina net", cat: "Accessory", art: { t: "food", a: "#4aa3c8", b: "#4aa3c8", c: "#fff", p: "solid" }, img: "/accessories/moina-net-v2.webp" },
 ];
 // The catalogue prices were placeholders. Every product starts as "Ask price on WhatsApp"; real prices are set in Admin > Products.
 /** Bettas have their own type. They were listed under Cichlids, so every betta in the catalogue moves across by its name or drawing. */
