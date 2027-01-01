@@ -97,11 +97,59 @@ function WriteReview({ onClose }: { onClose: () => void }) {
 }
 
 /** Approved customer reviews with the summary on the left. Visitors can write one (with photos or a video); it shows after the owner approves it. */
+/** Approved reviews in a swipeable slider: the centred card is bigger, and it moves on by itself until the visitor touches it. */
+function ReviewSlider({ reviews, onZoom }: { reviews: Review[]; onZoom: (u: string) => void }) {
+  const track = useRef<HTMLDivElement>(null), hold = useRef(false), [active, setActive] = useState(0), n = reviews.length;
+  useEffect(() => {
+    const t = track.current; if (!t) return; let raf = 0;
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const c = t.getBoundingClientRect(), mid = c.left + c.width / 2; let best = 0, d = 1e9;
+      Array.from(t.children).forEach((el, i) => { const r = (el as HTMLElement).getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d) { d = dd; best = i; } });
+      setActive(best);
+    }); };
+    t.addEventListener("scroll", on, { passive: true }); on();
+    return () => { t.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
+  }, [n]);
+  const go = (i: number) => { const t = track.current, el = t?.children[Math.max(0, Math.min(n - 1, i))] as HTMLElement | undefined; if (t && el) t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.clientWidth) / 2, behavior: "smooth" }); };
+  // moves on by itself every 6 seconds; stops for good once the visitor touches, hovers or focuses it, and never runs for people who prefer less motion
+  useEffect(() => {
+    if (n < 2 || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const id = setInterval(() => { if (!hold.current && !document.hidden) go(active + 1 >= n ? 0 : active + 1); }, 6000);
+    return () => clearInterval(id);
+  });
+  return (
+    <div className="revs" onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; }} onTouchStart={() => { hold.current = true; }} onFocus={() => { hold.current = true; }}>
+      <div className={"revs-track" + (n > 1 ? " multi" : "")} ref={track} tabIndex={0} aria-roledescription="carousel" aria-label="Customer reviews">
+        {reviews.map((r, i) => (
+          <article className={"rev revs-card" + (i === active ? " on" : "")} key={r.id} aria-label={`Review ${i + 1} of ${n}`}>
+            <div className="rev-head"><span className="rev-av" aria-hidden="true">{initial(r.name)}</span><div><b>{r.name}{r.place ? <span>, {r.place}</span> : null}</b><small>{when(r.created_at)}</small></div><span className="rev-stars" role="img" aria-label={`${r.rating} out of 5 stars`}>{stars(r.rating)}</span></div>
+            <p>{r.body}</p>
+            {r.media.length > 0 && (
+              <div className="rev-media">
+                {r.media.map((m) => m.t === "video"
+                  ? <video key={m.p} src={mediaUrl(m.p) + "#t=0.1"} controls preload="metadata" playsInline aria-label={`Video from ${r.name}`} />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  : <button type="button" key={m.p} onClick={() => onZoom(mediaUrl(m.p))} aria-label={`Open photo from ${r.name}`}><img src={mediaUrl(m.p)} alt={`Photo from ${r.name}`} loading="lazy" decoding="async" /></button>)}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+      {n > 1 && (
+        <div className="revs-ctl">
+          <button type="button" className="rvid-nav" aria-label="Previous review" onClick={() => go(active - 1)} disabled={active <= 0}>‹</button>
+          <div className="rvid-dots" aria-hidden="true">{n <= 12 ? reviews.map((r, i) => <i key={r.id} className={i === active ? "on" : ""} />) : <small>{active + 1} / {n}</small>}</div>
+          <button type="button" className="rvid-nav" aria-label="Next review" onClick={() => go(active + 1)} disabled={active >= n - 1}>›</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Reviews({ reviews, title = "Reviews" }: { reviews: Review[]; title?: string }) {
-  const [write, setWrite] = useState(false), [all, setAll] = useState(false), [zoom, setZoom] = useState<string | null>(null);
+  const [write, setWrite] = useState(false), [zoom, setZoom] = useState<string | null>(null);
   useEffect(() => { if (!zoom) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setZoom(null); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [zoom]);
   const n = reviews.length, avg = n ? reviews.reduce((a, r) => a + r.rating, 0) / n : 0;
-  const shown = all ? reviews : reviews.slice(0, 6);
   return (
     <section className="reviews wrap" id="reviews" aria-labelledby="rev-h">
       <div className="rev-lay">
@@ -117,21 +165,7 @@ export default function Reviews({ reviews, title = "Reviews" }: { reviews: Revie
           <button type="button" className="btn btn-main" onClick={() => setWrite(true)}>Write a review</button>
         </div>
         <div className="rev-col">
-          {shown.map((r) => (
-            <article className="rev" key={r.id}>
-              <div className="rev-head"><span className="rev-av" aria-hidden="true">{initial(r.name)}</span><div><b>{r.name}{r.place ? <span>, {r.place}</span> : null}</b><small>{when(r.created_at)}</small></div><span className="rev-stars" role="img" aria-label={`${r.rating} out of 5 stars`}>{stars(r.rating)}</span></div>
-              <p>{r.body}</p>
-              {r.media.length > 0 && (
-                <div className="rev-media">
-                  {r.media.map((m) => m.t === "video"
-                    ? <video key={m.p} src={mediaUrl(m.p) + "#t=0.1"} controls preload="metadata" playsInline aria-label={`Video from ${r.name}`} />
-                    // eslint-disable-next-line @next/next/no-img-element
-                    : <button type="button" key={m.p} onClick={() => setZoom(mediaUrl(m.p))} aria-label={`Open photo from ${r.name}`}><img src={mediaUrl(m.p)} alt={`Photo from ${r.name}`} loading="lazy" decoding="async" /></button>)}
-                </div>
-              )}
-            </article>
-          ))}
-          {n > 6 && !all && <button type="button" className="btn btn-ghost" onClick={() => setAll(true)}>Show all {n} reviews</button>}
+          {n > 0 && <ReviewSlider reviews={reviews} onZoom={setZoom} />}
         </div>
       </div>
       {write && <WriteReview onClose={() => setWrite(false)} />}

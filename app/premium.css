@@ -902,3 +902,16 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .rvid-dots i.on { width: 20px; background: var(--accent, #d4267f); }
 .rvid-dots small { color: var(--muted, #667); }
 @media (prefers-reduced-motion: reduce) { .rvid-track { scroll-behavior: auto; } .rvid-card { transition: none; } }
+
+/* reviews slider */
+.revs-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 10px 2px 14px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.revs-track::-webkit-scrollbar { display: none; }
+.revs-card { flex: 0 0 min(440px, 88%); scroll-snap-align: center; transform: scale(.95); opacity: .75; transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .35s; margin: 0; }
+.revs-card.on { transform: scale(1); opacity: 1; }
+.revs-card:only-child { flex-basis: 100%; transform: none; opacity: 1; }
+.revs-ctl { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.revs-ctl .rvid-nav { position: static; translate: none; width: 36px; height: 36px; font-size: 22px; display: inline-grid; place-items: center; }
+@media (max-width: 640px) { .revs-ctl .rvid-nav { display: none; } }
+@media (prefers-reduced-motion: reduce) { .revs-track { scroll-behavior: auto; } .revs-card { transition: none; } }
+.rev-col { min-width: 0; }
+.revs-track.multi { padding-inline: max(2px, calc(50% - min(220px, 44%))); }

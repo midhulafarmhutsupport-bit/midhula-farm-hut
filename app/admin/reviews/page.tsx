@@ -28,7 +28,7 @@ export default async function Reviews(props: { searchParams: Promise<{ ok?: stri
       <h1>Reviews</h1>
       <p style={{ color: "var(--muted)" }}>Visitors can write reviews on the website, with photos or one short video. A review shows only after you press Approve. If someone writes a fake or rude review, press Hide (you can bring it back) or Delete for ever (photos and video are deleted too). You can approve or hide a review, but you cannot change what the customer wrote, so every review on the site is a real customer&apos;s own words. Please approve only reviews from people who really bought from or visited Midhula Farm Hut.</p>
       <h2 id="customer-videos" style={{ marginTop: 20 }}>Customer videos ({vids.length})</h2>
-      <p style={{ color: "var(--muted)", margin: "0 0 8px" }}>These play in a slider on the home page, under the reviews. Pinned videos come first. Use the arrows to change the order.</p>
+      <p style={{ color: "var(--muted)", margin: "0 0 8px" }}><b>Only have a video (for example a WhatsApp chat recording)?</b> Add it here. No customer name or details are needed. The videos play one by one in a swipe slider on the home page, under the reviews. Pinned videos come first, and the arrows change the order.</p>
       <div className="adm-card">
         <ReviewVideoUpload />
         {!vids.length && <p style={{ color: "var(--muted)" }}>No videos yet.</p>}
@@ -46,7 +46,8 @@ export default async function Reviews(props: { searchParams: Promise<{ ok?: stri
           ))}
         </div>
       </div>
-      <h2 style={{ marginTop: 20 }}>Add a customer's review</h2>
+      <h2 style={{ marginTop: 20 }}>Add a customer's written review</h2>
+      <p style={{ color: "var(--muted)", margin: "0 0 8px" }}>Use this when you have the customer's name and their words. Reviews you add here and reviews approved from the website show together in a sliding list on the home page. For a video without details, use Customer videos above.</p>
       <form action={addReview} className="adm-card" style={{ display: "grid", gap: 10 }}>
         <p style={{ margin: 0, color: "var(--muted)" }}>Use this only for a review a real customer sent you (for example on WhatsApp or Instagram) and who agreed to show it on your website. Copy their words exactly. Never write or change a review yourself.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
