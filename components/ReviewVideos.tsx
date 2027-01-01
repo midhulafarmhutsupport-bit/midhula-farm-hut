@@ -5,14 +5,15 @@ type V = { id: string; src: string; pinned: boolean };
 
 /** Customer videos and chats in a swipeable slider: one picture-sized card at a time, the centred one is bigger. Tap a card to play it. */
 export default function ReviewVideos({ videos, title }: { videos: V[]; title?: string }) {
-  const track = useRef<HTMLDivElement>(null), hold = useRef(false), [active, setActive] = useState(0), [playing, setPlaying] = useState<string | null>(null);
+  const track = useRef<HTMLDivElement>(null), hold = useRef(false), [active, setActive] = useState(0), [end, setEnd] = useState(false), [playing, setPlaying] = useState<string | null>(null);
   useEffect(() => {
     const t = track.current; if (!t) return;
     let raf = 0;
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      const c = t.getBoundingClientRect(), mid = c.left + c.width / 2; let best = 0, d = 1e9;
-      Array.from(t.children).forEach((el, i) => { const r = (el as HTMLElement).getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d) { d = dd; best = i; } });
-      setActive(best);
+      // wide screens: cards start at the left edge (no empty space), the first visible card counts as current; narrow screens: the centred card
+      const wide = window.innerWidth >= 900, c = t.getBoundingClientRect(), mid = wide ? c.left + 8 : c.left + c.width / 2; let best = 0, d = 1e9;
+      Array.from(t.children).forEach((el, i) => { const r = (el as HTMLElement).getBoundingClientRect(), dd = Math.abs((wide ? r.left : r.left + r.width / 2) - mid); if (dd < d) { d = dd; best = i; } });
+      setActive(best); setEnd(t.scrollLeft + t.clientWidth >= t.scrollWidth - 4);
     }); };
     t.addEventListener("scroll", on, { passive: true }); on();
     return () => { t.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
@@ -20,11 +21,11 @@ export default function ReviewVideos({ videos, title }: { videos: V[]; title?: s
   // a video that slides out of the middle stops
   useEffect(() => { if (playing && videos[active]?.id !== playing) { track.current?.querySelectorAll("video").forEach((v) => v.pause()); setPlaying(null); } }, [active, playing, videos]);
   const n = videos.length;
-  const goTo = (i: number) => { const t = track.current, el = t?.children[Math.max(0, Math.min(n - 1, i))] as HTMLElement | undefined; if (t && el) t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.clientWidth) / 2, behavior: "smooth" }); };
+  const goTo = (i: number) => { const t = track.current, el = t?.children[Math.max(0, Math.min(n - 1, i))] as HTMLElement | undefined; if (t && el) t.scrollTo({ left: window.innerWidth >= 900 ? el.offsetLeft - 8 : el.offsetLeft - (t.clientWidth - el.clientWidth) / 2, behavior: "smooth" }); };
   // moves on by itself every 5 seconds while nothing is playing; stops once the visitor touches or hovers it, and never for people who prefer less motion
   useEffect(() => {
     if (n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => { if (!hold.current && !playing && !document.hidden) goTo(active + 1 >= n ? 0 : active + 1); }, 5000);
+    const id = setInterval(() => { if (!hold.current && !playing && !document.hidden) goTo(end || active + 1 >= n ? 0 : active + 1); }, 5000);
     return () => clearInterval(id);
   });
   if (!videos.length) return null;
@@ -47,7 +48,7 @@ export default function ReviewVideos({ videos, title }: { videos: V[]; title?: s
             </div>
           ))}
         </div>
-        <button type="button" className="rvid-nav next" aria-label="Next video" onClick={() => go(1)} disabled={active >= videos.length - 1}>›</button>
+        <button type="button" className="rvid-nav next" aria-label="Next video" onClick={() => go(1)} disabled={end || active >= videos.length - 1}>›</button>
       </div>
       <div className="rvid-dots" aria-hidden="true">{videos.length <= 12 && videos.map((v, i) => <i key={v.id} className={i === active ? "on" : ""} />)}{videos.length > 12 && <small>{active + 1} / {videos.length}</small>}</div>
     </section>
