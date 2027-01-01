@@ -90,8 +90,7 @@ function VariantPicker({ p, value, onChange }: { p: Product; value?: Variant; on
   );
 }
 /** Packshots of food and accessories have a black background, so their frame is black too instead of a dark box in a light card. */
-// the Osi Artemia poster is a dark design of its own, so it keeps a black card background (every other food and accessory picture is cut out and sits on the card colour)
-const darkPic = (p: Product) => /^\/food\/osi-artemia/.test(p.img ?? "");
+const darkPic = (p: Product) => /^\/(food|accessories)\//.test(p.img ?? "");
 // a picture that failed to load (a slow or dropped connection while many cards load at once) is asked for once more
 const retry = (e: React.SyntheticEvent<HTMLImageElement>) => { const i = e.currentTarget; if (i.dataset.r) return; i.dataset.r = "1"; const u = i.src; setTimeout(() => { i.src = u + (u.includes("?") ? "&" : "?") + "r=1"; }, 1200); };
 function Pic({ p, photos, eager }: { p: Product; photos: Record<string, Photo>; eager?: boolean }) {
