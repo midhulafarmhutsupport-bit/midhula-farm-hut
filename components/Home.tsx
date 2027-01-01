@@ -8,6 +8,7 @@ import { slugify, type Category, type Product, type Variant } from "@/lib/data";
 import type { Photo } from "@/lib/photos";
 import type { Settings } from "@/lib/settings";
 import type { Review } from "@/lib/reviews";
+import ReviewVideos from "@/components/ReviewVideos";
 import Reviews from "./Reviews";
 import Inline from "./Inline";
 import SiteTheme from "./SiteTheme";
@@ -128,7 +129,7 @@ function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]
   );
 }
 
-export default function Home({ updates = [], posts = [], offers = [], blocks, reels = [], rank = {}, products, categories, photos: photos0, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], pages = [] }: { updates?: PublicUpdate[]; posts?: { slug: string; title: string; excerpt: string; cover: string | null; category: string; date: string; mins: number }[]; offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
+export default function Home({ updates = [], posts = [], offers = [], blocks, reels = [], rank = {}, products, categories, photos: photos0, settings, logo = "/logo.png", bg = null, gallery = {}, reviews = [], rvideos = [], pages = [] }: { rvideos?: { id: string; src: string; pinned: boolean }[]; updates?: PublicUpdate[]; posts?: { slug: string; title: string; excerpt: string; cover: string | null; category: string; date: string; mins: number }[]; offers?: Offer[]; blocks: Blocks; reels?: ReelView[]; rank?: Record<string, number>; reviews?: Review[]; pages?: { slug: string; title: string }[]; products: Product[]; categories: Category[]; photos: Record<string, Photo>; settings: Settings; logo?: string; bg?: string | null; gallery?: Record<string, string[]> }) {
   const [lb, setLb] = useState<{ name: string; imgs: string[]; i: number } | null>(null);
   const PRODUCTS = products;
   const CATEGORIES = categories.filter((c) => products.some((p) => p.cat === c.key)); // empty types stay hidden
@@ -540,7 +541,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
         </section>
         {sx("shop")}
 
-        {settings.showReviews && !hd("reviews").off && <Reviews reviews={reviews} title={hd("reviews").hideTitle ? "" : hd("reviews").title} />}
+        {settings.showReviews && !hd("reviews").off && <><Reviews reviews={reviews} title={hd("reviews").hideTitle ? "" : hd("reviews").title} /><ReviewVideos videos={rvideos} /></>}
         {sx("reviews")}
 
         {settings.showFollow && !hd("follow").off && (SOCIAL_KEYS.some((k) => settings.social[k].url) || (settings.social.group.on && !!settings.social.group.url)) && (

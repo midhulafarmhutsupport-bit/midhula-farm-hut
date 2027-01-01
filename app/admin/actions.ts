@@ -1148,3 +1148,51 @@ export async function publishTheme(json: string): Promise<{ ok: boolean; error?:
   revalidatePath("/"); revalidatePath("/offers");
   return { ok: true };
 }
+
+/* ---- customer videos (the slider under Reviews on the home page) ---- */
+const RV_PATH = /^(\/happy-customers\/hc-\d{2}\.mp4|rv\/[0-9a-f]{32}\.(mp4|webm))$/;
+type RV = { id: string; path: string; pinned: boolean };
+const RV_BACK = "/admin/reviews#customer-videos";
+async function rvList(): Promise<RV[]> {
+  const { data } = await userClient().from("review_videos").select("id,path,pinned,sort_order,created_at").order("pinned", { ascending: false }).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+  return (data ?? []) as RV[];
+}
+export async function addReviewVideos(paths: string[]): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  const list = (Array.isArray(paths) ? paths : []).map(String).filter((p) => RV_PATH.test(p)).slice(0, 20);
+  if (!list.length) return { ok: false, error: "Nothing to add" };
+  const sb = userClient(), { data: last } = await sb.from("review_videos").select("sort_order").order("sort_order", { ascending: false }).limit(1);
+  let n = (last?.[0]?.sort_order ?? 0) + 1;
+  const { error } = await sb.from("review_videos").insert(list.map((path) => ({ path, sort_order: n++ })));
+  if (error) return { ok: false, error: "Could not save the videos" };
+  revalidatePath("/"); revalidatePath("/admin/reviews");
+  return { ok: true };
+}
+export async function pinReviewVideo(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40); if (!UUID.test(id)) return back(RV_BACK, "Bad request", true);
+  const { error } = await userClient().from("review_videos").update({ pinned: f.get("pin") === "1" }).eq("id", id);
+  revalidatePath("/"); revalidatePath("/admin/reviews");
+  return back(RV_BACK, error ? "Could not change" : f.get("pin") === "1" ? "Pinned: it now comes first" : "Unpinned", !!error);
+}
+export async function moveReviewVideo(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40), dir = f.get("dir") === "up" ? -1 : 1; if (!UUID.test(id)) return back(RV_BACK, "Bad request", true);
+  const all = await rvList(), i = all.findIndex((v) => v.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= all.length || all[i].pinned !== all[j].pinned) return back(RV_BACK, "Already at the end");
+  [all[i], all[j]] = [all[j], all[i]];
+  const sb = userClient();
+  for (let k = 0; k < all.length; k++) { const { error } = await sb.from("review_videos").update({ sort_order: k + 1 }).eq("id", all[k].id); if (error) return back(RV_BACK, "Could not save the order", true); }
+  revalidatePath("/"); revalidatePath("/admin/reviews");
+  return back(RV_BACK, "Order saved");
+}
+export async function deleteReviewVideo(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id", 40); if (!UUID.test(id)) return back(RV_BACK, "Bad request", true);
+  const sb = userClient(), { data: row } = await sb.from("review_videos").select("path").eq("id", id).maybeSingle();
+  const { error } = await sb.from("review_videos").delete().eq("id", id);
+  if (error) return back(RV_BACK, "Could not delete", true);
+  if (row?.path && !row.path.startsWith("/") && RV_PATH.test(row.path)) await sb.storage.from("reel-videos").remove([row.path]);
+  revalidatePath("/"); revalidatePath("/admin/reviews");
+  return back(RV_BACK, "Video deleted");
+}

@@ -875,3 +875,30 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .card-thumbs button { flex: 0 0 auto; width: 46px; height: 46px; max-height: none; aspect-ratio: 1; border-radius: 50%; border-width: 2px; }
 .card-thumbs img { object-fit: cover; }
 @media (max-width: 560px) { .grid.list .card-thumbs button { width: 40px; height: 40px; max-height: none; } }
+
+/* customer videos slider */
+.rvid { max-width: 1100px; margin: 28px auto 0; padding: 0 16px; }
+.rvid-head { text-align: center; margin-bottom: 14px; }
+.rvid-head h3 { margin: 0; font-size: clamp(20px, 3vw, 26px); }
+.rvid-head p { margin: 4px 0 0; color: var(--muted, #667); font-size: 14px; }
+.rvid-wrap { position: relative; }
+.rvid-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 16px max(8px, calc(50% - 120px)); -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rvid-track::-webkit-scrollbar { display: none; }
+.rvid-card { position: relative; flex: 0 0 auto; width: min(240px, 66vw); aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #0d1117; scroll-snap-align: center; box-shadow: 0 6px 22px rgba(0,0,0,.18); transform: scale(.88); opacity: .7; transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .35s, box-shadow .35s; }
+.rvid-card.on { transform: scale(1); opacity: 1; box-shadow: 0 12px 34px rgba(0,0,0,.28); }
+.rvid-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rvid-play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.rvid-play span { width: 56px; height: 56px; border-radius: 50%; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); display: grid; place-items: center; transition: opacity .2s, transform .2s; }
+.rvid-play span::before { content: ""; border-style: solid; border-width: 10px 0 10px 16px; border-color: transparent transparent transparent #fff; margin-left: 4px; }
+.rvid-play.is-on span { opacity: 0; transform: scale(.8); }
+.rvid-play.is-on:hover span, .rvid-play.is-on:focus-visible span { opacity: 1; }
+.rvid-play.is-on span::before { border-width: 0; width: 16px; height: 20px; margin: 0; border-left: 5px solid #fff; border-right: 5px solid #fff; }
+.rvid-nav { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line, #dde); background: var(--card, #fff); color: inherit; font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.15); padding: 0 0 3px; }
+.rvid-nav.prev { left: 4px; } .rvid-nav.next { right: 4px; }
+.rvid-nav:disabled { opacity: .35; cursor: default; }
+@media (max-width: 640px) { .rvid-nav { display: none; } }
+.rvid-dots { display: flex; justify-content: center; gap: 6px; margin-top: 2px; min-height: 10px; }
+.rvid-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line, #ccd); transition: width .25s, background .25s; }
+.rvid-dots i.on { width: 20px; background: var(--accent, #d4267f); }
+.rvid-dots small { color: var(--muted, #667); }
+@media (prefers-reduced-motion: reduce) { .rvid-track { scroll-behavior: auto; } .rvid-card { transition: none; } }
