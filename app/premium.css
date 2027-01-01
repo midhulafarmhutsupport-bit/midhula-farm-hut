@@ -882,9 +882,10 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .rvid-head h3 { margin: 0; font-size: clamp(20px, 3vw, 26px); }
 .rvid-head p { margin: 4px 0 0; color: var(--muted, #667); font-size: 14px; }
 .rvid-wrap { position: relative; }
-.rvid-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 16px max(8px, calc(50% - 120px)); -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rvid-track { display: flex; gap: 14px; overflow-x: auto; padding: 16px 0; scroll-behavior: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
 .rvid-track::-webkit-scrollbar { display: none; }
-.rvid-card { position: relative; flex: 0 0 auto; width: min(240px, 66vw); aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #0d1117; scroll-snap-align: center; box-shadow: 0 6px 22px rgba(0,0,0,.18); transform: scale(.88); opacity: .7; transition: transform .35s cubic-bezier(.2,.7,.2,1), opacity .35s, box-shadow .35s; }
+.rvid-card { position: relative; flex: 0 0 auto; width: min(240px, 66vw); aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #0d1117; box-shadow: 0 6px 22px rgba(0,0,0,.18); will-change: transform; transition: box-shadow .35s; }
+.rvid-track.still { justify-content: center; }
 .rvid-card.on { transform: scale(1); opacity: 1; box-shadow: 0 12px 34px rgba(0,0,0,.28); }
 .rvid-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rvid-play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; }
@@ -901,7 +902,6 @@ footer.ft .ft-bottom p { color: #aebfd3; }
 .rvid-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line, #ccd); transition: width .25s, background .25s; }
 .rvid-dots i.on { width: 20px; background: var(--accent, #d4267f); }
 .rvid-dots small { color: var(--muted, #667); }
-@media (min-width: 900px) { .rvid-track { padding-inline: 8px; } .rvid-card { scroll-snap-align: start; transform: none; opacity: 1; } .rvid-card.on { box-shadow: 0 6px 22px rgba(0,0,0,.18); } }
 @media (prefers-reduced-motion: reduce) { .rvid-track { scroll-behavior: auto; } .rvid-card { transition: none; } }
 
 /* reviews slider */
