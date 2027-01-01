@@ -90,13 +90,16 @@ function VariantPicker({ p, value, onChange }: { p: Product; value?: Variant; on
   );
 }
 /** Packshots of food and accessories have a black background, so their frame is black too instead of a dark box in a light card. */
-const darkPic = (p: Product) => /^\/(food|accessories)\//.test(p.img ?? "");
+// only the Artemia poster still has a dark picture of its own; the other food and accessory pictures are cut out and sit on the card colour
+const darkPic = (p: Product) => /^\/food\/osi-artemia/.test(p.img ?? "");
+// a picture that failed to load (a slow or dropped connection while many cards load at once) is asked for once more
+const retry = (e: React.SyntheticEvent<HTMLImageElement>) => { const i = e.currentTarget; if (i.dataset.r) return; i.dataset.r = "1"; const u = i.src; setTimeout(() => { i.src = u + (u.includes("?") ? "&" : "?") + "r=1"; }, 1200); };
 function Pic({ p, photos, eager }: { p: Product; photos: Record<string, Photo>; eager?: boolean }) {
   const ph = photos[p.slug ?? slugify(p.name)] ?? (p.mix ? photos[slugify(p.mix[0])] : undefined);
   // eslint-disable-next-line @next/next/no-img-element
   // when the admin made a cut-out for this fish it is shown on the card (no black photo background); the photo stays in the gallery
-  if (p.img && !p.cutout) return <img src={p.img} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" />;
-  return ph ? <img src={ph.src} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
+  if (p.img && !p.cutout) return <img src={p.img} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" onError={retry} />;
+  return ph ? <img src={ph.src} alt={productAlt(p)} className="photo" loading={eager ? "eager" : "lazy"} decoding="async" onError={retry} style={ph.left ? { transform: "scaleX(-1)" } : undefined} /> : <FishArt art={p.art} />;
 }
 
 function Lightbox({ name, imgs, start, onClose }: { name: string; imgs: string[]; start: number; onClose: () => void }) {
@@ -458,7 +461,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
           {!hd("cats").hideTitle && <h2 id="cats-h">{hd("cats").title}</h2>}
           <div className="cat-grid">
             {CATEGORIES.map((c) => {
-              const pickSlug = settings.aquarium.catPics?.[c.key], rep = (pickSlug && products.find((p) => (p.slug ?? slugify(p.name)) === pickSlug && p.cat === c.key)) || PRODUCTS.find((p) => p.cat === c.key);
+              const pickSlug = settings.aquarium.catPics?.[c.key], rep = (pickSlug && products.find((p) => (p.slug ?? slugify(p.name)) === pickSlug && p.cat === c.key)) || PRODUCTS.find((p) => p.cat === c.key && !darkPic(p)) || PRODUCTS.find((p) => p.cat === c.key);
               if (!rep) return null;
               return (
                 <button key={c.key} type="button" className="cat-card" onClick={() => { setShopCat(c.key); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>
@@ -499,7 +502,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
               <article className="card" key={p.name}>
                 <div className={"card-media" + (darkPic(p) ? " dark" : "") + (settings.tankBgCards !== false && kindOf(p.cat) === "fish" && !darkPic(p) ? " tbg" : "")} style={settings.tankBgCards !== false && kindOf(p.cat) === "fish" ? ({ "--tbg": `url(${settings.cardBg || tankList[0].src})` } as React.CSSProperties) : undefined}>
                   <button type="button" className="card-art" onClick={() => (multi ? openGal(p, ai) : pick(p, true))} aria-label={multi ? `Open ${imgs.length} photos of ${p.name}` : `${viewLabel(p)}: ${p.name}`}>
-                    {ai === 0 || !multi ? <Pic p={p} photos={photos} eager={idx < 12} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" />}
+                    {ai === 0 || !multi ? <Pic p={p} photos={photos} eager={idx < 12} /> : /* eslint-disable-next-line @next/next/no-img-element */ <img className="photo" src={imgs[ai]} alt={`${p.name}, photo ${ai + 1}`} loading="lazy" decoding="async" onError={retry} />}
                   </button>
                   {showP && offPct(p) > 0 && <span className="card-off">{offPct(p)}% OFF</span>}
                 </div>
@@ -507,7 +510,7 @@ export default function Home({ updates = [], posts = [], offers = [], blocks, re
                   <div className="card-thumbs" role="group" aria-label={`Photos of ${p.name}`}>
                     {imgs.slice(0, 4).map((src, k) => (
                       <button key={src} type="button" className={k === ai ? "on" : ""} aria-pressed={k === ai} aria-label={`Show photo ${k + 1} of ${p.name}`} onClick={() => setCimg((m) => ({ ...m, [p.name]: k }))} onDoubleClick={() => openGal(p, k)}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" loading="lazy" decoding="async" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" loading="lazy" decoding="async" onError={retry} />
                         {k === 3 && imgs.length > 4 && <em onClick={(e) => { e.stopPropagation(); openGal(p, 3); }}>+{imgs.length - 4}</em>}
                       </button>
                     ))}
