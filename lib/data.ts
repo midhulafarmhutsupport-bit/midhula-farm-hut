@@ -239,7 +239,7 @@ const CATALOGUE: Product[] = [
   pt("Dwarf hairgrass", "#3fb83a", "#b6f08a", "grass", undefined, ["dwarf-hairgrass"]),
   pt("Frogbit", "#5fd03a", "#c8f58a", "lily", undefined, ["frogbit"]),
   pt("Water lettuce", "#6fcf5a", "#c8f5a8", "lily", undefined, ["water-lettuce"]),
-  fd("Osi artemia flakes food", "#c8431f", undefined, "/food/osi-artemia-flakes-food.webp"),
+  fd("Osi artemia flakes food", "#c8431f", undefined, "/food/osi-artemia-flakes-food-v2.webp"),
   fd("Flakes food", "#e8923a", 100, "/food/flakes-food-v3.webp"),
   fd("Moina", "#8a5a3a", 50, "/food/moina-v2.webp"),
   fd("Brown pellet food", "#8a6a2a", undefined, "/food/pellet-food-brown-v2.webp"),
