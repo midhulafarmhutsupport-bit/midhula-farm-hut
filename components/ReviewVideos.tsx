@@ -44,8 +44,8 @@ export default function ReviewVideos({ videos, title }: { videos: V[]; title?: s
       for (let i = 0; i < kids.length; i++) {
         const el = kids[i], d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
         if (d < bd) { bd = d; best = i; }
-        const k = Math.min(1, d / (cw * 1.6)), s = 1 - 0.16 * k;
-        el.style.transform = `scale(${s.toFixed(3)})`; el.style.opacity = String((1 - 0.4 * k).toFixed(2));
+        const k = Math.min(1, d / (cw * 1.6)), s = 1 - 0.12 * k;
+        el.style.transform = `scale(${s.toFixed(3)})`; el.style.opacity = String((1 - 0.22 * k).toFixed(2));
       }
       if (best !== lastRaw) { lastRaw = best; setRaw(best); }
     };
@@ -75,9 +75,9 @@ export default function ReviewVideos({ videos, title }: { videos: V[]; title?: s
       <div className="rvid-wrap" onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; pause(1200); }} onTouchStart={() => { hold.current = true; }} onTouchEnd={() => { hold.current = false; pause(3000); }} onFocus={() => { hold.current = true; }} onBlur={() => { hold.current = false; }}>
         {loop && <button type="button" className="rvid-nav prev" aria-label="Previous video" onClick={() => nudge(-1)}>‹</button>}
         <div className={"rvid-track" + (loop ? "" : " still")} ref={track} tabIndex={0} aria-roledescription="carousel" onWheel={() => pause()}>
-          {items.map(({ v, i, c, key }) => (
+          {items.map(({ v, i, c, key }, idx) => (
             <div key={key} className={"rvid-card" + (i === active ? " on" : "")} aria-hidden={c !== (loop ? 1 : 0)} aria-label={`Customer video ${i + 1} of ${n}`}>
-              <video src={v.src + "#t=0.1"} preload="metadata" playsInline loop muted={playing !== key} onEnded={() => setPlaying(null)} tabIndex={-1} />
+              <video src={v.src + "#t=0.1"} poster={/^\/happy-customers\/hc-\d+\.mp4$/.test(v.src) ? v.src.replace(".mp4", ".jpg") : undefined} preload={Math.abs(idx - raw) <= 5 ? "metadata" : "none"} playsInline loop muted={playing !== key} onEnded={() => setPlaying(null)} tabIndex={-1} />
               <button type="button" className={"rvid-play" + (playing === key ? " is-on" : "")} aria-label={playing === key ? "Pause video" : "Play video"} onClick={(e) => toggle(e, key)} tabIndex={c === (loop ? 1 : 0) ? 0 : -1}><span aria-hidden="true" /></button>
             </div>
           ))}
