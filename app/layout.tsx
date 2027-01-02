@@ -19,6 +19,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#090c12", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
+import RecoveryHashRedirect from "@/components/RecoveryHashRedirect";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const phone = "+918129120437", email = "midhulafarmhut@gmail.com", insta = "https://www.instagram.com/midhula_farm_hut";
   const addr = { "@type": "PostalAddress", streetAddress: "Nooluvally, Chembuchira post", addressLocality: "Thrissur", addressRegion: "Kerala", addressCountry: "IN" };
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(biz) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(site) }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<RecoveryHashRedirect /></body>
     </html>
   );
 }

@@ -23,7 +23,7 @@ export async function middleware(req: NextRequest) {
   });
   const { data } = await sb.auth.getUser(); // verified with the auth server, not just read from the cookie
   const path = req.nextUrl.pathname;
-  const open = path === "/admin/login" || path === "/admin/forgot" || path === "/admin/auth/callback"; // reachable without a session
+  const open = path === "/admin/login" || path === "/admin/forgot" || path === "/admin/auth/callback" || path === "/admin/auth/hash" || path === "/admin/auth/session"; // reachable without a session
   if (!data.user && !open) return NextResponse.redirect(new URL("/admin/login", req.url));
   // ?mfa (code step) and ?e (no access / bad link) must stay reachable while signed in, or the redirects would loop
   if (data.user && path === "/admin/login" && !req.nextUrl.searchParams.has("mfa") && !req.nextUrl.searchParams.has("e")) return NextResponse.redirect(new URL("/admin", req.url));
